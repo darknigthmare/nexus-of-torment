@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "gitlinks": [
+    {
+      "path": ".ai-tools/3dviz-pro-max/upstream",
+      "commit": "d077e0e68915c25be8e71d74684d3144fd1c2aca"
+    },
+    {
+      "path": ".ai-tools/gamedev-skills/upstream",
+      "commit": "c6ca6c41c839b68319ffc08430b99ab768debc32"
+    },
+    {
+      "path": ".external-sources/Terrain3D",
+      "commit": "69699ff0e3b629230dd1a0d7e6e7dda84cca2d26"
+    },
+    {
+      "path": ".external-sources/awesome-llm-apps",
+      "commit": "416f8569c805fcde6125a2531760637be690f678"
+    },
+    {
+      "path": ".external-sources/joltphysics",
+      "commit": "33df8bcb0d86d9d502d972ff232372a3060e9639"
+    },
+    {
+      "path": ".external-sources/recastnavigation",
+      "commit": "9f4ce64458dfae86e1239c525ddc219c4e9e06f1"
+    }
+  ]
+}
