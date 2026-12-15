@@ -1,5 +1,7 @@
 b913006a0b9dcfde5c0449d4e75daf04b08fd8436884ef832f5c3e00f4128d3f  ./.agents/skills/3dviz-pro-max/SKILL.md
 747628fdce4a3d4ca595f1be8bfe1b80700dbcc70c160218830e95d8145be667  ./.agents/skills/audio-design/SKILL.md
+415d43518f2b1a9498c15a445d4657117b129ee5e81b19454ce348439cc6672b  ./.agents/skills/caveman/SKILL.md
+121b1af345e8bbd82d1b5a1f3ab433a81b44dea316aeb32e04151cf3eba1da67  ./.agents/skills/claude-mem/SKILL.md
 2a82ade99baa4d26146de2cf6ffc0bc76c75092eaf684ac468e13d2b0b3aa450  ./.agents/skills/codegraph/SKILL.md
 c6b3a980871b68e03b302b7eaf2a06f15dc46e1358b492fc0eb29e1c0bd3744c  ./.agents/skills/create-game-assets/SKILL.md
 92aaf787d1f5c16cbf38808856396b1fae5529a8854816cd7a25572c724fbc88  ./.agents/skills/game-ai/SKILL.md
@@ -12,6 +14,7 @@ d14ad94e04136b65b921aca81e7cce28f60095691d46d96512508b272a578007  ./.agents/skil
 2ab71d43ffa87c4d0fa0efcd895258a7319592f4949bf18a2294a9953ad9a065  ./.agents/skills/obscura/SKILL.md
 00e7df77ea2bd0dbb0081d4d63b37c23ae5bb6191482fe8b21d5ff81d13f8094  ./.agents/skills/performance-optimization/SKILL.md
 2e6a14a7b817335c08b3027fc3da6dd28195236eb8088d165b566902ec894e2b  ./.agents/skills/physics-tuning/SKILL.md
+9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509  ./.agents/skills/ponytail/SKILL.md
 370d611ad88781cac23dd47f2dc677885e12d7fe906081d2a28b175586deee4e  ./.agents/skills/router/SKILL.md
 ea2a0689667178cb8bd735139cc3e94a008ecf88230405dd379c45129eb85674  ./.agents/skills/sand3d/SKILL.md
 674337e7d02c500ccf0686bbffee16d3d524f8dfa3f9fd0842d5e15f77c2d7a3  ./.agents/skills/save-systems/SKILL.md
@@ -23,6 +26,13 @@ f5aa0a58c298a6f0afad02630358d6e524b43ec01ad52d136da2cee9f9371f19  ./.agents/skil
 6e149e43bc08dc88790ea2f20db1c5630345f338ff40c0e5c57880aff0123dac  ./.ai-tools/3dviz-pro-max/README.md
 518ee93aab27bb8c9ad58478a14ff5db6b24bfbcf0c1346dbd7e5b4fefd0176e  ./.ai-tools/README.md
 87f95d6df68b322a94934a8dc17875f43118f7c235d0615c3f12cb09444e5496  ./.ai-tools/SHARED_SKILLS.md
+e10e243ef168649e30d16fb4abcff722f2e36c39996c823529d1b6d66bc8fc13  ./.ai-tools/assistant-skills/README.md
+cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  ./.ai-tools/assistant-skills/caveman/LICENSE
+5eb826cd03151bcc7cce3f80d40e87733237fedfc6c36d6908aca5fd650a0bdb  ./.ai-tools/assistant-skills/caveman/LICENSE-MIT
+14a6f7ba4406a876c904dd2a167cd4f05d348cb3e53af2a3c5164b724ba7c129  ./.ai-tools/assistant-skills/caveman/NOTICE
+cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  ./.ai-tools/assistant-skills/claude-mem/LICENSE
+35003c303ee484c77872fd45eb5d590ce679d1ae7ac5bb672d33069cca66685b  ./.ai-tools/assistant-skills/claude-mem/NOTICE
+fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab  ./.ai-tools/assistant-skills/ponytail/LICENSE
 c856d14393876f06b04d579a4ea7e34add28522f943ffcf8edca0c105314ed6d  ./.ai-tools/obscura/README.md
 272e03889f6bf42c5c77bb8718f49954d858d839266f7e4f6103d84d92e23368  ./.ai-tools/obscura/source.json
 968ba2b95144071ec237eb1cf1253ea14292bf47255f506ef28083cd737eb2ca  ./.ai-tools/setup.py
@@ -31,6 +41,8 @@ c856d14393876f06b04d579a4ea7e34add28522f943ffcf8edca0c105314ed6d  ./.ai-tools/ob
 fae354f034e04c63747eff525376fdd6e174e87851e73f6ad2101367c7037b75  ./.ai-tools/tests/test_setup.py
 b913006a0b9dcfde5c0449d4e75daf04b08fd8436884ef832f5c3e00f4128d3f  ./.claude/skills/3dviz-pro-max/SKILL.md
 747628fdce4a3d4ca595f1be8bfe1b80700dbcc70c160218830e95d8145be667  ./.claude/skills/audio-design/SKILL.md
+415d43518f2b1a9498c15a445d4657117b129ee5e81b19454ce348439cc6672b  ./.claude/skills/caveman/SKILL.md
+121b1af345e8bbd82d1b5a1f3ab433a81b44dea316aeb32e04151cf3eba1da67  ./.claude/skills/claude-mem/SKILL.md
 cb702cdeb36aa6a897612dc3bdcbbf45f3dcddff90470d4c139f4539b89755b0  ./.claude/skills/codegraph/SKILL.md
 c6b3a980871b68e03b302b7eaf2a06f15dc46e1358b492fc0eb29e1c0bd3744c  ./.claude/skills/create-game-assets/SKILL.md
 92aaf787d1f5c16cbf38808856396b1fae5529a8854816cd7a25572c724fbc88  ./.claude/skills/game-ai/SKILL.md
@@ -43,6 +55,7 @@ d14ad94e04136b65b921aca81e7cce28f60095691d46d96512508b272a578007  ./.claude/skil
 2ab71d43ffa87c4d0fa0efcd895258a7319592f4949bf18a2294a9953ad9a065  ./.claude/skills/obscura/SKILL.md
 00e7df77ea2bd0dbb0081d4d63b37c23ae5bb6191482fe8b21d5ff81d13f8094  ./.claude/skills/performance-optimization/SKILL.md
 2e6a14a7b817335c08b3027fc3da6dd28195236eb8088d165b566902ec894e2b  ./.claude/skills/physics-tuning/SKILL.md
+9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509  ./.claude/skills/ponytail/SKILL.md
 370d611ad88781cac23dd47f2dc677885e12d7fe906081d2a28b175586deee4e  ./.claude/skills/router/SKILL.md
 ea2a0689667178cb8bd735139cc3e94a008ecf88230405dd379c45129eb85674  ./.claude/skills/sand3d/SKILL.md
 674337e7d02c500ccf0686bbffee16d3d524f8dfa3f9fd0842d5e15f77c2d7a3  ./.claude/skills/save-systems/SKILL.md
@@ -56,9 +69,9 @@ c5f21b8ed1d5f4a3732184fb2d90829e9686423df703c7067d25a110a82f318d  ./.gitattribut
 96af70bd24bf409a66a5e3cc802003bd4e61959f0ab9f469a3b8a606bbad4e0f  ./.gitignore
 c1ffef1bc9a4752aea41668e147959b20c167197412a0431223237b758db5e58  ./.gitmodules
 47fd628ebf58e237c13eeeda2f644e3f0d2acb8cebe5e22c2b9fb6cb88f94d92  ./.vercelignore
-3e81466d4fd424c4391f480ba4b82683e4a6fd4423974138fadc4269a388854a  ./AGENTS.md
+86ad57bdda809030e22fbcf056c5b2609f0498024e6f4b2dcae8821d04a065a6  ./AGENTS.md
 774b1d5da45b60264b1bb69d8bf700a0e84b66791c3b7d561d25e886a8b50c96  ./CHANGELOG.md
-7b05a38d786af6850a14a1c768a2b2665726f0ab7503a40830e6c5c792202987  ./CLAUDE.md
+41d5bbb33370132a0671b61cab3e479f4b6190b0d3a6544c25bf9ef8144ec93d  ./CLAUDE.md
 34fbbbb8e293613aea64ad999abcb2f174a4870600c260965fd444566b056b6f  ./GITLINKS.json
 d6bb81ed5570ce233ab099ca31245207238fa088033cfee3e97874e6158d74b5  ./LICENSE
 3bb824a61be4a3bc1059b2d31b62a0f793fc8034c75bb759dd1bc5517af8eddc  ./README.md
