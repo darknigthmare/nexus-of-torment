@@ -20,8 +20,15 @@ export async function auditQuarter(browser,verify,url,shots,observePage,renderSc
       }
       await page.locator('#mode').selectOption('quarter');
       check('chargement du secteur imposé',await page.locator('#sector').isDisabled()&&await page.locator('#sector').inputValue()==='chapel'&&await page.locator('#sector-plate svg').count()===1);
+      const tally=()=>page.locator('.dossier-tally strong').allTextContents();
+      check('compteurs indépendants 12/8/1',(await tally()).join('|')==='0 / 12|0 / 8|0 / 1');
+      await cmd('#settings-button');
+      await page.locator('#adaptive-resolution').check();
+      await cmd('[data-close="settings-screen"]');
+      check('résolution dynamique mémorisée',await page.evaluate(()=>window.nexusGame.save.data.settings.adaptiveResolution===true));
       await page.locator('#mode').selectOption('campaign');
       check('retour au sélecteur historique',await page.locator('#sector option').count()===3&&await page.locator('#sector').isEnabled());
+      check('retour aux compteurs 10/6/3',(await tally()).join('|')==='0 / 10|0 / 6|0 / 3');
       await page.locator('#mode').selectOption('quarter');
       await page.locator('#difficulty').selectOption('containment');
       // Le clic lance une demande de verrouillage asynchrone. Ne pas envoyer
@@ -41,6 +48,17 @@ export async function auditQuarter(browser,verify,url,shots,observePage,renderSc
       };
       await cmd('#start-button');
       await controlsReady();
+      if(mobile){
+        check('huit pictogrammes tactiles',await page.locator('.touch-actions-secondary button svg').count()===8);
+        await cmd('#touch-pause');
+        check('transmission consultable en pause',(await page.locator('#pause-transmission').textContent()).includes('La fermeture'));
+        check('pause tactile entièrement accessible',await page.evaluate(()=>{
+          const panel=document.querySelector('.pause-panel').getBoundingClientRect();
+          return panel.y>=0&&panel.bottom<=innerHeight;
+        }));
+        await cmd('#resume-button');
+        await controlsReady();
+      }
       const act=async()=>mobile?cmd('[data-key="KeyE"]'):page.keyboard.press('e',{delay:80});
       const position=async (target,index=0)=>page.evaluate(({target,index})=>{
         const g=window.nexusGame;
@@ -87,6 +105,10 @@ export async function auditQuarter(browser,verify,url,shots,observePage,renderSc
       await context.setOffline(true);
       await page.reload({waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.nexusGame?.state==='menu');
+      check('reprise identifiée par campagne et office',/Le Quart fantôme.*Office 8/.test(await page.locator('#continue-button').textContent()));
+      await page.locator('#mode').selectOption('quarter');
+      check('huit pièces au menu hors ligne',(await tally())[1]==='8 / 8');
+      check('option dynamique relue hors ligne',await page.evaluate(()=>window.nexusGame.settings.adaptiveResolution===true));
       await cmd('#continue-button');
       await controlsReady();
       const restored=await page.evaluate(()=>{
@@ -97,6 +119,24 @@ export async function auditQuarter(browser,verify,url,shots,observePage,renderSc
       });
       check('rechargement et reprise hors ligne',restored.ok&&restored.wave===8&&restored.id==='gallery'&&restored.archives&&restored.controller,restored);
       await controlsReady();
+      await page.waitForSelector('#objective-meter.rhythm:not(.hidden)');
+      check('indicateur du quatrième temps',await page.locator('#objective-meter.rhythm').isVisible());
+      if(mobile){
+        await position('clock');
+        await page.waitForSelector('#touch-use.available');
+        for(const [width,height] of [[320,568],[375,667],[390,844],[844,390]]){
+          await page.setViewportSize({width,height});
+          await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+          const safe=await page.evaluate(()=>{
+            const rect=s=>document.querySelector(s).getBoundingClientRect();
+            const distinct=(a,b)=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top;
+            const boxes=['.touch-actions-secondary','.touch-actions-primary','.touch-stick','#interaction-prompt','#crosshair'].map(rect);
+            return boxes.every((b,i)=>b.width&&b.y>=0&&b.x>=0&&b.right<=innerWidth&&b.bottom<=innerHeight&&boxes.slice(i+1).every(a=>distinct(a,b)));
+          });
+          check('stick, actions, interaction et viseur dégagés '+width+' × '+height,safe);
+          if(width===320)await page.screenshot({path:path.join(shots,'v1.7-portrait.png')});
+        }
+      }
       const cdp=mobile?await context.newCDPSession(page):null;
       for(let i=0;i<2;i++){
         await position('clock');
@@ -110,6 +150,32 @@ export async function auditQuarter(browser,verify,url,shots,observePage,renderSc
         else await page.keyboard.up('e');
       }
       check('contretemps sans audio par maintien',await page.evaluate(()=>window.nexusGame.waveObjective.phase==='cleanup'));
+      const trace=await page.evaluate(()=>{
+        const g=window.nexusGame;
+        g.wave=9;g.enemies.length=0;g.startNextWave();
+        g.waveObjective={type:'relay',phase:'cleanup'};
+        g.enemies.length=0;g.spawnQueue.length=0;g.spawnsRemaining=0;
+        g.spawnEnemy('sutured',new window.NT.Math.Vec3(-7,0,5),{instant:true});
+        g.player.position.set(-7,0,13);g.camera.position.set(-7,1.72,13);
+        g.camera.yaw=Math.PI;
+        g._updatePursuit(7.9);
+        const quiet=!g.pursuitHint;
+        g._updatePursuit(.2);
+        g.ui.updateHUD();
+        const text=document.querySelector('#navigation-hint').textContent;
+        const arrow=!document.querySelector('#bearing').classList.contains('hidden');
+        const count=document.querySelector('.enemy-counter').textContent.trim();
+        g.settings.reducedMotion=true;g.ui._updateGuidance();
+        const reduced=document.querySelector('#bearing').classList.contains('hidden')&&!document.querySelector('#navigation-hint').classList.contains('hidden');
+        g.settings.reducedMotion=false;
+        g.settings.guidedHints=false;g.ui._updateGuidance();
+        const hidden=['bearing','navigation-hint','objective-meter'].every(id=>document.getElementById(id).classList.contains('hidden'));
+        g.settings.guidedHints=true;g.ui._updateGuidance();
+        return {quiet,text,count,hidden,arrow,reduced};
+      });
+      check('piste tardive, contournement et guidage facultatif',trace.quiet&&trace.hidden&&trace.arrow&&trace.text.startsWith('PISTE · '),trace);
+      check('texte conservé sans flèche en mouvement réduit',trace.reduced);
+      check('accord au singulier',trace.count==='1 signature hostile',trace.count);
       for(const wave of [6,12]){
         const view=await page.evaluate(n=>{
           const g=window.nexusGame;
@@ -132,7 +198,7 @@ export async function auditQuarter(browser,verify,url,shots,observePage,renderSc
             return !r.width||r.right<=boss.left||r.left>=boss.right||r.bottom<=boss.top||r.top>=boss.bottom;
           });
         }));
-        await page.screenshot({path:path.join(shots,'v1.6-'+platform+'-'+view.type+'.png')});
+        await page.screenshot({path:path.join(shots,'v1.7-'+platform+'-'+view.type+'.png')});
       }
       const result=await page.evaluate(()=>{
         const g=window.nexusGame;
@@ -156,7 +222,7 @@ export async function auditQuarter(browser,verify,url,shots,observePage,renderSc
       await page.waitForSelector('#codex-content svg');
       const journal=await page.evaluate(()=>({plates:document.querySelectorAll('#codex-content svg').length,text:document.querySelector('#codex-content').textContent.includes('Solde de tout compte'),width:document.documentElement.scrollWidth}));
       check('journal et gravures hors ligne',journal.plates===13&&journal.text&&journal.width<=viewport.width+1,journal);
-      if(!mobile)await page.screenshot({path:path.join(shots,'v1.6-journal.png')});
+      if(!mobile)await page.screenshot({path:path.join(shots,'v1.7-journal.png')});
       await context.setOffline(false);
     }finally{await context.close();}
   }

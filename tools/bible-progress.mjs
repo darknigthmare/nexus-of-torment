@@ -121,7 +121,7 @@ ${Object.values(maps).map(sector=>{
 
 La Rupture sélective, la Dérivation et le Contretemps s’ajoutent aux cinq gestes de la première campagne. Les boss du Quart disposent de trois phases chacun. Le levier et la console prolongent l’ouverture des points faibles. Le joueur peut aussi gagner au tir seul.
 
-Les ${plates.length} [gravures SVG originales](../src/game/quarter-art.js) représentent ${keys(maps).length} secteurs, ${bossIds.length} boss, ${Q.archives.length} archives et l’épilogue **${Q.ending.title}**. Le générateur vérifie les titres, le rattachement des offices aux cartes, les entrées de version.json, le caractère distinct des SVG et l’inscription des scripts dans le précache. Le rendu de proximité utilise des pièces articulées et deux niveaux de détail. Les effets existants sont spatialisés et les transmissions restent écrites.
+Les ${plates.length} [gravures SVG originales](../src/game/quarter-art.js) représentent ${keys(maps).length} secteurs, ${bossIds.length} boss, ${Q.archives.length} archives et l’épilogue **${Q.ending.title}**. Le générateur vérifie les titres, le rattachement des offices aux cartes, les entrées de version.json, le caractère distinct des SVG et l’inscription des scripts dans le précache. Chaque caste dispose de tissus de proximité déformés par deux os. Les modèles lointains utilisent la silhouette légère. Les sept secteurs disposent de machines audibles avec le son spatial. Les transmissions restent écrites et consultables en pause.
 
 Le [rapport de QA](QA_REPORT.md) précise les scénarios exécutés. La validation sur téléphone physique, avec une manette réelle, au casque et par des joueurs découvrant la campagne reste ouverte.
 

@@ -35,6 +35,7 @@
     volume: .72,
     fov: 82,
     renderScale: 1,
+    adaptiveResolution: false,
     hudScale: 1,
     shakeIntensity: 1,
     headBob: true,
@@ -102,6 +103,8 @@
       this.currentModifier = D.WAVE_MODIFIERS[0];
       this.difficulty = D.DIFFICULTIES.unstable;
       this.objectiveText = 'EN ATTENTE DU PROTOCOLE';
+      this.pursuit=null;
+      this.pursuitHint=null;
       this.score = 0;
       this.killStreak = 0;
       this.killStreakTimer = 0;
@@ -470,6 +473,7 @@
         this.update(dt);
         const animatedState = this.state === 'playing' || this.state === 'dying';
         if (animatedState || now - this.lastRender >= 100) {
+          this.renderer.adaptResolution?.(this.settings.adaptiveResolution, this.state === 'playing', now - this.lastRender);
           this.render();
           this.lastRender = now;
         }
@@ -626,6 +630,8 @@
       if (this.state === 'dying' || this.state === 'gameover') return;
       this._clearActiveRun();
       this.state = 'dying';
+      this.pursuit=null;
+      this.pursuitHint=null;
       this.waveActive = false;
       this.intermissionActive = false;
       this.extractionActive = false;
@@ -718,6 +724,7 @@
       this._updateEntities(dt, true);
       this._separateEnemies();
       this._updateEnemyWatchdog(dt);
+      this._updatePursuit(dt);
       this._updateEffects(dt);
       this.particles.update(dt);
       const intensity = clamp(this.enemies.length / 24 + (isBossWave(this) ? .18 : 0), 0, 1);
@@ -823,6 +830,48 @@
       }
     }
 
+    _updatePursuit(dt) {
+      const o=this.waveObjective, enemies=this.enemies;
+      if (!this.waveActive || this.intermissionActive || this.extractionActive || this.settings.guidedHints===false ||
+          !o || (o.type!=='purge' && o.phase!=='cleanup') || this.spawnQueue.length || this.spawnsRemaining ||
+          !enemies.length || enemies.length>3 || enemies.some(e=>e.boss)) {
+        this.pursuit=null;
+        this.pursuitHint=null;
+        return;
+      }
+      // Le délai ne commence qu'après la dernière apparition. Un décès
+      // réarme le silence, les cibles ne sont jamais marquées en permanence.
+      if (!this.pursuit || this.pursuit.count!==enemies.length || this.pursuit.kills!==this.stats.kills) {
+        this.pursuitHint=null;
+        this.pursuit=null;
+        if(enemies.some(e=>e.spawnTimer>0))return;
+        this.pursuit={count:enemies.length,kills:this.stats.kills,delay:8};
+      }
+      const track=this.pursuit;
+      track.delay-=dt;
+      if(track.target && (track.target.spawnTimer>0 || track.target.state==='vanish' || track.target.state==='appear'))this.pursuitHint=null;
+      if(track.delay>0)return;
+      track.delay=.25;
+      this.pursuitHint=null;
+      let best=Infinity,blocked=false;
+      track.target=null;
+      for(const enemy of enemies){
+        if(!enemy.alive || enemy.spawnTimer>0 || enemy.state==='vanish' || enemy.state==='appear')continue;
+        const aim=enemy.position.clone();
+        if(!enemy.config.flying)aim.y+=enemy.height*.48;
+        const hidden=this.arena.lineBlocked(this.camera.position,aim);
+        const score=this.camera.position.distanceTo(aim)+(hidden?100:0);
+        if(score>=best)continue;
+        best=score;blocked=hidden;track.target=enemy;
+      }
+      if(!track.target)return;
+      const target=track.target.position, player=this.player;
+      const step=blocked && this.arena.pursuitStep(player.position,target,player.radius);
+      const elevation=target.y-player.position.y;
+      const label=step?'PISTE':blocked?'CIBLE MASQUÉE':elevation>1.3?'CIBLE EN HAUT':elevation< -1.3?'CIBLE EN BAS':'CIBLE';
+      this.pursuitHint={type:'pursuit',phase:'active',radius:0,position:step||target,label};
+    }
+
     _updateEnemyWatchdog(dt) {
       for (const enemy of this.enemies) {
         if (!enemy.alive || enemy.spawnTimer > 0 || enemy.stunTimer > 0) continue;
@@ -867,6 +916,8 @@
         this._prepareStoryWave(this.wave + 1);
       }
       this.wave++;
+      this.pursuit=null;
+      this.pursuitHint=null;
       this.waveActive = true;
       this.pendingUpgrade = false;
       this.intermissionActive = false;
@@ -1043,6 +1094,8 @@
     }
 
     _beginIntermission(duration = this.intermissionDuration) {
+      this.pursuit=null;
+      this.pursuitHint=null;
       if (this.modeId === 'quarter' && !NT.Quarter.prepare(this,this.wave + 1)) return false;
       if (this.modeId === 'story') {
         if (this._openStoryChoice()) return false;
@@ -1767,6 +1820,11 @@
       }
       this.audio.enemy('death', enemy.position, this.player.position, this.camera.yaw);
       if (enemy.boss && ((['campaign','story'].includes(this.modeId) && this.wave === 10) || (this.modeId === 'quarter' && this.wave === 12))) this._beginExtraction();
+      else if (enemy.boss && this.waveObjective?.type==='boss') {
+        this.waveObjective.phase='cleanup';
+        this.arena.setObjectiveZone?.(null);
+        this.objectiveText='SEUIL FRANCHI · PURGEZ LES SURVIVANTS';
+      }
     }
 
     _dropPickup(enemy) {

@@ -1,6 +1,6 @@
 {
   "name": "Nexus of Torment",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "buildDate": "2026-12-26",
   "runtime": "WebGL2 + Web Audio",
   "dependencies": 0,

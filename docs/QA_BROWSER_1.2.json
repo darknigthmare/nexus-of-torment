@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "product": "NEXUS OF TORMENT — Liturgie nerveuse",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "target": "local-build",
   "scope": "complete",
-  "executedAt": "2026-12-26T08:28:21.950Z",
-  "url": "http://127.0.0.1:60620/",
+  "executedAt": "2026-12-26T10:32:25.057Z",
+  "url": "http://127.0.0.1:53177/",
   "browser": {
     "engine": "Chromium",
     "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -44,7 +44,7 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.31490716368078747,
+        "cameraYaw": -0.324742520125138,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
@@ -429,10 +429,10 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 58,
-        "triangles": 26516,
-        "enemies": 2,
-        "queued": 9
+        "drawCalls": 57,
+        "triangles": 27410,
+        "enemies": 3,
+        "queued": 8
       }
     },
     {
@@ -450,10 +450,10 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 58,
-        "triangles": 26516,
-        "enemies": 2,
-        "queued": 9
+        "drawCalls": 57,
+        "triangles": 27410,
+        "enemies": 3,
+        "queued": 8
       }
     },
     {
@@ -464,11 +464,11 @@
       "name": "Cadence jouable à 1280x720 sur trois échantillons",
       "passed": true,
       "details": {
-        "median": 40.7,
+        "median": 49,
         "samples": [
-          41.2,
-          40.7,
-          34.7
+          49.4,
+          49,
+          42.4
         ],
         "thresholds": {
           "median": 30,
@@ -507,8 +507,8 @@
       "details": {
         "state": "playing",
         "wave": 1,
-        "distance": 0.7291384641983676,
-        "forward": 0.7291384641983676
+        "distance": 0.904201729967653,
+        "forward": 0.904201729967653
       }
     },
     {
@@ -628,9 +628,9 @@
         "alive": 46,
         "boss": "archdeacon",
         "lamps": 10,
-        "instances": 313,
-        "batches": 53,
-        "draws": 135,
+        "instances": 332,
+        "batches": 49,
+        "draws": 132,
         "error": 0,
         "pad": "function"
       }
@@ -828,10 +828,10 @@
       "name": "Service worker et cache installés",
       "passed": true,
       "details": {
-        "scope": "http://127.0.0.1:60620/",
+        "scope": "http://127.0.0.1:53177/",
         "controlled": true,
         "caches": [
-          "nexus-of-torment-build-c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54"
+          "nexus-of-torment-build-66d55db8407e959aff45b75a40141fcece043498b2dfda03d60989b509282a85"
         ]
       }
     },
@@ -910,7 +910,7 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.3326678128085237,
+        "cameraYaw": -0.33086066369308037,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
@@ -1350,7 +1350,7 @@
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
-        "buffer": "682x1477",
+        "buffer": "683x1477",
         "fallbackHidden": true,
         "drawCalls": 58,
         "triangles": 23666,
@@ -1362,7 +1362,7 @@
       "name": "Cible FEU au moins 44 px",
       "passed": true,
       "details": {
-        "x": 292,
+        "x": 302,
         "y": 744,
         "width": 76,
         "height": 76
@@ -1373,7 +1373,7 @@
       "passed": true,
       "details": {
         "before": 0,
-        "after": 3,
+        "after": 2,
         "held": true
       }
     },
@@ -1381,8 +1381,8 @@
       "name": "Stick tactile disponible",
       "passed": true,
       "details": {
-        "x": 22,
-        "y": 704,
+        "x": 12,
+        "y": 714,
         "width": 112,
         "height": 112
       }
@@ -1459,10 +1459,10 @@
         },
         {
           "id": "touch-pause",
-          "x": 747,
-          "y": 68,
-          "width": 79,
-          "height": 48,
+          "x": 752.75,
+          "y": 61,
+          "width": 81.25,
+          "height": 44,
           "inViewport": true
         }
       ]
@@ -1526,8 +1526,8 @@
         },
         "moved": {
           "state": "playing",
-          "z": 12.978523799975887,
-          "yaw": 0.04155214807852457,
+          "z": 12.9765837069039,
+          "yaw": 0.043530821796549726,
           "mag": 29
         }
       }
@@ -1552,7 +1552,19 @@
       "passed": true
     },
     {
+      "name": "Quart fantôme · clavier · compteurs indépendants 12/8/1",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · clavier · résolution dynamique mémorisée",
+      "passed": true
+    },
+    {
       "name": "Quart fantôme · clavier · retour au sélecteur historique",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · clavier · retour aux compteurs 10/6/3",
       "passed": true
     },
     {
@@ -1605,6 +1617,18 @@
       }
     },
     {
+      "name": "Quart fantôme · clavier · reprise identifiée par campagne et office",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · clavier · huit pièces au menu hors ligne",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · clavier · option dynamique relue hors ligne",
+      "passed": true
+    },
+    {
       "name": "Quart fantôme · clavier · rechargement et reprise hors ligne",
       "passed": true,
       "details": {
@@ -1616,8 +1640,33 @@
       }
     },
     {
+      "name": "Quart fantôme · clavier · indicateur du quatrième temps",
+      "passed": true
+    },
+    {
       "name": "Quart fantôme · clavier · contretemps sans audio par maintien",
       "passed": true
+    },
+    {
+      "name": "Quart fantôme · clavier · piste tardive, contournement et guidage facultatif",
+      "passed": true,
+      "details": {
+        "quiet": true,
+        "text": "PISTE · 6 M · DERRIÈRE",
+        "count": "1 signature hostile",
+        "hidden": true,
+        "arrow": true,
+        "reduced": true
+      }
+    },
+    {
+      "name": "Quart fantôme · clavier · texte conservé sans flèche en mouvement réduit",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · clavier · accord au singulier",
+      "passed": true,
+      "details": "1 signature hostile"
     },
     {
       "name": "Quart fantôme · clavier · boss Q6",
@@ -1653,13 +1702,13 @@
       "name": "Quart fantôme · clavier · carnet local, jeu visible et victoire sans déclaration manuelle",
       "passed": true,
       "details": {
-        "intervals": 368,
-        "durationMs": 6585.1,
-        "meanFps": 55.88,
-        "p50Ms": 16.7,
-        "p95Ms": 33.3,
-        "maxMs": 83.4,
-        "over30FpsBudget": 10,
+        "intervals": 303,
+        "durationMs": 5668.5,
+        "meanFps": 53.45,
+        "p50Ms": 17.7,
+        "p95Ms": 27.8,
+        "maxMs": 74.2,
+        "over30FpsBudget": 9,
         "over50Ms": 4,
         "over100Ms": 0
       }
@@ -1682,7 +1731,31 @@
       "passed": true
     },
     {
+      "name": "Quart fantôme · tactile · compteurs indépendants 12/8/1",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · résolution dynamique mémorisée",
+      "passed": true
+    },
+    {
       "name": "Quart fantôme · tactile · retour au sélecteur historique",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · retour aux compteurs 10/6/3",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · huit pictogrammes tactiles",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · transmission consultable en pause",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · pause tactile entièrement accessible",
       "passed": true
     },
     {
@@ -1735,6 +1808,18 @@
       }
     },
     {
+      "name": "Quart fantôme · tactile · reprise identifiée par campagne et office",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · huit pièces au menu hors ligne",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · option dynamique relue hors ligne",
+      "passed": true
+    },
+    {
       "name": "Quart fantôme · tactile · rechargement et reprise hors ligne",
       "passed": true,
       "details": {
@@ -1746,8 +1831,49 @@
       }
     },
     {
+      "name": "Quart fantôme · tactile · indicateur du quatrième temps",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · stick, actions, interaction et viseur dégagés 320 × 568",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · stick, actions, interaction et viseur dégagés 375 × 667",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · stick, actions, interaction et viseur dégagés 390 × 844",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · stick, actions, interaction et viseur dégagés 844 × 390",
+      "passed": true
+    },
+    {
       "name": "Quart fantôme · tactile · contretemps sans audio par maintien",
       "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · piste tardive, contournement et guidage facultatif",
+      "passed": true,
+      "details": {
+        "quiet": true,
+        "text": "PISTE · 6 M · DERRIÈRE",
+        "count": "1 signature hostile",
+        "hidden": true,
+        "arrow": true,
+        "reduced": true
+      }
+    },
+    {
+      "name": "Quart fantôme · tactile · texte conservé sans flèche en mouvement réduit",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · accord au singulier",
+      "passed": true,
+      "details": "1 signature hostile"
     },
     {
       "name": "Quart fantôme · tactile · boss Q6",
@@ -1841,7 +1967,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-26.json",
-        "bytes": 3051
+        "bytes": 3084
       }
     },
     {
@@ -1896,7 +2022,7 @@
       "details": {
         "status": 200,
         "files": 36,
-        "revision": "nexus-of-torment-build-c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54"
+        "revision": "nexus-of-torment-build-66d55db8407e959aff45b75a40141fcece043498b2dfda03d60989b509282a85"
       }
     },
     {
@@ -1983,7 +2109,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-26.json",
-        "bytes": 5083
+        "bytes": 5112
       }
     },
     {
@@ -2125,7 +2251,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60620/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:53177/assets/endings.webp\")"
         ]
       }
     },
@@ -2237,7 +2363,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60620/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:53177/assets/endings.webp\")"
         ]
       }
     },
@@ -2349,7 +2475,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60620/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:53177/assets/endings.webp\")"
         ]
       }
     },
@@ -2461,7 +2587,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60620/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:53177/assets/endings.webp\")"
         ]
       }
     },
@@ -2477,7 +2603,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60620/assets/chapters.webp\")"
+          "url(\"http://127.0.0.1:53177/assets/chapters.webp\")"
         ]
       }
     },
@@ -2489,7 +2615,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60620/assets/faces.webp\")"
+          "url(\"http://127.0.0.1:53177/assets/faces.webp\")"
         ]
       }
     },
@@ -2501,7 +2627,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60620/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:53177/assets/evidence.webp\")"
         ]
       }
     },
@@ -2513,7 +2639,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60620/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:53177/assets/endings.webp\")"
         ]
       }
     },
@@ -2525,7 +2651,7 @@
         "distinct": 11,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60620/assets/bestiary.webp\")"
+          "url(\"http://127.0.0.1:53177/assets/bestiary.webp\")"
         ]
       }
     },
@@ -2541,7 +2667,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60620/assets/weapons.webp\")"
+          "url(\"http://127.0.0.1:53177/assets/weapons.webp\")"
         ]
       }
     },
@@ -2553,7 +2679,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60620/assets/meta.webp\")"
+          "url(\"http://127.0.0.1:53177/assets/meta.webp\")"
         ]
       }
     },
@@ -2627,7 +2753,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60620/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:53177/assets/evidence.webp\")"
         ]
       }
     },
@@ -2742,7 +2868,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-26.json",
-        "bytes": 4908
+        "bytes": 4928
       }
     },
     {
@@ -2789,16 +2915,16 @@
     "arsenal": "docs/screenshots/v1.4-arsenal.png",
     "mobile-archive": "docs/screenshots/v1.4-mobile-archive.png"
   },
-  "buildRevision": "nexus-of-torment-build-c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54",
+  "buildRevision": "nexus-of-torment-build-66d55db8407e959aff45b75a40141fcece043498b2dfda03d60989b509282a85",
   "performance": {
     "viewport": "1280x720",
-    "averageFps": 40.7,
-    "drawCalls": 58,
-    "triangles": 26516,
+    "averageFps": 49,
+    "drawCalls": 57,
+    "triangles": 27410,
     "samples": [
-      41.2,
-      40.7,
-      34.7
+      49.4,
+      49,
+      42.4
     ],
     "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "renderScale": 1,
@@ -2808,7 +2934,7 @@
   "expectedRecoverySignals": [
     {
       "type": "recovery-console",
-      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:60620/src/main.js:79:35)",
+      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:53177/src/main.js:79:35)",
       "expectedOffline": false,
       "expectedRecovery": true
     },
@@ -2828,7 +2954,7 @@
     }
   ],
   "summary": {
-    "passed": 221,
+    "passed": 248,
     "failed": 0
   }
 }

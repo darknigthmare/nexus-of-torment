@@ -1,6 +1,6 @@
 # NEXUS OF TORMENT — Liturgie nerveuse
 
-## Bible du jeu · Nœud 07 · Édition 1.6.0
+## Bible du jeu · Nœud 07 · Édition 1.7.0
 
 **Solo · FPS de survie en arènes · Horreur industrielle · WebGL 2**
 
@@ -190,7 +190,13 @@ La manette standard suit les mêmes actions. Une détente déjà enfoncée au br
 
 **Mise en scène des trois secteurs.** L’iris se découpe dans des dents de métal. Au Sanctuaire, la lumière rouge dessine le chemin sous les tirants. Dans la Nef, les points d’ambre suivent les sutures des arches. À l’Ossuaire, les crochets et les rails dessinent l’anneau au-dessus du joueur. Les poussières disparaissent avec le mouvement réduit. Les ombres sous les ennemis donnent une indication de hauteur, sans modifier la zone d’impact.
 
-**Silhouettes de combat.** Les treize castes partagent des moules entre individus et conservent une pose propre. Des pièces rigides suivent une hiérarchie articulée autour du bassin, du tronc et des pivots disponibles sur chaque modèle. Le maillage de proximité ajoute entre autres des arcades, des côtes et des tendons. Le rendu bascule sur les formes légères au-delà de 9 mètres pour la horde et 17 mètres pour les boss, ou sous 80 % d’échelle de rendu. La silhouette, les signaux d’attaque et la visée doivent rester cohérents à la transition.
+**Silhouettes de combat.** Les treize castes partagent des moules entre individus et conservent une pose propre. Les armatures suivent une hiérarchie articulée autour du bassin, du tronc et des pivots disponibles sur chaque modèle. En vision rapprochée, 21 maillages de tissus, ailes, mandibules et câbles se déforment sous l’influence de deux os par sommet. Le câble de la Pointeuse reste attaché à son bâti pendant la descente du poinçon. Le rendu bascule sur les formes légères au-delà de 9 mètres pour la horde et 17 mètres pour les boss, ou sous 80 % d’échelle de rendu. La silhouette, les signaux d’attaque et la visée doivent rester cohérents à la transition.
+
+**Orientation de fin de vague.** Le joueur entend d’abord le danger et apprend à lire les chemins. Quand une purge se prolonge huit secondes sans nouvelle élimination ni arrivée, le guidage peut l’aider à chercher les trois dernières signatures. Une cible visible a la priorité. Derrière un mur, « PISTE » conduit au prochain point de passage. La hauteur et la direction restent lisibles sans son. La piste disparaît dès que la menace change, que les renforts reprennent ou que l’extraction commence. Le mouvement réduit conserve le texte et retire la flèche mobile.
+
+**Les machines du Nœud.** Dans le Sanctuaire, la grille se verrouille. La conduite de la Nef monte en pression. Un crochet glisse sur le rail de l’Ossuaire. Le Quart ajoute quatre gestes mécaniques, la pompe de la Chapelle, la presse de l’Atelier, le palan de la Galerie et le ruban du Cœur. Chaque geste est un bruit filtré ancré dans l’espace, avec des temps de silence. L’activité s’interrompt pour une confrontation de boss, un contretemps, une extraction ou une forte Souillure. Chaque transmission écrite reste consultable en pause. Les enregistrements parlés ne sont pas inclus.
+
+**Cadence et lisibilité.** Le joueur peut activer la résolution dynamique. Le moteur adapte le nombre de pixels 3D entre le plancher de 65 % et le plafond du profil choisi. Toute valeur de plafond inférieure au plancher reste prioritaire. Le HUD et les commandes gardent leur définition. Le retour à la qualité supérieure demande trois fenêtres rapides pour éviter les oscillations. La cible de 60 images/s ne constitue pas un seuil garanti.
 
 ## 8. Seconde campagne jouable · Le Quart fantôme
 
@@ -260,7 +266,7 @@ Dans la Chapelle, le gant près de la sortie et l’avenant derrière l’autel 
 
 **Quinze gravures.** Le Codex met en regard quatre panoramas d’architecture, les deux appareils des boss, les huit pièces d’archive et le quai final. Le cuivre, l’ivoire et le rouge distinguent l’outil, le document et sa marque. Les planches sont tracées en SVG dans [quarter-art.js](../src/game/quarter-art.js).
 
-### Trois armes à l’étude, absentes de la version 1.6
+### Trois armes à l’étude, absentes de la version 1.7
 
 | Arme | Boucle d’utilisation | Limite et test décisif |
 |---|---|---|

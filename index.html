@@ -83,8 +83,9 @@
         <div class="hud-kicker" id="sector-hud">NŒUD 07 // CONFINEMENT</div>
         <div class="wave-line"><span>VAGUE</span><strong id="wave-number">1</strong><em id="wave-modifier">STANDARD</em></div>
         <div id="objective" class="objective">Éliminez les entités restantes</div>
-        <div class="enemy-counter"><span id="enemy-count">0</span> signatures hostiles</div>
+        <div class="enemy-counter"><span id="enemy-count">0</span> <span id="enemy-label">signatures hostiles</span></div>
         <div id="navigation-hint" class="navigation-hint hidden"></div>
+        <div id="objective-meter" class="objective-meter hidden" aria-hidden="true"><i></i></div>
         <div id="story-hud" class="story-hud hidden"></div>
       </div>
       <div class="hud-top-center"><div id="boss-wrap" class="boss-wrap hidden"><div class="boss-name" id="boss-name">GARDIEN DU SEUIL</div><div class="bar boss-bar"><i id="boss-bar-fill"></i></div></div></div>
@@ -97,6 +98,7 @@
       </div>
       <div class="hud-bottom-right"><div class="weapon-name" id="weapon-name">WARD-9</div><div class="ammo-line"><strong id="ammo-mag">30</strong><span>/</span><em id="ammo-reserve">180</em></div><div class="mag-track" aria-hidden="true"><i id="mag-fill"></i></div><div class="weapon-state" id="weapon-state">AUTO · BALISTIQUE</div><div class="grenade-state"><span class="keycap" data-binding="grenade">G</span> GRENADE <b id="grenade-count">2</b></div><div class="grenade-state"><span class="keycap" data-binding="melee">V</span> COUP DE CROSSE</div><div id="weapon-slots" class="weapon-slots"></div></div>
       <div id="crosshair" class="crosshair"><i class="crosshair-top"></i><i class="crosshair-right"></i><i class="crosshair-bottom"></i><i class="crosshair-left"></i><b id="hitmarker"></b></div>
+      <div id="bearing" class="bearing hidden" aria-hidden="true"><i></i></div>
       <div id="damage-direction" class="damage-direction"></div>
       <div id="interaction-prompt" class="interaction-prompt hidden"><kbd data-binding="interact">E</kbd><div><strong id="interaction-title">ACTIVER</strong><span id="interaction-cost"></span></div></div>
       <div id="reload-prompt" class="reload-prompt hidden">RECHARGEMENT</div>
@@ -112,7 +114,14 @@
       <div id="touch-move" class="touch-stick" aria-label="Stick tactile de déplacement"><span id="touch-move-knob" class="touch-stick-knob"></span><small>DÉPLACEMENT</small></div>
       <div class="touch-actions touch-actions-primary"><button type="button" class="touch-button touch-hold" data-key="ShiftLeft" aria-label="Sprinter">COURSE</button><button id="touch-aim" type="button" class="touch-button touch-hold" data-mouse="2" aria-label="Viser">VISÉE</button><button id="touch-fire" type="button" class="touch-button touch-fire touch-hold" data-mouse="0" aria-label="Tirer">FEU</button></div>
       <div class="touch-actions touch-actions-secondary">
-        <button type="button" class="touch-button" data-key="KeyR" aria-label="Recharger">R</button><button type="button" class="touch-button" data-key="KeyC" aria-label="Capacité">C</button><button type="button" class="touch-button" data-key="KeyG" aria-label="Grenade">G</button><button type="button" class="touch-button" data-key="KeyV" aria-label="Mêlée">V</button><button type="button" class="touch-button" data-key="KeyE" aria-label="Interagir">E</button><button type="button" class="touch-button" data-key="Space" aria-label="Sauter">↑</button><button type="button" class="touch-button" data-wheel="1" aria-label="Arme suivante">ARME</button><button id="touch-pause" type="button" class="touch-button" aria-label="Mettre en pause">Ⅱ</button>
+        <button type="button" class="touch-button" data-key="KeyR" aria-label="Recharger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7a8 8 0 1 1-1 9 M6 2v5h5 M11 9v6 M14 9v6"/></svg><span>R</span></button>
+        <button type="button" class="touch-button" data-key="KeyC" aria-label="Capacité"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 5v6c0 5-4 9-9 11-5-2-9-6-9-11V5Z M14 6l-5 7h5l-3 5"/></svg><span>C</span></button>
+        <button type="button" class="touch-button" data-key="KeyG" aria-label="Grenade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7V4h6v3l3 2 M15 4h4l2 4 M7 9h8l3 4v5l-3 3H7l-3-3v-5Z M6 14h10 M11 10v10"/></svg><span>G</span></button>
+        <button type="button" class="touch-button" data-key="KeyV" aria-label="Mêlée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 14 8l-1-2 2-2 5 5-2 2-2-1L5 21Z M4 3l2 3 M8 2v3 M2 8h3"/></svg><span>V</span></button>
+        <button type="button" class="touch-button" id="touch-use" data-key="KeyE" aria-label="Interagir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7l-3 6H9l-6-8a1.6 1.6 0 0 1 2-2l2 2Z"/></svg><span>E</span></button>
+        <button type="button" class="touch-button" data-key="Space" aria-label="Sauter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17V3 M5 10l7-7 7 7 M4 20h16"/></svg><span>↑</span></button>
+        <button type="button" class="touch-button" data-wheel="1" aria-label="Arme suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h17l3 2v2H11l-3 7H4l2-7H2Z M11 15h3v-3 M13 5l3-3 3 3"/></svg><span>ARME</span></button>
+        <button id="touch-pause" type="button" class="touch-button" aria-label="Mettre en pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h2v14H8Z M15 5h2v14h-2Z"/></svg><span>Ⅱ</span></button>
       </div>
     </div>
 
@@ -120,7 +129,7 @@
 
     <section id="upgrade-screen" class="screen overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="upgrade-title"><div class="upgrade-shell"><div class="eyebrow">INTERMISSION // GREFFE AUTORISÉE</div><h2 id="upgrade-title">Choisissez une altération</h2><p id="upgrade-time-label">Prenez le temps de choisir. <b id="upgrade-timer"></b></p><div id="upgrade-cards" class="upgrade-cards"></div><button id="upgrade-settings" class="secondary-button">RÉGLAGES & SAUVEGARDE</button></div></section>
 
-    <section id="pause-screen" class="screen overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title"><div class="panel pause-panel"><div class="eyebrow">PROTOCOLE SUSPENDU</div><h2 id="pause-title">Pause</h2><button id="resume-button" class="primary-button">REPRENDRE</button><button id="pause-journal" class="secondary-button">JOURNAL & ARCHIVES</button><button id="pause-briefing" class="secondary-button">AIDE & OBJECTIFS</button><button id="pause-settings-button" class="secondary-button">RÉGLAGES & SAUVEGARDE</button><button id="restart-button" class="secondary-button">RECOMMENCER LA PARTIE</button><button id="quit-button" class="danger-button">ABANDONNER LE NŒUD</button></div></section>
+    <section id="pause-screen" class="screen overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title"><div class="panel pause-panel"><div class="eyebrow">PROTOCOLE SUSPENDU</div><h2 id="pause-title">Pause</h2><p id="pause-transmission" class="pause-transmission hidden"></p><button id="resume-button" class="primary-button">REPRENDRE</button><button id="pause-journal" class="secondary-button">JOURNAL & ARCHIVES</button><button id="pause-briefing" class="secondary-button">AIDE & OBJECTIFS</button><button id="pause-settings-button" class="secondary-button">RÉGLAGES & SAUVEGARDE</button><button id="restart-button" class="secondary-button">RECOMMENCER LA PARTIE</button><button id="quit-button" class="danger-button">ABANDONNER LE NŒUD</button></div></section>
 
     <section id="story-choice-screen" class="screen overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="story-choice-title" aria-describedby="story-choice-description">
       <div class="modal-shell story-choice-shell"><div id="story-choice-kicker" class="eyebrow">LIAISON INTER-SECTEUR</div><h2 id="story-choice-title"></h2><p id="story-choice-description" class="story-copy"></p><p class="story-safety">Combat suspendu. Aucun délai de lecture. La décision est conservée au prochain checkpoint.</p><div id="story-choice-options" class="story-choice-options"></div><button id="story-choice-journal" class="secondary-button">RELIRE LE JOURNAL</button><button id="story-choice-settings" class="secondary-button">RÉGLAGES & SAUVEGARDE</button></div>
@@ -155,6 +164,8 @@
       <label><span>Volume général <b id="volume-value">70%</b></span><input id="volume" type="range" min="0" max="1" step="0.05" value="0.7"></label>
       <label><span>Champ de vision <b id="fov-value">82°</b></span><input id="fov" type="range" min="65" max="105" step="1" value="82"></label>
       <label><span>Qualité de rendu</span><select id="render-scale"><option value="0.7">Performance</option><option value="1" selected>Équilibrée</option><option value="1.35">Élevée</option></select></label>
+      <label class="toggle-row"><span>Résolution dynamique · cible 60 i/s</span><input id="adaptive-resolution" type="checkbox" aria-describedby="resolution-note"></label>
+      <small id="resolution-note">En combat, ajuste la netteté de la 3D selon la fluidité. La qualité choisie reste le maximum. Les textes gardent leur taille.</small>
       <label><span>Taille du HUD</span><select id="hud-scale"><option value="0.85">Compacte</option><option value="1" selected>Normale</option><option value="1.15">Grande</option></select></label>
       <label><span>Intensité des secousses <b id="shake-intensity-value">100%</b></span><input id="shake-intensity" type="range" min="0" max="1" step="0.1" value="1"></label>
       <label class="toggle-row"><span>Balancement de caméra</span><input id="head-bob" type="checkbox" checked></label>

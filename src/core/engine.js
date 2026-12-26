@@ -78,7 +78,7 @@
   }
 
   class Mesh {
-    constructor(gl, vertices, indices, name = 'mesh', keepSource = true) {
+    constructor(gl, vertices, indices, name = 'mesh', keepSource = true, weights = null) {
       this.gl = gl;
       this.name = name;
       if (keepSource) {
@@ -102,8 +102,19 @@
       gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride, 3 * 4);
       gl.enableVertexAttribArray(2);
       gl.vertexAttribPointer(2, 2, gl.FLOAT, false, stride, 6 * 4);
+      if (weights) {
+        this.weightBuffer = gl.createBuffer();
+        this.bindWeights();
+        gl.bufferData(gl.ARRAY_BUFFER, weights, gl.STATIC_DRAW);
+      }
       gl.bindVertexArray(null);
       this.triangles = Math.floor(indices.length / 3);
+    }
+    bindWeights() {
+      const gl = this.gl;
+      gl.bindBuffer(gl.ARRAY_BUFFER,this.weightBuffer);
+      gl.enableVertexAttribArray(10);
+      gl.vertexAttribPointer(10,1,gl.UNSIGNED_BYTE,true,1,0);
     }
     static merge(gl, parts) {
       const length = parts.reduce((sum, p) => sum + p.mesh.vertices.length, 0);
@@ -132,6 +143,7 @@
     dispose() {
       const gl = this.gl;
       gl.deleteBuffer(this.vbo); gl.deleteBuffer(this.ibo); gl.deleteVertexArray(this.vao);
+      if (this.weightBuffer) gl.deleteBuffer(this.weightBuffer);
       if (this.actorBatch) {
         gl.deleteBuffer(this.actorBatch.buffer);
         gl.deleteVertexArray(this.actorBatch.vao);
@@ -276,6 +288,9 @@
     layout(location=7) in vec4 iColor;
     layout(location=8) in vec4 iGlow;
     layout(location=9) in vec2 iSurface;
+    layout(location=10) in float aWeight;
+    layout(location=11) in mat4 iJoint;
+    uniform mat4 uJoint;
     uniform mat4 uViewProj;
     uniform mat4 uModel;
     uniform mat3 uNormalMatrix;
@@ -290,13 +305,18 @@
     out vec2 vUv;
     void main() {
       mat4 model = uInstanced ? iModel : uModel;
+      // Les VAO rigides ont un poids nul. Seuls les tissus proches ont un second os.
+      if (aWeight > 0.) {
+        mat4 joint = uInstanced ? iJoint : uJoint;
+        model = model * (1. - aWeight) + joint * aWeight;
+      }
       vColor = uInstanced ? iColor : uColor;
       vGlow = uInstanced ? iGlow : vec4(uEmissive,uPattern);
       vSurface = uInstanced ? iSurface : vec2(uMetallic,uPulse);
       vec4 world = model * vec4(aPosition, 1.0);
       vWorldPosition = world.xyz;
       mat3 normal = uNormalMatrix;
-      if (uInstanced) {
+      if (uInstanced || aWeight > 0.) {
         mat3 m = mat3(model);
         normal = mat3(cross(m[1],m[2]),cross(m[2],m[0]),cross(m[0],m[1]));
       }
@@ -566,7 +586,8 @@
     constructor(gl, mesh) {
       this.mesh = mesh;
       this.count = this.capacity = 0;
-      this.data = new Float32Array(26 * 16);
+      this.stride = mesh.weightBuffer ? 42 : 26;
+      this.data = new Float32Array(this.stride * 16);
       this.vao = gl.createVertexArray();
       this.buffer = gl.createBuffer();
       gl.bindVertexArray(this.vao);
@@ -576,15 +597,21 @@
         gl.enableVertexAttribArray(location);
         gl.vertexAttribPointer(location,size,gl.FLOAT,false,32,offset*4);
       }
+      if (mesh.weightBuffer) mesh.bindWeights();
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
       for (let i=0; i<7; i++) {
         gl.enableVertexAttribArray(i+3);
-        gl.vertexAttribPointer(i+3,i===6 ? 2 : 4,gl.FLOAT,false,104,i*16);
+        gl.vertexAttribPointer(i+3,i===6 ? 2 : 4,gl.FLOAT,false,this.stride*4,i*16);
         gl.vertexAttribDivisor(i+3,1);
       }
+      if (mesh.weightBuffer) for (let i=0; i<4; i++) {
+        gl.enableVertexAttribArray(i+11);
+        gl.vertexAttribPointer(i+11,4,gl.FLOAT,false,this.stride*4,104+i*16);
+        gl.vertexAttribDivisor(i+11,1);
+      }
     }
-    append(model, material) {
-      const i = this.count++ * 26;
+    append(model, material, joint) {
+      const i = this.count++ * this.stride;
       if (i >= this.data.length) {
         const larger = new Float32Array(i*2);
         larger.set(this.data);
@@ -598,6 +625,7 @@
       d[i+23] = material.pattern;
       d[i+24] = material.metallic;
       d[i+25] = material.pulse;
+      if (this.mesh.weightBuffer) d.set(joint || model,i+26);
     }
     flush(gl) {
       gl.bindVertexArray(this.vao);
@@ -606,7 +634,7 @@
         this.capacity = this.data.byteLength;
         gl.bufferData(gl.ARRAY_BUFFER,this.capacity,gl.STREAM_DRAW);
       }
-      gl.bufferSubData(gl.ARRAY_BUFFER,0,this.data,0,this.count*26);
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,this.data,0,this.count*this.stride);
       gl.drawElementsInstanced(gl.TRIANGLES,this.mesh.count,this.mesh.indexType,0,this.count);
       this.count = 0;
     }
@@ -626,7 +654,7 @@
       this.program = createProgram(gl, MAIN_VERTEX, MAIN_FRAGMENT);
       this.particleProgram = createProgram(gl, PARTICLE_VERTEX, PARTICLE_FRAGMENT);
       this.uniforms = {};
-      for (const name of ['uShaftCount','uShaft','uSlope','uDust','uInstanced','uViewProj','uModel','uNormalMatrix','uColor','uEmissive','uPattern','uMetallic','uPulse','uTime','uCameraPosition','uFogColor','uFogRange','uAmbient','uLightPositions','uLightColors','uLightPowers']) {
+      for (const name of ['uShaftCount','uShaft','uSlope','uDust','uInstanced','uViewProj','uModel','uJoint','uNormalMatrix','uColor','uEmissive','uPattern','uMetallic','uPulse','uTime','uCameraPosition','uFogColor','uFogRange','uAmbient','uLightPositions','uLightColors','uLightPowers']) {
         this.uniforms[name] = gl.getUniformLocation(this.program, name);
       }
       this.particleUniforms = {
@@ -767,10 +795,40 @@
       this.currentMesh = null;
       return draws;
     }
+    // Mesurer seulement les périodes de jeu continu. Garder les menus nets
+    // et ignorer la première image après une pause ou un changement d'onglet.
+    adaptResolution(enabled, playing, elapsed) {
+      if (!enabled || !playing || this.ceiling !== this.renderScale) {
+        this.ceiling = this.renderScale;
+        this.scaled = this.renderScale;
+        this.sampleTime = this.sampleCount = this.fastWindows = 0;
+        this.measuring = !!enabled && playing;
+        return;
+      }
+      if (!this.measuring || !(elapsed > 0 && elapsed < 200)) {
+        this.measuring = true;
+        this.sampleTime = this.sampleCount = this.fastWindows = 0;
+        return;
+      }
+      this.sampleTime += elapsed;
+      this.sampleCount++;
+      if (this.sampleTime < 1600 || this.sampleCount < 15) return;
+      const frame = this.sampleTime / this.sampleCount;
+      this.sampleTime = this.sampleCount = 0;
+      // Une fenêtre lente suffit pour descendre, trois rapides pour remonter.
+      this.fastWindows = frame < 17.6 ? this.fastWindows + 1 : 0;
+      if (frame > 20) {
+        this.scaled = Math.max(Math.min(.65, this.ceiling), this.scaled - (frame > 30 ? .15 : .08));
+      } else if (this.fastWindows >= 3) {
+        this.scaled = Math.min(this.ceiling, this.scaled + .06);
+        this.fastWindows = 0;
+      }
+    }
     resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, this.maxPixelRatio) * this.renderScale;
-      const width = Math.max(1, Math.floor((this.cssWidth || this.canvas.clientWidth) * dpr));
-      const height = Math.max(1, Math.floor((this.cssHeight || this.canvas.clientHeight) * dpr));
+      const scale = this.ceiling === this.renderScale ? this.scaled : this.renderScale;
+      const dpr = Math.min(window.devicePixelRatio || 1, this.maxPixelRatio) * scale;
+      const width = Math.max(1, Math.round((this.cssWidth || this.canvas.clientWidth) * dpr));
+      const height = Math.max(1, Math.round((this.cssHeight || this.canvas.clientHeight) * dpr));
       if (this.canvas.width !== width || this.canvas.height !== height) {
         this.canvas.width = width; this.canvas.height = height;
       }
@@ -965,17 +1023,18 @@
       this.collecting = true;
       this.instanceDraws = this.instanceCount = this.overlayCount = 0;
     }
-    _queueActor(mesh, model, material) {
+    _queueActor(mesh, model, material, joint) {
       if (material.alpha < .995 || material.additive || !material.depthWrite || material.doubleSided) {
         const item = this.overlays[this.overlayCount++] ??= { matrix:new Float32Array(16) };
         item.matrix.set(model);
+        if (mesh.weightBuffer) (item.joint ??= new Float32Array(16)).set(joint || model);
         item.mesh = mesh;
         item.material = material;
         return;
       }
       const batch = mesh.actorBatch ??= new ActorBatch(this.gl,mesh);
       if (!batch.count) this.batches.push(batch);
-      batch.append(model,material);
+      batch.append(model,material,joint);
     }
     endActors() {
       const gl = this.gl;
@@ -996,12 +1055,12 @@
       this.currentMesh = null;
       for (let i=0; i<this.overlayCount; i++) {
         const item = this.overlays[i];
-        this.draw(item.mesh,item.matrix,item.material);
+        this.draw(item.mesh,item.matrix,item.material,item.joint);
         item.mesh = item.material = null;
       }
     }
-    draw(mesh, modelMatrix, material = this.defaultMaterial) {
-      if (this.collecting) return this._queueActor(mesh,modelMatrix,material);
+    draw(mesh, modelMatrix, material = this.defaultMaterial, joint = null) {
+      if (this.collecting) return this._queueActor(mesh,modelMatrix,material,joint);
       const gl = this.gl;
       if (this.currentMesh !== mesh) {
         gl.bindVertexArray(mesh.vao);
@@ -1016,6 +1075,7 @@
       }
       mat3NormalFromMat4(this.normalMatrix, modelMatrix);
       gl.uniformMatrix4fv(this.uniforms.uModel, false, modelMatrix);
+      if (mesh.weightBuffer) gl.uniformMatrix4fv(this.uniforms.uJoint, false, joint || modelMatrix);
       gl.uniformMatrix3fv(this.uniforms.uNormalMatrix, false, this.normalMatrix);
       gl.uniform4f(this.uniforms.uColor, material.color[0], material.color[1], material.color[2], material.alpha);
       gl.uniform3fv(this.uniforms.uEmissive, material.emissive);

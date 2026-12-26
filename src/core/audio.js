@@ -2,7 +2,40 @@
   'use strict';
 
   const NT = window.NT = window.NT || {};
-  const { clamp, randRange } = NT.Math;
+  const { clamp } = NT.Math;
+
+  // Temps, fréquence de résonance et ouverture du bruit de la machine.
+  // Chaque geste tient dans le tampon mono de deux secondes déjà en mémoire.
+  const machines = {
+    // Grille de la cage qui prend du jeu, puis se verrouille.
+    sanctum: { gap:6.7, q:3.8, points:[
+      [0,870,0],[.02,510,.23],[.21,370,.05],[.44,590,.15],[.55,460,0],[.62,210,.43],[1.14,110,0]
+    ] },
+    // Mise sous pression de la conduite, sifflement de la fuite.
+    nave: { gap:5.8, q:.85, points:[
+      [0,165,0],[.36,550,.13],[.79,1550,.19],[1.18,2050,.08],[1.47,360,0]
+    ] },
+    // Un crochet racle le rail et retombe sur deux maillons.
+    ossuary: { gap:7.3, q:6, points:[
+      [0,1170,0],[.12,830,.23],[.58,1520,.17],[.63,1900,0],[.68,1050,.28],[.77,900,0],[.81,730,.18],[1,640,0]
+    ] },
+    // Deux lobes de la pompe péristaltique sous les autels.
+    chapel: { gap:5.1, q:1.55, points:[
+      [0,90,0],[.23,285,.34],[.39,115,.04],[.48,305,.27],[.78,125,.09],[1.14,87,0]
+    ] },
+    // Fermeture de la presse et détente pneumatique.
+    works: { gap:4.7, q:.95, points:[
+      [0,400,0],[.18,240,.12],[.2,172,.48],[.42,108,.04],[.49,1440,.2],[1,495,0]
+    ] },
+    // Grincement du palan sur le retour du balancier.
+    gallery: { gap:6.2, q:7.5, points:[
+      [0,355,0],[.18,570,.15],[.44,685,.27],[.53,690,.03],[.84,620,.19],[1.35,330,0]
+    ] },
+    // Entraînement du ruban de pointage puis arrachement.
+    heart: { gap:5.3, q:1.2, points:[
+      [0,1050,0],[.04,1330,.15],[.31,1080,.08],[.35,660,0],[.57,2350,0],[.62,1980,.27],[.82,730,0]
+    ] }
+  };
 
   class AudioManager {
     constructor() {
@@ -80,12 +113,14 @@
     }
     suspend() {
       if (!this.context || this.context.state === 'closed') return Promise.resolve(false);
+      this._quietMachine();
       try {
         return Promise.resolve(this.context.suspend?.()).then(() => true).catch(() => false);
       } catch { return Promise.resolve(false); }
     }
     setVolume(value) {
       this.volume = clamp(Number(value) || 0, 0, 1);
+      if (!this.volume) this._quietMachine();
       if (this.master && this.context) this.master.gain.setTargetAtTime(this.volume, this.context.currentTime, .03);
     }
     _createNoiseBuffer(seconds) {
@@ -193,13 +228,18 @@
     scene(g,dt) {
       this.listenerPosition=g.camera.position;
       this.listenerYaw=g.camera.yaw;
-      this.spatialEnabled=g.settings.spatialAudio!==false;
-      if(!this.context||!this.started)return;
+      const spatial=g.settings.spatialAudio!==false;
+      if(this.spatialEnabled!==spatial)this.sceneTimer=0;
+      this.spatialEnabled=spatial;
+      if(!this.context||!this.started||this.context.state==='closed')return;
       const lights=g.arena.sector?.lighting;
       if(!lights||!this.ambientNoise)return;
       if(this.room!==g.sectorId){
         this.room=g.sectorId;this.sceneTimer=0;
         this.sources=lights.slice(1,3).map(light=>new NT.Math.Vec3(...light.position));
+        this._quietMachine();
+        this.machineStep=0;
+        this.nextMachine=this.context.currentTime+2;
       }
       this.sceneTimer-=dt;
       if(this.sceneTimer>0)return;
@@ -222,6 +262,50 @@
         filter.frequency.setTargetAtTime(wall?115:(s.behind?430:1600),now,.18);
         gain.gain.setTargetAtTime(pos&&this.spatialEnabled?s.attenuation*(wall?.28:1)*(i?.95:2.5):0,now,.16);
       });
+      this._machineScene(g);
+    }
+    _quietMachine() {
+      if(!this.machine||!this.context||this.context.state==='closed')return;
+      const {source,gain}=this.machine, now=this.context.currentTime;
+      if(gain.gain.cancelAndHoldAtTime)gain.gain.cancelAndHoldAtTime(now);
+      else gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0,now,.008);
+      source.stop(now+.04);
+      this.machine=null;
+    }
+    _machineScene(g) {
+      const ctx=this.context, now=ctx.currentTime, profile=machines[this.room];
+      if(ctx.state!=='running'||!this.noiseBuffer||!profile?.points||this.sources?.length!==2)return;
+      // Laisser le quatrième temps muet et les signaux de combat au premier plan.
+      const objective=g.waveObjective?.type;
+      if(!this.spatialEnabled||!this.volume||g.extractionActive||objective==='boss'||objective==='counter'||g.player?.corruption>.62){
+        this._quietMachine();
+        this.nextMachine=now+2;
+        return;
+      }
+      if(now<this.nextMachine||this.machine)return;
+      const step=this.machineStep++, anchor=step%2;
+      const source=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), gain=ctx.createGain();
+      source.buffer=this.noiseBuffer;
+      gain.gain.value=0;
+      filter.type='bandpass';filter.Q.value=profile.q;
+      // Variation locale sans consommer le hasard des vagues et des récompenses.
+      const drift=Math.sin(step*2.37), end=profile.points[profile.points.length-1][0];
+      const level=(g.enemies?.length>5 ? .5 : 1)/(anchor ? .95 : 2.5);
+      for(const [time,hz,amount] of profile.points){
+        filter.frequency.linearRampToValueAtTime(hz*(1+.07*drift),now+time);
+        gain.gain.linearRampToValueAtTime(level*amount,now+time);
+      }
+      // Réutiliser l’occlusion, la distance et la rotation de l’ancrage.
+      source.connect(filter);filter.connect(gain);gain.connect(this.field[anchor].filter);
+      source.onended=()=>{
+        source.disconnect();filter.disconnect();gain.disconnect();
+        if(this.machine?.source===source)this.machine=null;
+      };
+      source.start(now,.2+.18*drift);
+      source.stop(now+end+.02);
+      this.machine={source,gain};
+      this.nextMachine=now+profile.gap+drift*.75;
     }
     spatialPan(sourcePosition, listenerPosition, listenerYaw) {
       if (!sourcePosition || !listenerPosition) return { pan: 0, attenuation: 1 };

@@ -1,4 +1,4 @@
-# État de production · Nexus of Torment 1.6.0
+# État de production · Nexus of Torment 1.7.0
 
 [Lire la bible du jeu](BIBLE_DU_JEU.md) · [Voir la QA](QA_REPORT.md) · [Consulter les créations originales](ASSET_PROVENANCE.md)
 
@@ -29,11 +29,11 @@ Les 4 boss font partie des 13 castes. Rejouer les offices dans les 4 difficulté
 
 La Rupture sélective, la Dérivation et le Contretemps s’ajoutent aux cinq gestes de la première campagne. Les boss du Quart disposent de trois phases chacun. Le levier et la console prolongent l’ouverture des points faibles. Le joueur peut aussi gagner au tir seul.
 
-Les 15 [gravures SVG originales](../src/game/quarter-art.js) représentent 4 secteurs, 2 boss, 8 archives et l’épilogue **Solde de tout compte**. Le générateur vérifie les titres, le rattachement des offices aux cartes, les entrées de version.json, le caractère distinct des SVG et l’inscription des scripts dans le précache. Le rendu de proximité utilise des pièces articulées et deux niveaux de détail. Les effets existants sont spatialisés et les transmissions restent écrites.
+Les 15 [gravures SVG originales](../src/game/quarter-art.js) représentent 4 secteurs, 2 boss, 8 archives et l’épilogue **Solde de tout compte**. Le générateur vérifie les titres, le rattachement des offices aux cartes, les entrées de version.json, le caractère distinct des SVG et l’inscription des scripts dans le précache. Chaque caste dispose de tissus de proximité déformés par deux os. Les modèles lointains utilisent la silhouette légère. Les sept secteurs disposent de machines audibles avec le son spatial. Les transmissions restent écrites et consultables en pause.
 
 Le [rapport de QA](QA_REPORT.md) précise les scénarios exécutés. La validation sur téléphone physique, avec une manette réelle, au casque et par des joueurs découvrant la campagne reste ouverte.
 
-## De la version 1.3 à la version 1.6.0
+## De la version 1.3 à la version 1.7.0
 
 La 1.3 avait déjà les trois modes, 2 décisions et 3 fins. Les deux variantes mixtes partagent une entrée. La 1.4 a ajouté les planches et les matières suivantes. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
 

@@ -1,0 +1,506 @@
+{
+  "version": "1.7.0",
+  "buildRevision": "nexus-of-torment-build-66d55db8407e959aff45b75a40141fcece043498b2dfda03d60989b509282a85",
+  "browser": {
+    "engine": "Chromium",
+    "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "headless": true,
+    "softwareRenderer": false,
+    "launchArgs": [
+      "--enable-webgl",
+      "--enable-gpu",
+      "--ignore-gpu-blocklist",
+      "--disable-dev-shm-usage"
+    ],
+    "serviceWorkerNetworkEvents": true
+  },
+  "desktop": {
+    "viewport": "1280x720",
+    "averageFps": 49,
+    "drawCalls": 57,
+    "triangles": 27410,
+    "samples": [
+      49.4,
+      49,
+      42.4
+    ],
+    "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "renderScale": 1,
+    "buffer": "1280x720"
+  },
+  "portable": {
+    "bytes": 7763282,
+    "sha256": "209814bad0bc5eda6166c714d8617c00be8367e1c28571b50880406fad066beb",
+    "resumedKeys": [
+      "sectorId",
+      "difficulty",
+      "waveCompleted",
+      "score",
+      "health",
+      "essence",
+      "kills",
+      "intermissionActive",
+      "surface"
+    ],
+    "sessions": [
+      {
+        "w": 1280,
+        "h": 720,
+        "touch": false,
+        "decoded": 9,
+        "resumed": [
+          "ossuary",
+          "nexus",
+          3,
+          6277,
+          67,
+          811,
+          18,
+          true,
+          "grate"
+        ],
+        "errors": []
+      },
+      {
+        "w": 390,
+        "h": 844,
+        "touch": true,
+        "decoded": 9,
+        "resumed": [
+          "ossuary",
+          "nexus",
+          3,
+          6277,
+          67,
+          811,
+          18,
+          true,
+          "grate"
+        ],
+        "errors": []
+      }
+    ]
+  },
+  "offlineProbe": {
+    "errors": [],
+    "audio": {
+      "fields": 2,
+      "state": "running",
+      "step": 1,
+      "active": true,
+      "inactive": true
+    },
+    "skin": [
+      {
+        "type": "sutured",
+        "weighted": 5,
+        "distinct": true,
+        "gl": 0,
+        "batches": 8
+      },
+      {
+        "type": "hookbearer",
+        "weighted": 5,
+        "distinct": true,
+        "gl": 0,
+        "batches": 9
+      },
+      {
+        "type": "cherub",
+        "weighted": 2,
+        "distinct": true,
+        "gl": 0,
+        "batches": 6
+      },
+      {
+        "type": "confessor",
+        "weighted": 2,
+        "distinct": true,
+        "gl": 0,
+        "batches": 7
+      },
+      {
+        "type": "grinder",
+        "weighted": 5,
+        "distinct": true,
+        "gl": 0,
+        "batches": 10
+      },
+      {
+        "type": "flayed",
+        "weighted": 5,
+        "distinct": true,
+        "gl": 0,
+        "batches": 9
+      },
+      {
+        "type": "bell",
+        "weighted": 1,
+        "distinct": true,
+        "gl": 0,
+        "batches": 5
+      },
+      {
+        "type": "twin",
+        "weighted": 6,
+        "distinct": true,
+        "gl": 0,
+        "batches": 9
+      },
+      {
+        "type": "choir",
+        "weighted": 6,
+        "distinct": true,
+        "gl": 0,
+        "batches": 3
+      },
+      {
+        "type": "gatekeeper",
+        "weighted": 5,
+        "distinct": true,
+        "gl": 0,
+        "batches": 13
+      },
+      {
+        "type": "archdeacon",
+        "weighted": 10,
+        "distinct": true,
+        "gl": 0,
+        "batches": 14
+      },
+      {
+        "type": "foreman",
+        "weighted": 1,
+        "distinct": true,
+        "gl": 0,
+        "batches": 12
+      },
+      {
+        "type": "clock",
+        "weighted": 4,
+        "distinct": true,
+        "gl": 0,
+        "batches": 14
+      }
+    ],
+    "touch844": {
+      "boxes": {
+        ".touch-actions-secondary": [
+          494,
+          12,
+          834,
+          105
+        ],
+        ".touch-actions-primary": [
+          598,
+          296,
+          822,
+          372
+        ],
+        ".touch-stick": [
+          22,
+          266,
+          128,
+          372
+        ],
+        ".hud-top-left": [
+          12,
+          12,
+          250,
+          113
+        ],
+        ".hud-bottom-left": [
+          28,
+          132,
+          218,
+          236
+        ],
+        ".hud-bottom-right": [
+          722,
+          165,
+          816,
+          214
+        ],
+        "#interaction-prompt": [
+          330,
+          269,
+          514,
+          304
+        ],
+        "#crosshair": [
+          401,
+          174,
+          443,
+          216
+        ],
+        "#touch-use": [
+          494,
+          61,
+          575,
+          105
+        ],
+        "#objective-meter": [
+          12,
+          107,
+          167,
+          113
+        ]
+      },
+      "mode": "playing",
+      "errors": 0,
+      "use": true
+    },
+    "touch390": {
+      "boxes": {
+        ".touch-actions-secondary": [
+          178,
+          632,
+          378,
+          728
+        ],
+        ".touch-actions-primary": [
+          162,
+          744,
+          378,
+          820
+        ],
+        ".touch-stick": [
+          12,
+          714,
+          124,
+          826
+        ],
+        ".hud-top-left": [
+          10,
+          12,
+          249,
+          126
+        ],
+        ".hud-bottom-left": [
+          10,
+          287,
+          162,
+          381
+        ],
+        ".hud-bottom-right": [
+          266,
+          295,
+          380,
+          354
+        ],
+        "#interaction-prompt": [
+          12,
+          585,
+          378,
+          620
+        ],
+        "#crosshair": [
+          174,
+          401,
+          216,
+          443
+        ],
+        "#touch-use": [
+          178,
+          684,
+          222,
+          728
+        ],
+        "#objective-meter": [
+          10,
+          103,
+          111,
+          109
+        ]
+      },
+      "mode": "playing",
+      "errors": 0,
+      "use": true
+    },
+    "touch375": {
+      "boxes": {
+        ".touch-actions-secondary": [
+          163,
+          455,
+          363,
+          551
+        ],
+        ".touch-actions-primary": [
+          147,
+          567,
+          363,
+          643
+        ],
+        ".touch-stick": [
+          12,
+          537,
+          124,
+          649
+        ],
+        ".hud-top-left": [
+          10,
+          12,
+          254,
+          121
+        ],
+        ".hud-bottom-left": [
+          10,
+          168,
+          156,
+          257
+        ],
+        ".hud-bottom-right": [
+          251,
+          168,
+          365,
+          227
+        ],
+        "#interaction-prompt": [
+          12,
+          408,
+          363,
+          443
+        ],
+        "#crosshair": [
+          167,
+          313,
+          209,
+          355
+        ],
+        "#touch-use": [
+          163,
+          507,
+          207,
+          551
+        ],
+        "#objective-meter": [
+          10,
+          115,
+          108,
+          121
+        ]
+      },
+      "mode": "playing",
+      "errors": 0,
+      "use": true
+    },
+    "touch320": {
+      "boxes": {
+        ".touch-actions-secondary": [
+          108,
+          356,
+          308,
+          452
+        ],
+        ".touch-actions-primary": [
+          112,
+          468,
+          308,
+          544
+        ],
+        ".touch-stick": [
+          8,
+          464,
+          94,
+          550
+        ],
+        ".hud-top-left": [
+          10,
+          12,
+          218,
+          121
+        ],
+        ".hud-bottom-left": [
+          10,
+          168,
+          135,
+          257
+        ],
+        ".hud-bottom-right": [
+          196,
+          168,
+          310,
+          227
+        ],
+        "#interaction-prompt": [
+          12,
+          309,
+          308,
+          344
+        ],
+        "#crosshair": [
+          139,
+          263,
+          181,
+          305
+        ],
+        "#touch-use": [
+          108,
+          408,
+          152,
+          452
+        ],
+        "#objective-meter": [
+          10,
+          115,
+          93,
+          121
+        ]
+      },
+      "mode": "playing",
+      "errors": 0,
+      "use": true
+    },
+    "adaptive": {
+      "sizes": [
+        [
+          1280,
+          720
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          1280,
+          720
+        ],
+        [
+          1280,
+          720
+        ]
+      ],
+      "fps": 52.04,
+      "gl": 0,
+      "active": true
+    }
+  }
+}

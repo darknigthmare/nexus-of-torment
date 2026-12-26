@@ -172,7 +172,7 @@
       for (const id of ['difficulty', 'mode', 'sector']) {
         this.$(id).addEventListener('change', event => {
           if (id === 'difficulty') this.selectedDifficulty = event.target.value;
-          if (id === 'mode') this.selectedMode = event.target.value;
+          if (id === 'mode') { this.selectedMode = event.target.value; this.refreshMetaCurrency(); }
           if (id === 'sector') this.selectedSector = event.target.value;
           this._updateLoadoutSummary();
           this.game.audio.ui('select');
@@ -585,7 +585,7 @@
         });
       }
       const toggles = [
-        ['volumetric-light', 'volumetricLight'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'],
+        ['adaptive-resolution', 'adaptiveResolution'], ['volumetric-light', 'volumetricLight'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'],
         ['gore', 'gore'], ['invert-y', 'invertY'], ['ui-contrast', 'uiContrast'],
         ['enemy-contrast', 'enemyContrast'], ['subtitles-enabled', 'subtitles'],
         ['guided-hints', 'guidedHints'], ['timed-upgrades', 'timedUpgrades']
@@ -621,7 +621,7 @@
       this.$('hud-scale').value = String(s.hudScale);
       this.$('shake-intensity').value = s.shakeIntensity;
       this.$('shake-intensity-value').textContent = `${Math.round(s.shakeIntensity * 100)}%`;
-      for (const [id, key] of [['volumetric-light', 'volumetricLight'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'], ['gore', 'gore'], ['invert-y', 'invertY'], ['ui-contrast', 'uiContrast'], ['enemy-contrast', 'enemyContrast'], ['subtitles-enabled', 'subtitles'], ['guided-hints', 'guidedHints'], ['timed-upgrades', 'timedUpgrades']]) {
+      for (const [id, key] of [['adaptive-resolution', 'adaptiveResolution'], ['volumetric-light', 'volumetricLight'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'], ['gore', 'gore'], ['invert-y', 'invertY'], ['ui-contrast', 'uiContrast'], ['enemy-contrast', 'enemyContrast'], ['subtitles-enabled', 'subtitles'], ['guided-hints', 'guidedHints'], ['timed-upgrades', 'timedUpgrades']]) {
         this.$(id).checked = Boolean(s[key]);
       }
       this._applyAccessibilityPreferences();
@@ -680,7 +680,17 @@
       if (!active) this.game.input.clearVirtualInputs?.();
     }
 
-    showPause() { this.pauseScreen.classList.remove('hidden'); this.hud.classList.add('hidden'); this._setTouchControls(false); this._focusFirst(this.pauseScreen); }
+    showPause() {
+      const game = this.game, mission = game.currentStoryMission;
+      const line = this.$('pause-transmission');
+      const current = mission && (game.modeId === 'story' || game.modeId === 'quarter');
+      line.classList.toggle('hidden', !current);
+      if (current) setLabel(line, mission.speaker + ' — ' + mission.text);
+      this.pauseScreen.classList.remove('hidden');
+      this.hud.classList.add('hidden');
+      this._setTouchControls(false);
+      this._focusFirst(this.pauseScreen);
+    }
     hidePause() { this.pauseScreen.classList.add('hidden'); this.hud.classList.remove('hidden'); this._setTouchControls(true); }
 
     showGameOver(results) {
@@ -715,7 +725,13 @@
     }
 
     refreshContinueButton() {
-      this.$('continue-button').classList.toggle('hidden', !this.game.save.data.activeRun);
+      const {activeRun:run} = this.game.save.data, button = this.$('continue-button');
+      button.classList.toggle('hidden', !run);
+      if (!run) return;
+      const mode = {quarter:'Le Quart fantôme',story:'Les voix du Nœud',campaign:'Intervention',endless:'Survie'}[run.modeId];
+      const sector = (NT.QuarterSectors?.[run.sectorId] || D.SECTORS?.[run.sectorId])?.name;
+      const difficulty = D.DIFFICULTIES?.[run.difficultyId]?.name;
+      setLabel(button, ['REPRENDRE', mode, sector, 'Office ' + run.nextWave, difficulty].filter(Boolean).join(' · '));
     }
 
     openModal(element, focus = true) {
@@ -871,7 +887,10 @@
       setLabel(this.$('wave-number'), game.wave);
       setLabel(this.$('wave-modifier'), game.currentModifier?.name || 'STANDARD');
       setLabel(this.$('objective'), game.objectiveText);
-      setLabel(this.$('enemy-count'), game.enemies.filter(e => e.alive).length + game.spawnsRemaining);
+      let threats = game.spawnsRemaining;
+      for (const enemy of game.enemies) if (enemy.alive) threats++;
+      setLabel(this.$('enemy-count'), threats);
+      setLabel(this.$('enemy-label'), threats === 1 ? 'signature hostile' : 'signatures hostiles');
       setLabel(this.$('essence-value'), Math.floor(p.essence));
       setLabel(this.$('score-value'), String(Math.floor(game.score)).padStart(6, '0'));
       setLabel(this.$('health-text'), Math.ceil(p.health));
@@ -940,24 +959,51 @@
         const nearest = marked.reduce((best, enemy) => !best || enemy.position.distanceToXZ(game.player.position) < best.position.distanceToXZ(game.player.position) ? enemy : best, null);
         zone = nearest ? { position:nearest.position, type:'hunt', phase:'active', radius:0 } : null;
       }
+      if (enabled && !game.extractionActive && game.pursuitHint) zone = game.pursuitHint;
       const navigation = this.$('navigation-hint');
       const showNavigation = enabled && zone?.position && zone.phase === 'active';
       navigation.classList.toggle('hidden', !showNavigation);
+      const arrow = this.$('bearing'), meter = this.$('objective-meter');
+      const clock = showNavigation && zone.clocks;
+      const timed = showNavigation && zone.duration > 0 && ['hold','relay','transport','extraction'].includes(zone.type);
+      meter.classList.toggle('hidden', !clock && !timed);
+      if (clock || timed) {
+        const value = clock ? (zone.beat + 1) / 4 : clamp(zone.progress / zone.duration,0,1);
+        meter.classList.toggle('rhythm', !!clock);
+        meter.classList.toggle('silence', !!clock && zone.beat === 3);
+        meter.querySelector('i').style.transform = 'scaleX(' + value + ')';
+      }
+      if (!showNavigation) arrow.classList.add('hidden');
       if (showNavigation) {
         const dx = zone.position.x - game.player.position.x, dz = zone.position.z - game.player.position.z;
         const distance = Math.hypot(dx, dz), angle = Math.atan2(dx, -dz) - game.camera.yaw;
         const bearing = Math.atan2(Math.sin(angle), Math.cos(angle));
-        const direction = distance <= (zone.radius || 0) ? (zone.clocks || zone.lever || zone.targets ? 'À PORTÉE' : 'DANS LE SCEAU') : Math.abs(bearing) < .35 ? 'EN FACE' : Math.abs(bearing) > 2.5 ? 'DERRIÈRE' : bearing > 0 ? 'À DROITE' : 'À GAUCHE';
-        const label = zone.clocks ? 'POINTEUSE' : zone.lever ? 'LEVIER' : zone.targets ? 'FIXATION' : zone.type === 'hunt' ? 'CIBLE MARQUÉE' : zone.type === 'transport' && !zone.carrying ? 'MODULE À PRENDRE' : zone.type === 'relay' ? 'RELAIS ' + (zone.index + 1) + '/' + zone.total : 'SCEAU';
+        const close = distance <= (zone.radius || 0);
+        const point = !game.settings.reducedMotion && !close && Math.abs(bearing) > .35;
+        arrow.classList.toggle('hidden', !point);
+        if (point) {
+          arrow.classList.toggle('pursuit', zone.type === 'pursuit');
+          const degrees = Math.round(bearing * 180 / Math.PI);
+          if (this.lastBearing !== degrees) {
+            arrow.style.setProperty('--bearing', degrees + 'deg');
+            this.lastBearing = degrees;
+          }
+        }
+        const direction = close
+          ? zone.type === 'pursuit' || zone.type === 'hunt' ? 'SUR VOUS'
+          : clock || zone.lever || zone.targets ? 'À PORTÉE' : 'DANS LE SCEAU'
+          : Math.abs(bearing) < .35 ? 'EN FACE' : Math.abs(bearing) > 2.5 ? 'DERRIÈRE' : bearing > 0 ? 'À DROITE' : 'À GAUCHE';
+        const label = zone.type === 'pursuit' ? zone.label : zone.clocks ? 'POINTEUSE' : zone.lever ? 'LEVIER' : zone.targets ? 'FIXATION' : zone.type === 'hunt' ? 'CIBLE MARQUÉE' : zone.type === 'transport' && !zone.carrying ? 'MODULE À PRENDRE' : zone.type === 'extraction' ? 'EXTRACTION' : zone.type === 'relay' ? 'RELAIS ' + (zone.index + 1) + '/' + zone.total : 'SCEAU';
         setLabel(navigation, label + ' · ' + Math.ceil(distance) + ' M · ' + direction);
       }
       const guide = this.$('field-guide');
-      const initial = enabled && game.wave === 1 && game.runTime < 25 && !game.intermissionActive;
+      const initial = enabled && game.wave === 1 && game.runTime < 25 && !game.intermissionActive &&
+        this.interactionPrompt.classList.contains('hidden') && this.announcementTimer <= 0 && this.subtitleTimer <= 0;
       guide.classList.toggle('hidden', !initial);
       if (initial) setLabel(guide, game.input.pad?.active
         ? 'Stick G · déplacement — Stick D · visée — RT · feu — X · recharge — LB · capacité — B · station — Menu · pause'
         : game.input.touchMode
-        ? 'Stick gauche : bouger · Glissez à droite : regarder · FEU : tirer · R : recharger · C : capacité'
+        ? 'Stick gauche · marcher  /  Glisser à droite · viser  /  FEU · tirer  /  R · recharger  /  E · agir'
         : this._bindingLabel('moveForward') + ' : avancer · ' + this._bindingLabel('fire') + ' : tirer · ' + this._bindingLabel('reload') + ' : recharger · ' + this._bindingLabel('ability') + ' : capacité · ' + this._bindingLabel('interact') + ' : station · Échap : pause');
       const next = this.$('touch-next-wave');
       next.classList.toggle('hidden', !game.intermissionActive || !game.input.touchMode);
@@ -988,6 +1034,7 @@
     }
 
     setInteraction(prompt) {
+      if (this.game.input.touchMode) this.$('touch-use').classList.toggle('available', Boolean(prompt));
       if (!prompt) { this.interactionPrompt.classList.add('hidden'); return; }
       this.interactionPrompt.classList.remove('hidden');
       setLabel(this.$('interaction-title'), prompt.title);
@@ -1069,6 +1116,13 @@
     refreshMetaCurrency() {
       const save = this.game.save.data;
       this.$('meta-shards').textContent = '◆ ' + (save.shards || 0);
+      if (this.selectedMode === 'quarter' && NT.Quarter) {
+        const q = save.quarter || NT.Quarter.defaults();
+        setLabel(this.$('tally-offices'), q.wave+' / '+NT.Quarter.missions.length);
+        setLabel(this.$('tally-archives'), Object.values(q.archives).filter(Boolean).length+' / '+NT.Quarter.archives.length);
+        setLabel(this.$('tally-endings'), Number(q.closed)+' / 1');
+        return;
+      }
       const progress = NT.Progression?.summary(save.progression);
       if (!progress) return;
       setLabel(this.$('tally-offices'), progress.storyWave+' / '+NT.Story.MISSIONS.length);

@@ -1,10 +1,54 @@
-# Rapport QA — 1.6.0 « Le Quart fantôme »
+# Rapport QA — 1.7.0
+
+26 décembre 2026 · Chrome sur Windows · WebGL 2 sur Radeon RX 6800 XT · tests automatisés.
+
+## Bilan de la version
+
+`npm run qa:release` a terminé sans échec. Le build contient 37 fichiers de 6 007 392 octets au total. Sa révision est `66d55db8407e959aff45b75a40141fcece043498b2dfda03d60989b509282a85`. Le [relevé de Chrome](QA_BROWSER_1.2.json) conserve son nom historique. Les [mesures complémentaires](QA_1.7.json) portent sur le HTML autonome de cette même version.
+
+| Vérification locale | Résultat |
+|---|---|
+| Gameplay historique et contrats de combat | 72 et 41 vérifications réussies |
+| Scénarios narratifs et progression | 31 et 65 vérifications réussies |
+| Quart fantôme | 4 campagnes assistées avec 11 reprises par campagne, plus 1 scénario de mort et d’invalidation |
+| Contremaître et Pointeuse | 3 phases et élimination dans chacune des 4 difficultés |
+| Réseau local et build | 5 et 9 vérifications réussies |
+| Chrome, bureau, émulation tactile, sauvegardes et PWA | 248 sur 248, dont 66 sur le Quart. Aucune erreur d’exécution inattendue |
+| Audit final | 152 sur 152 |
+
+### Orientation et lisibilité
+
+Les contrôles de poursuite couvrent une cible masquée en Q10, le délai de huit secondes, le contournement des obstacles, le retour en vue et la suppression de l’aide pendant un objectif prioritaire. Ils vérifient le passage au nettoyage en Q06 et la priorité de l’extraction en Q12. Les 144 points d’apparition des sept secteurs sont dégagés avec un rayon de 1,20 m.
+
+Chrome a repris Q08 hors ligne, vérifié la commande de pointage et mesuré la séparation entre le viseur, l’invite, le stick et les groupes de boutons aux formats 320 × 568, 375 × 667, 390 × 844 et 844 × 390. Les parcours ciblés du Quart utilisent un positionnement assisté et des sauts d’office. Ils ne mesurent pas la difficulté d’un parcours humain.
+
+[Pointage en portrait](screenshots/v1.7-portrait.png) · [La Pointeuse en paysage](screenshots/v1.7-tactile-clock.png) · [Le Contremaître au clavier](screenshots/v1.7-clavier-foreman.png) · [Journal](screenshots/v1.7-journal.png)
+
+### Rendu et son
+
+Les tests de géométrie vérifient 21 moules pondérés, les coutures et le niveau de détail de secours. Un essai complémentaire dans le HTML autonome place chacune des 13 castes en mouvement à courte distance. Il a relevé deux transformations distinctes sur les pièces déformables de chacune et aucune erreur WebGL. Les pièces rigides restent utilisées à distance et en mode de rendu allégé.
+
+Les sept ambiances de machines sont contrôlées dans le moteur audio. En Q01, Chrome confirme deux ancrages, le démarrage de la source puis sa coupure avec l’option spatiale. Les [24 répliques françaises](DIRECTION_VOIX.md) sont contrôlées contre les textes du jeu. Aucun enregistrement de voix n’est intégré.
+
+À 1280 × 720 natif, Chrome mesure 49,4, 49 et 42,4 images/s, soit une médiane de **49 images/s**. Un autre essai avec adaptation activée dans le HTML autonome mesure **52,04 images/s** sur 329 intervalles. Les onze relevés du tampon sont restés à 1280 × 720 pendant cet essai. Les seuils de baisse, de remontée, de pause et de plafonnement sont testés séparément avec des durées simulées. Les deux scènes sont différentes. Ces résultats ne prouvent ni un gain de vitesse ni une cadence stable de 60 images/s.
+
+### Sauvegardes et limites
+
+Le fichier autonome de 7 763 282 octets démarre sans réseau. Les essais à 1280 × 720 et 390 × 844 décodent neuf illustrations et rechargent un point de reprise préparé dans l’Ossuaire en difficulté Nexus. L’intermission avant la vague 4 restitue 6 277 points, 67 PV, 811 essences et 18 éliminations.
+
+Les vérifications portent sur un ordinateur, avec tactile et manette émulés. Les [essais sur appareils physiques](ESSAIS_APPAREILS.md), Safari et les sessions humaines à l’aveugle restent à réaliser. Le contrôle distinct de la version publiée se lance avec `npm run qa:production`. Ses rapports sont locaux dans `.qa/production/`.
+
+---
+
+# Historique — 1.6.0 « Le Quart fantôme »
+
+Les observations qui suivent décrivent la version précédente. Consulter [ses résultats et captures d’origine](https://github.com/darknigthmare/nexus-of-torment/tree/6080422e9a49c5d90ebdd94ef21216ec0679108e/docs).
 
 26 décembre 2026 · Jeu solo WebGL 2 · Chrome sur ordinateur et tactile émulé.
 
 ## Résultats locaux
 
-Les étapes de `npm run qa:release` ont été exécutées sur la même révision. Après deux rejets de cadence, la présentation basse latence du canevas et le calcul des faisceaux ont changé. `npm test`, `npm run build`, `node tools/build-smoke.mjs`, `npm run qa:browser` et `npm run audit:release` sont passés sur cette dernière version. Les résultats se trouvent dans [le relevé Chrome](QA_BROWSER_1.2.json) et [les mesures complémentaires](QA_1.6.json).
+Les étapes de `npm run qa:release` ont été exécutées sur la même révision. Après deux rejets de cadence, la présentation basse latence du canevas et le calcul des faisceaux ont changé. `npm test`, `npm run build`, `node tools/build-smoke.mjs`, `npm run qa:browser` et `npm run audit:release` sont passés sur cette dernière version. Les résultats se trouvent dans [le relevé Chrome](https://github.com/darknigthmare/nexus-of-torment/blob/6080422e9a49c5d90ebdd94ef21216ec0679108e/docs/QA_BROWSER_1.2.json) et [les mesures complémentaires](QA_1.6.json).
 
 | Suite | Résultat |
 |---|---:|

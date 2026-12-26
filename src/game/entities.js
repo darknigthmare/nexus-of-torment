@@ -343,7 +343,7 @@
       basePosition:new Vec3(...position), position:new Vec3(...position),
       baseRotation:new Vec3(...rotation), rotation:new Vec3(...rotation),
       baseScale:new Vec3(...scale), scale:new Vec3(...scale), tag, phase,
-      localMatrix:mat4(), worldMatrix:mat4()
+      jointMatrix:mesh?.close?.anchor?mat4():null, worldMatrix:mat4()
     };
   }
 
@@ -395,6 +395,24 @@
     const key = config.id + (elite ? ':elite' : '');
     if (!enemyPalettes.has(key)) enemyPalettes.set(key, enemyMaterials(config,elite,boss));
     return enemyPalettes.get(key);
+  }
+
+  // Poids de liaison dans le repère du moule. Les sommets dupliqués aux
+  // coutures reçoivent le même poids, même si leurs normales ou UV diffèrent.
+  function skinProfile(id) {
+    const {smoothstep}=M;
+    if(id.startsWith('forearm-'))return ['spine',(_,y)=>smoothstep(.20,.53,y)];
+    if(id==='greave')return ['pelvis',(_,y)=>smoothstep(.18,.50,y)];
+    if(id==='thorax')return ['pelvis',(_,y)=>smoothstep(.07,-.45,y)];
+    if(id==='confessor-robe'||id==='twin-veil')return ['pelvis',(_,y)=>smoothstep(1.7,.3,y)];
+    if(id==='archdeacon-cope')return ['pelvis',(_,y)=>smoothstep(1.1,-.8,y)];
+    if(id.startsWith('cherub-wing'))return ['spine',x=>smoothstep(.83,.12,Math.abs(x))];
+    if(id.startsWith('archdeacon-tendon'))return ['spine',(x,y)=>smoothstep(1.6,.48,Math.hypot(x,y))];
+    if(id==='bell-maw')return ['spine',(_,y)=>smoothstep(.5,1.05,y)];
+    if(id==='choir-voice')return ['jaw',(_,y)=>smoothstep(.035,-.31,y)];
+    // Le câble du poinçon coulisse à sa base et reste fixé au bâti.
+    if(/^clock-punch\d$/.test(id))return ['spine',(x,y)=>smoothstep(.58,1.17,Math.max(y,Math.abs(x)))];
+    return null;
   }
 
   // Anneaux elliptiques de bas en haut. Les arêtes des brides restent nettes.
@@ -476,7 +494,15 @@
     build(loft,wire,ring);
     if(close)anatomy(name,loft,wire,ring);
     const v=new Float32Array(vertices), i=new Uint16Array(indices);
-    return gl?.createVertexArray ? new E.Mesh(gl,v,i,name) : {name,vertices:v,indices:i,triangles:i.length/3};
+    const profile=close&&skinProfile(name);
+    let weights=null;
+    if(profile){
+      weights=new Uint8Array(v.length/8);
+      for(let j=0;j<weights.length;j++)weights[j]=Math.round(255*profile[1](v[j*8],v[j*8+1]));
+    }
+    const shape=gl?.createVertexArray ? new E.Mesh(gl,v,i,name,true,weights) : {name,vertices:v,indices:i,weights,triangles:i.length/3};
+    if(profile)shape.anchor=profile[0];
+    return shape;
   }
 
   function buildEnemyVisual(enemy) {
@@ -905,7 +931,7 @@
     return p;
   }
 
-  // Squelette rigide avec pivots en espace de liaison. Chaque articulation
+  // Squelette avec pivots en espace de liaison. Chaque articulation
   // hérite de la matrice du parent, y compris les accessoires tenus en main.
   class EnemyRig {
     constructor(parts) {
@@ -926,6 +952,12 @@
         else if(tag==='chain') p.bone=this.chain=joint(this.armR,.58,.62,.14);
         else if(tag==='head'||tag==='face'||tag==='mitre'||tag==='wheel'||tag==='crown') p.bone=this.neck;
         else p.bone=this.spine;
+        if(p.jointMatrix){
+          p.anchor=p.mesh.close.anchor==='jaw'?null:this[p.mesh.close.anchor];
+          // Les membranes et câbles sont rattachés au même os que la pièce,
+          // mais leur racine conserve la pose de repos pendant son mouvement.
+          if(p.anchor===p.bone)p.restMatrix=mat4FromTransform(mat4(),v,p.baseRotation,s);
+        }
       }
     }
     pose(enemy,walk,strike,secondary){
@@ -1606,7 +1638,7 @@
       const strike=slam?slam*2.35:rush?rush*1.35:this.attackPulse*.93+cast*1.14;
       this.rig.pose(this,walk,strike,secondary);
       const camera=this.game.camera?.position;
-      const close=camera&&(settings.renderScale??1)>=.8&&this.position.distanceToXZ(camera)<(this.boss?17:9);
+      const close=camera&&(renderer.scaled??settings.renderScale??1)>=.8&&this.position.distanceToXZ(camera)<(this.boss?17:9);
       for(const p of this.parts){
         // Rebuild the pose from its authored proportions: drawing must not
         // accumulate breathing scale or depend on frame rate / paused frames.
@@ -1641,7 +1673,18 @@
         );
         const exposed=this.exposureTimer>0&&(p.tag==='head'||p.tag==='piston'||p.tag==='legL'||p.tag==='legR'||(p.tag==='punch'&&p.phase===3));
         const material=exposed?this.warningMaterials.exposed:aglow?this.materials.ritual:baseMaterial;
-        renderer.draw(close&&p.mesh?.close?p.mesh.close:p.mesh,p.worldMatrix,hitMaterial||material);
+        const mesh=close&&p.mesh?.close?p.mesh.close:p.mesh;
+        let joint=null;
+        if(close&&p.jointMatrix){
+          if(p.tag==='choirHead'){
+            // Pivot de la mandibule relatif au crâne en orbite.
+            const angle=secondary*(.24+.19*Math.sin(this.age*4+p.phase)+.15*this.attackPulse);
+            const m=this.localTransform.set(0,0,0,angle).updateMatrix();
+            m[13]=m[9]*.13;m[14]=(m[10]-1)*.13;
+            joint=mat4Multiply(p.jointMatrix,p.worldMatrix,m);
+          } else joint=mat4Multiply(p.jointMatrix,p.anchor.world,p.restMatrix||this.localTransform.matrix);
+        }
+        renderer.draw(mesh,p.worldMatrix,hitMaterial||material,joint);
       }
       if(this.warnings?.length)this._drawWarnings(renderer);
       if(this.elite){

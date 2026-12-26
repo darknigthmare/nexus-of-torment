@@ -217,11 +217,11 @@ if (releaseAudit) {
       const file = path.join(root, relative);
       return browserEvidence.storyEvidence?.[name] === relative && fs.existsSync(file) && fs.statSync(file).size > 0;
     }), 'Preuve locale : sept captures narratives présentes et référencées');
-    const qEvidence=['clavier-foreman','clavier-clock','tactile-foreman','tactile-clock','journal'];
-    expect(qEvidence.every(name=>fs.existsSync(path.join(root,'docs/screenshots/v1.6-'+name+'.png'))) &&
+    const qEvidence=['clavier-foreman','clavier-clock','tactile-foreman','tactile-clock','journal','portrait'];
+    expect(qEvidence.every(name=>fs.existsSync(path.join(root,'docs/screenshots/v1.7-'+name+'.png'))) &&
       ['clavier','tactile'].every(device=>['rechargement et reprise hors ligne','victoire assistée et extraction','journal et gravures hors ligne'].every(label=>
         browserChecks.some(result=>result.passed && result.name==='Quart fantôme · '+device+' · '+label))),
-      'Preuve locale : deux parcours du Quart et cinq captures');
+      'Preuve locale : deux parcours du Quart et six captures');
     const samples = Array.isArray(performance.samples) ? performance.samples : [];
     const median = samples.length === 3 && samples.every(Number.isFinite)
       ? [...samples].sort((a, b) => a - b)[1] : 0;

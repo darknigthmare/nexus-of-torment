@@ -675,6 +675,79 @@
       return true;
     }
 
+    // Un jalon de marche vers une cible masquée. La grille ne vit que dans
+    // l'arène courante et suit l'ouverture des portes de la Chapelle.
+    pursuitStep(from,to,radius) {
+      let grid=this.pursuitGrid;
+      if (!grid || grid.sector!==this.sector || grid.open!==this.shortcutOpen || grid.radius!==radius) {
+        const {minX,maxX,minZ,maxZ}=this.bounds;
+        const x0=Math.floor(minX), z0=Math.floor(minZ);
+        const width=Math.ceil(maxX)-x0+1, size=width*(Math.ceil(maxZ)-z0+1);
+        const free=new Uint8Array(size), margin=radius+.16;
+        // Remplir uniquement les lignes et empreintes concernées. Les bords
+        // à zéro empêchent les voisins de passer d’une rangée à la suivante.
+        const left=Math.ceil(minX+margin)-x0,right=Math.floor(maxX-margin)-x0+1;
+        for(let z=Math.ceil(minZ+margin);z<=maxZ-margin;z++){
+          const row=(z-z0)*width;
+          free.fill(1,row+left,row+right);
+        }
+        for(const {min,max,tag} of this.colliders){
+          if(tag==='dais'||(tag==='shortcut'&&this.shortcutOpen))continue;
+          const begin=Math.max(left,Math.ceil(min.x-margin)-x0);
+          const end=Math.min(right,Math.floor(max.x+margin)-x0+1);
+          if(begin>=end)continue;
+          for(let z=Math.ceil(Math.max(minZ,min.z-margin));z<=Math.min(maxZ,max.z+margin);z++){
+            const row=(z-z0)*width;
+            free.fill(0,row+begin,row+end);
+          }
+        }
+        grid=this.pursuitGrid={sector:this.sector,open:this.shortcutOpen,radius,x0,z0,width,free,
+          queue:new Int32Array(size),parent:new Int32Array(size)};
+      }
+      const {x0,z0,width,free,queue,parent}=grid;
+      const point=i=>{
+        const x=x0+i%width,z=z0+Math.floor(i/width);
+        return new Vec3(x,this.floorHeight(x,z),z);
+      };
+      // Le rayon du joueur compte aussi aux angles. Un simple rayon depuis
+      // les yeux autoriserait des diagonales traversant les caisses.
+      const walkable=p=>{
+        const steps=Math.ceil(from.distanceToXZ(p)*5);
+        for(let n=1;n<steps;n++){
+          const t=n/steps;
+          if(!this._positionClear({x:from.x+(p.x-from.x)*t,z:from.z+(p.z-from.z)*t},radius))return false;
+        }
+        return true;
+      };
+      parent.fill(-1);
+      let head=0,tail=0;
+      const nearest=Math.round(from.x)-x0+(Math.round(from.z)-z0)*width;
+      for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
+        const i=nearest+dx+dz*width;
+        if(!free[i]||!walkable(point(i))) continue;
+        queue[tail++]=i;parent[i]=i;
+      }
+      const offsets=[-width,1,width,-1];
+      while(head<tail){
+        const i=queue[head++];
+        const dx=x0+i%width-to.x,dz=z0+Math.floor(i/width)-to.z;
+        if(dx*dx+dz*dz<=2.25){
+          for(let j=i;;j=parent[j]){
+            const p=point(j);
+            const distance=from.distanceToXZ(p);
+            if(distance>.15 && distance<=9 && walkable(p))return p;
+            if(j===parent[j])return null;
+          }
+        }
+        for(const offset of offsets){
+          const next=i+offset;
+          if(!free[next] || parent[next]!==-1)continue;
+          queue[tail++]=next;parent[next]=i;
+        }
+      }
+      return null;
+    }
+
     findSafePosition(preferred = null,radius = .42) {
       const source=preferred || this.sector?.startPosition || [0,0,0];
       const origin=source instanceof Vec3
