@@ -311,7 +311,8 @@ try {
   for (let index = 0; index < 3; index++) fpsSamples.push(await fps(page, 60));
   const sortedFps = [...fpsSamples].sort((a, b) => a - b);
   const averageFps = sortedFps[1];
-  verify('Cadence jouable à 1280x720 sur trois échantillons',
+  if (softwareRenderer) console.log('Mesure fonctionnelle SwiftShader',combat.buffer,fpsSamples);
+  verify(softwareRenderer ? 'Rendu logiciel actif à '+combat.buffer+' sur trois échantillons' : 'Cadence jouable à 1280x720 sur trois échantillons',
     averageFps >= minFps && sortedFps[0] >= minSampleFps,
     { median:averageFps, samples:fpsSamples, thresholds:{ median:minFps, minimum:minSampleFps } });
   report.performance = {
@@ -585,7 +586,7 @@ try {
   await auditRecovery(recoveryPage, verify, url);
   await recoveryContext.close();
   await auditGamepad(browser, url, verify);
-  await auditQuarter(browser, verify, url, shots, observePage);
+  await auditQuarter(browser, verify, url, shots, observePage, renderScaleOverride);
   await auditStorageTabs(browser, verify, url, shots, observePage);
   await auditFutureSave(browser, verify, url, shots, observePage);
   await auditShellRepair(browser, verify, url, observePage);

@@ -132,7 +132,7 @@ En 1 280 × 720 natif sur Radeon RX 6800 XT, les trois mesures de 60 images donn
 
 **Charge extrême, relevé complémentaire.** Dans le HTML autonome, Chrome a exécuté directement la vague 100 en difficulté Nexus avec invulnérabilité, file accélérée et rotation de caméra. Sur chaque secteur, 46 adversaires dont l’Archidiacre étaient actifs. Sur 150 images consécutives par secteur, le Sanctuaire, la Nef et l’Ossuaire ont donné respectivement **53,2 / 33,6 / 42,2 images/s**. Le contexte WebGL n’a signalé aucune erreur. Les résultats varient selon les castes tirées, leur position et la charge du système. Ces mesures ponctuelles ne garantissent pas une cadence minimale sur une partie entière.
 
-La CI Linux utilise explicitement SwANGLE logiciel pour les parcours fonctionnels. Son seuil de cadence adapté ne remplace pas la preuve GPU locale.
+Le second passage Linux en rendu logiciel SwiftShader à 1 280 × 720 natif a relevé 1,0 / 1,0 / 0,9 image/s. Le dernier échantillon a échoué au seuil de 1. Pour les contrôles fonctionnels Linux, le test de cadence et le parcours du Quart utilisent désormais le réglage Performance du jeu (70 % de la résolution par axe). Les seuils restent inchangés. Le relevé matériel local conserve la résolution native.
 
 ## Captures inspectées
 

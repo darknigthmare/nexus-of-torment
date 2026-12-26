@@ -26,6 +26,8 @@ jobs:
           NEXUS_CHROME_PATH: /usr/bin/google-chrome
           NEXUS_QA_OUTPUT_DIR: .qa/ci
           NEXUS_QA_SOFTWARE_RENDERER: "1"
+          # Fenêtre 1280 × 720, tampon WebGL du profil Performance (896 × 504).
+          NEXUS_QA_RENDER_SCALE: "0.7"
           # Les runners hébergés utilisent un renderer logiciel variable.
           # La porte matérielle locale reste à 30 FPS de médiane et 24 FPS minimum.
           NEXUS_MIN_FPS: "1"

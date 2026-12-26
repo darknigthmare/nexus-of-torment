@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-export async function auditQuarter(browser,verify,url,shots,observePage) {
+export async function auditQuarter(browser,verify,url,shots,observePage,renderScale=null) {
   for (const mobile of [false,true]) {
     const viewport=mobile?{width:844,height:390}:{width:1280,height:720};
     const context=await browser.newContext({viewport,hasTouch:mobile,isMobile:mobile,serviceWorkers:'allow'});
@@ -12,6 +12,12 @@ export async function auditQuarter(browser,verify,url,shots,observePage) {
       const cmd=async selector=>mobile?page.locator(selector).tap():page.locator(selector).click();
       await page.goto(mobile?url:new URL('?playtest=1',url).href,{waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.nexusGame?.state==='menu');
+      if(renderScale===.7){
+        await cmd('#settings-button');
+        await page.locator('#render-scale').selectOption('0.7');
+        await cmd('[data-close="settings-screen"]');
+        check('profil Performance actif',await page.evaluate(()=>window.nexusGame.renderer.renderScale===.7));
+      }
       await page.locator('#mode').selectOption('quarter');
       check('chargement du secteur imposé',await page.locator('#sector').isDisabled()&&await page.locator('#sector').inputValue()==='chapel'&&await page.locator('#sector-plate svg').count()===1);
       await page.locator('#mode').selectOption('campaign');
@@ -59,7 +65,14 @@ export async function auditQuarter(browser,verify,url,shots,observePage) {
           await page.waitForFunction(j=>{
             const g=window.nexusGame, a=g.storyArchives[j];
             return a.collected&&g.save.data.quarter.archives[a.id];
-          },i);
+          },i).catch(async error=>{
+            const status=await page.evaluate(()=>{
+              const g=window.nexusGame;
+              return {state:g.state,locked:g.input.pointerLocked,focus:document.activeElement?.id,
+                target:g._interactionTarget()?.id,archives:g.storyArchives.map(a=>[a.id,a.collected]),stored:g.save.data.quarter.archives};
+            });
+            throw new Error('Collecte Q'+wave+' '+platform+' '+JSON.stringify(status),{cause:error});
+          });
         }
       }
       const after=await page.evaluate(()=>{
