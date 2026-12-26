@@ -56,6 +56,40 @@ function makeHost(difficultyId='unstable') {
   return host;
 }
 
+test('Mêlée au contact de la caméra, sans déplacement du joueur ni perte de portée',()=>{
+  const host=makeHost(), p=host.player;
+  p.position.set(0,0,10);
+  const a=new Enemy(host,'sutured',p.position.clone(),{instant:true});
+  host.enemies=[a];
+  a.yaw=0;
+  a.velocity.set(.3,0,2);
+  host._separateEnemies();
+  near(p.position.z,10);
+  near(a.position.distanceToXZ(p.position),p.radius+a.radius*1.15);
+  near(a.velocity.x,.3);
+  near(a.velocity.z,0);
+  a.attackTimer=0;
+  assert.ok(a._melee(a.position.distanceToXZ(p.position)));
+});
+test('Deux adversaires au même point se séparent sans modifier les volants',()=>{
+  const host=makeHost();
+  host.player.position.set(0,0,13);
+  const [a,b,air]=host.enemies=['sutured','sutured','cherub'].map(type=>new Enemy(host,type,new Vec3(0,0,10),{instant:true}));
+  host._separateEnemies();
+  assert.ok(a.position.distanceToXZ(b.position)>.6);
+  near(air.position.x,0);
+  near(air.position.z,10);
+});
+test('Le contact reste borné par la paroi de l’arène',()=>{
+  const host=makeHost();
+  host.player.position.set(0,0,host.arena.bounds.maxZ-.72);
+  const a=new Enemy(host,'sutured',host.player.position.clone(),{instant:true});
+  a.position.z+=.02;
+  host.enemies=[a];
+  host._separateEnemies();
+  near(a.position.z,host.arena.bounds.maxZ-a.radius);
+});
+
 const chargeCases = [
   { type:'grinder', player:[-10.75,0,7.06], enemy:[-9.2,0,5.5], state:'charge', multiplier:1.35 },
   { type:'flayed', player:[-10.65,0,6.86], enemy:[-9.3,0,5.7], state:'lunge', multiplier:1.28 },

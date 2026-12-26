@@ -18,7 +18,7 @@ La commande de publication est `npm run qa:release`. Les preuves actives se trou
 | Interface et transactions | 60/60 |
 | Commandes et entrées physiques/tactiles | 87/87 |
 | Stockage concurrent, versions futures et intégrité PWA | 51/51 |
-| Charges, slam, stations et orientation de reprise | 33/33 |
+| Contact des hordes, charges, slam, stations et orientation de reprise | 36/36 |
 | Registre narratif et cohérence des données | 36/36 |
 | Progression, accomplissements et migration | 65/65 |
 | Histoire jouable, décisions et complétion intégrale | 31/31 |
@@ -29,7 +29,7 @@ La commande de publication est `npm run qa:release`. Les preuves actives se trou
 | Chrome réel, parcours desktop/mobile/PWA/histoire | 175/175 |
 | Audit final de la preuve navigateur | 128/128 |
 
-Les quatorze suites comportementales totalisent **621 contrôles**. Un contrôle peut couvrir plusieurs variantes. Les audits statiques et de publication se recoupent et sont comptabilisés séparément.
+Les quatorze suites comportementales totalisent **624 contrôles**. Un contrôle peut couvrir plusieurs variantes. Les audits statiques et de publication se recoupent et sont comptabilisés séparément.
 
 ## Ce qui est réellement testé
 
@@ -97,13 +97,15 @@ Pour une URL de production, Playwright 1.55 nécessite l’activation de son ins
 
 ### Build
 
-Le build comprend 32 fichiers statiques pour 5 822 304 octets. Sa révision est `a58a1a0526fd5c425d36b522cdb6c173c36fa3c7375c8bb225e33fe65b015444`. Les textes sont normalisés en LF et les binaires restent intacts. Le contrôle compare deux builds et teste le changement du nom de cache après modification de la source.
+Le build comprend 32 fichiers statiques pour 5 823 299 octets. Sa révision est `1e90e5d20f8815c6a4eab12daea55c1ddcc6f755593c6336f23cf993d89292f1`. Les textes sont normalisés en LF et les binaires restent intacts. Le contrôle compare deux builds et teste le changement du nom de cache après modification de la source.
 
 ## Console et performances
 
 Aucune erreur inattendue n’est admise. Les signaux explicitement provoqués sont archivés à part : 503 hors ligne, refus SRI dans le profil de réparation et message exact de perte WebGL volontaire. Les erreurs d’audio ou de pointeur ne sont pas ignorées par une expression générale.
 
-À 1 280 × 720 natif sur Radeon RX 6800 XT, les trois échantillons donnent 52 / 39,3 / 40,7 images par seconde, avec une médiane de **40,7**. Seuils locaux de 24 par échantillon et de 30 en médiane. Le relevé de combat dans la Nef indique 77 appels et 8864 triangles. Les mesures portent sur le début de la vague, sans présumer de la cadence des hordes tardives ni d’autres appareils. Le rendu utilise le regroupement des décors, le retrait des ennemis ordinaires hors champ du rendu, le rafraîchissement conditionnel du texte et un tampon sans anticrénelage multisample.
+À 1 280 × 720 natif sur Radeon RX 6800 XT, les trois échantillons donnent 40,2 / 40,7 / 39,8 images par seconde, avec une médiane de **40,2**. Seuils locaux de 24 par échantillon et de 30 en médiane. Le relevé de combat dans la Nef indique 86 appels et 9 148 triangles. Les mesures portent sur le début de la vague, sans présumer de la cadence des hordes tardives ni d’autres appareils. Le rendu utilise le regroupement des décors, le retrait des ennemis ordinaires hors champ du rendu, le rafraîchissement conditionnel du texte et un tampon sans anticrénelage multisample.
+
+**Charge extrême, relevé complémentaire.** Dans le HTML autonome, Chrome a exécuté directement la vague 100 en difficulté Nexus avec invulnérabilité, file accélérée et rotation de caméra. Sur chaque secteur, 46 adversaires dont l’Archidiacre étaient actifs. Sur 150 images consécutives par secteur, le Sanctuaire a donné 24,4 images/s, la Nef 41,6 et l’Ossuaire 21,7. Le contexte WebGL n’a signalé aucune erreur. L’écart horizontal minimal entre le centre du joueur et le rayon des ennemis terrestres actifs était supérieur à 0,46 unité sur ces trois échantillons. Le rayon du joueur vaut 0,42. Les résultats varient selon les castes tirées, leur position et la charge du système. La cadence des vagues extrêmes reste à améliorer.
 
 La CI Linux utilise explicitement SwANGLE logiciel pour les parcours fonctionnels. Son seuil de cadence adapté ne remplace pas la preuve GPU locale.
 

@@ -4,8 +4,8 @@
   "version": "1.4.0",
   "target": "local-build",
   "scope": "complete",
-  "executedAt": "2026-12-26T06:07:27.265Z",
-  "url": "http://127.0.0.1:49821/",
+  "executedAt": "2026-12-26T06:22:24.996Z",
+  "url": "http://127.0.0.1:52456/",
   "browser": {
     "engine": "Chromium",
     "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -44,13 +44,13 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.313322621020307,
+        "cameraYaw": -0.314098612765349,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 64,
+        "drawCalls": 63,
         "triangles": 7816,
         "enemies": 0,
         "queued": 0
@@ -425,8 +425,8 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 77,
-        "triangles": 8864,
+        "drawCalls": 86,
+        "triangles": 9148,
         "enemies": 4,
         "queued": 7
       }
@@ -446,8 +446,8 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 77,
-        "triangles": 8864,
+        "drawCalls": 86,
+        "triangles": 9148,
         "enemies": 4,
         "queued": 7
       }
@@ -460,11 +460,11 @@
       "name": "Cadence jouable à 1280x720 sur trois échantillons",
       "passed": true,
       "details": {
-        "median": 40.7,
+        "median": 40.2,
         "samples": [
-          52,
-          39.3,
-          40.7
+          40.2,
+          40.7,
+          39.8
         ],
         "thresholds": {
           "median": 30,
@@ -503,8 +503,8 @@
       "details": {
         "state": "playing",
         "wave": 1,
-        "distance": 0.6986932966176127,
-        "forward": 0.6986932966176127
+        "distance": 0.6940844977286567,
+        "forward": 0.6940844977286567
       }
     },
     {
@@ -774,10 +774,10 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 47,
-        "triangles": 7004,
-        "enemies": 1,
-        "queued": 8
+        "drawCalls": 45,
+        "triangles": 6752,
+        "enemies": 0,
+        "queued": 9
       }
     },
     {
@@ -808,10 +808,10 @@
       "name": "Service worker et cache installés",
       "passed": true,
       "details": {
-        "scope": "http://127.0.0.1:49821/",
+        "scope": "http://127.0.0.1:52456/",
         "controlled": true,
         "caches": [
-          "nexus-of-torment-build-a58a1a0526fd5c425d36b522cdb6c173c36fa3c7375c8bb225e33fe65b015444"
+          "nexus-of-torment-build-1e90e5d20f8815c6a4eab12daea55c1ddcc6f755593c6336f23cf993d89292f1"
         ]
       }
     },
@@ -890,7 +890,7 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.33267750297102333,
+        "cameraYaw": -0.35651251052639865,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
@@ -1332,10 +1332,10 @@
         "renderScale": 1,
         "buffer": "682x1477",
         "fallbackHidden": true,
-        "drawCalls": 47,
-        "triangles": 7756,
-        "enemies": 0,
-        "queued": 12
+        "drawCalls": 49,
+        "triangles": 8008,
+        "enemies": 1,
+        "queued": 11
       }
     },
     {
@@ -1353,7 +1353,7 @@
       "passed": true,
       "details": {
         "before": 0,
-        "after": 4,
+        "after": 3,
         "held": true
       }
     },
@@ -1582,7 +1582,7 @@
       "details": {
         "status": 200,
         "files": 31,
-        "revision": "nexus-of-torment-build-a58a1a0526fd5c425d36b522cdb6c173c36fa3c7375c8bb225e33fe65b015444"
+        "revision": "nexus-of-torment-build-1e90e5d20f8815c6a4eab12daea55c1ddcc6f755593c6336f23cf993d89292f1"
       }
     },
     {
@@ -1669,7 +1669,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-26.json",
-        "bytes": 4766
+        "bytes": 4762
       }
     },
     {
@@ -1811,7 +1811,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49821/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:52456/assets/endings.webp\")"
         ]
       }
     },
@@ -1923,7 +1923,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49821/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:52456/assets/endings.webp\")"
         ]
       }
     },
@@ -2035,7 +2035,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49821/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:52456/assets/endings.webp\")"
         ]
       }
     },
@@ -2147,7 +2147,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49821/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:52456/assets/endings.webp\")"
         ]
       }
     },
@@ -2163,7 +2163,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49821/assets/chapters.webp\")"
+          "url(\"http://127.0.0.1:52456/assets/chapters.webp\")"
         ]
       }
     },
@@ -2175,7 +2175,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49821/assets/faces.webp\")"
+          "url(\"http://127.0.0.1:52456/assets/faces.webp\")"
         ]
       }
     },
@@ -2187,7 +2187,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49821/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:52456/assets/evidence.webp\")"
         ]
       }
     },
@@ -2199,7 +2199,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49821/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:52456/assets/endings.webp\")"
         ]
       }
     },
@@ -2211,7 +2211,7 @@
         "distinct": 11,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49821/assets/bestiary.webp\")"
+          "url(\"http://127.0.0.1:52456/assets/bestiary.webp\")"
         ]
       }
     },
@@ -2227,7 +2227,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49821/assets/weapons.webp\")"
+          "url(\"http://127.0.0.1:52456/assets/weapons.webp\")"
         ]
       }
     },
@@ -2239,7 +2239,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49821/assets/meta.webp\")"
+          "url(\"http://127.0.0.1:52456/assets/meta.webp\")"
         ]
       }
     },
@@ -2313,7 +2313,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49821/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:52456/assets/evidence.webp\")"
         ]
       }
     },
@@ -2428,7 +2428,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-26.json",
-        "bytes": 4595
+        "bytes": 4598
       }
     },
     {
@@ -2475,16 +2475,16 @@
     "arsenal": "docs/screenshots/v1.4-arsenal.png",
     "mobile-archive": "docs/screenshots/v1.4-mobile-archive.png"
   },
-  "buildRevision": "nexus-of-torment-build-a58a1a0526fd5c425d36b522cdb6c173c36fa3c7375c8bb225e33fe65b015444",
+  "buildRevision": "nexus-of-torment-build-1e90e5d20f8815c6a4eab12daea55c1ddcc6f755593c6336f23cf993d89292f1",
   "performance": {
     "viewport": "1280x720",
-    "averageFps": 40.7,
-    "drawCalls": 77,
-    "triangles": 8864,
+    "averageFps": 40.2,
+    "drawCalls": 86,
+    "triangles": 9148,
     "samples": [
-      52,
-      39.3,
-      40.7
+      40.2,
+      40.7,
+      39.8
     ],
     "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "renderScale": 1,
@@ -2494,7 +2494,7 @@
   "expectedRecoverySignals": [
     {
       "type": "recovery-console",
-      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:49821/src/main.js:79:35)",
+      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:52456/src/main.js:79:35)",
       "expectedOffline": false,
       "expectedRecovery": true
     },

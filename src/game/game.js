@@ -773,14 +773,33 @@
           const dz = b.position.z - a.position.z;
           const min = (a.radius + b.radius) * .82;
           const sq = dx*dx + dz*dz;
-          if (sq <= .0001 || sq >= min*min) continue;
+          if (sq >= min*min) continue;
           const dist = Math.sqrt(sq);
           const push = (min - dist) * .5;
-          const nx = dx / dist, nz = dz / dist;
+          const nx = dist > .0001 ? dx / dist : 1, nz = dist > .0001 ? dz / dist : 0;
           a.position.x -= nx * push; a.position.z -= nz * push;
           b.position.x += nx * push; b.position.z += nz * push;
           this.arena.resolvePosition(a.position, a.radius);
           this.arena.resolvePosition(b.position, b.radius);
+        }
+        // Le dernier voisin peut repousser un corps jusque dans la caméra.
+        // Ne pas déplacer le joueur, ni pousser un adversaire à travers un mur.
+        const center = this.player.position, pos = a.position;
+        const dx = pos.x - center.x, dz = pos.z - center.z;
+        const distanceSq = dx*dx + dz*dz;
+        const contact = this.player.radius + a.radius * 1.15;
+        if (distanceSq < contact * contact) {
+          const distance = Math.sqrt(distanceSq);
+          const nx = distance > .0001 ? dx / distance : -Math.sin(a.yaw);
+          const nz = distance > .0001 ? dz / distance : -Math.cos(a.yaw);
+          pos.x += nx * (contact - distance);
+          pos.z += nz * (contact - distance);
+          this.arena.resolvePosition(pos, a.radius);
+          const inward = a.velocity.x * nx + a.velocity.z * nz;
+          if (inward < 0) {
+            a.velocity.x -= nx * inward;
+            a.velocity.z -= nz * inward;
+          }
         }
       }
     }
