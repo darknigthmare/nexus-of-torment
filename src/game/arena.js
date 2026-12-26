@@ -32,9 +32,9 @@
 
     _createMaterials() {
       return {
-        floor: new Material({ color:0x1a191b, emissive:0x050203, pattern:1, metallic:.8 }),
+        floor: new Material({ color:0x1a191b, emissive:0x050203, pattern:5, metallic:.8 }),
         floorAlt: new Material({ color:0x272225, emissive:0x090305, pattern:1, metallic:.7 }),
-        wall: new Material({ color:0x242326, emissive:0x070203, pattern:1, metallic:.65 }),
+        wall: new Material({ color:0x242326, emissive:0x070203, pattern:5, metallic:.65 }),
         wallDark: new Material({ color:0x111113, emissive:0x030102, pattern:1, metallic:.82 }),
         steel: new Material({ color:D.COLORS.ironLight, emissive:0x090a0b, pattern:1, metallic:.95 }),
         rust: new Material({ color:0x4b302b, emissive:0x0d0403, pattern:1, metallic:.72 }),
@@ -109,9 +109,14 @@
       this.gateRingA = this.gateRingB = this.gateRingC = this.portalDisc = null;
       this.currentSectorId = sector.id;
       this.sector = sector;
+      this.renderer.setSectorSurface?.(sector.id);
       this.bounds = { ...sector.bounds };
       this.gatePulse = 0;
       this._buildSector(sector);
+      for (const part of this.staticDraws || []) {
+        if (part.batched) part.mesh.dispose();
+      }
+      this.staticDraws = this.renderer.batchStatic?.(this.staticParts) ?? this.staticParts;
 
       if (this.game.player?.position) {
         this.repositionSafely(this.game.player, sector.startPosition, this.game.player.radius || .42);
@@ -130,8 +135,12 @@
 
       this._buildSectorGate(sector.gate);
       for (const [x,z,ring='rust'] of sector.pillars || []) this._buildSectorPillar(x,z,ring);
+      const metalCovers = new Map();
       for (const [x,y,z,sx,sy,sz,material='rust'] of sector.cover || []) {
-        this._part('cube',this.materials[material] || this.materials.rust,[x,y,z],[0,0,0],[sx,sy,sz],true,'cover');
+        const surface = this.materials[material] || this.materials.rust;
+        if (surface.pattern === 1 && !metalCovers.has(surface)) metalCovers.set(surface, surface.clone({ pattern:5 }));
+        const cover = metalCovers.get(surface) || surface;
+        this._part('cube',cover,[x,y,z],[0,0,0],[sx,sy,sz],true,'cover');
       }
 
       // Les chaînes reprennent les silhouettes de spawn périphériques : leur
@@ -472,7 +481,7 @@
 
     draw(time) {
       const r=this.renderer;
-      for(const part of this.staticParts) r.draw(part.mesh,part.matrix,part.material);
+      for(const part of this.staticDraws) r.draw(part.mesh,part.matrix,part.material);
       for(const part of this.dynamicParts) r.draw(part.mesh,part.matrix||part.transform.matrix,part.material);
       for(const station of this.stations){
         const unavailable=station.type==='armory' && (this.game.wave<station.unlockWave || this.game.player?.unlockedWeapons?.has(station.weapon));

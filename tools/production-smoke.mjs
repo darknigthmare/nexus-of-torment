@@ -26,7 +26,7 @@ for (const entry of entries) {
     assert.equal(response.status, 200);
     const actual = Buffer.from(await response.arrayBuffer());
     assert.equal(digest(actual), digest(entry.bytes), 'Empreinte différente de dist');
-    const expectedTypes = { '.html':/text\/html/, '.js':/javascript/, '.css':/text\/css/, '.json':/json/, '.webmanifest':/json/, '.png':/image\/png/, '.svg':/image\/svg\+xml/ };
+    const expectedTypes = { '.html':/text\/html/, '.js':/javascript/, '.css':/text\/css/, '.json':/json/, '.webmanifest':/json/, '.webp':/image\/webp/, '.png':/image\/png/, '.svg':/image\/svg\+xml/ };
     const type = expectedTypes[path.extname(entry.relative)];
     if (type) assert.match(response.headers.get('content-type') || '', type);
     return { status:response.status, bytes:actual.length, sha256:digest(actual), mime:response.headers.get('content-type') };

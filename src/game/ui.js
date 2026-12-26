@@ -1,9 +1,36 @@
 (function () {
   'use strict';
 
+
+  // Éviter de recréer les nœuds texte et de recalculer la mise en page à chaque image.
+  function setLabel(element, value) {
+    const text = String(value);
+    if (element.textContent !== text) element.textContent = text;
+  }
   const NT = window.NT = window.NT || {};
   const D = NT.Data;
   const { clamp } = NT.Math;
+
+  // L’ordre des dessins est indépendant de l’ordre d’affichage ou de tirage.
+  const plates = {
+    faces: [3, 'bulwark executioner occultist regie ilan maelle'],
+    bestiary: [3, 'sutured hookbearer cherub confessor grinder flayed bell twin choir gatekeeper archdeacon node'],
+    weapons: [2, 'rifle shotgun smg nailgun chainlance exorcist'],
+    meta: [3, 'vitalSeal ordinance reinforced scavenger ward munitions'],
+    grafts: [4, 'ballistic_oath deep_mag rapid_cycle quick_hands steady_hands field_surgery plate_graft fleet_foot salvage blood_tithe chain_arc rupture head_hunter purity overcharge grenadier elite_plates penetrator last_rite execution_protocol'],
+    chapters: [1, 'sanctum nave ossuary'],
+    evidence: [3, 'shift_07 threshold_plan maintenance_tape sanctifier_order names_ledger evacuation_copy'],
+    endings: [1, 'sealed witness scar']
+  };
+  function art(sheet, id) {
+    const [columns, order] = plates[sheet];
+    const slot = order.split(' ').indexOf(id);
+    if (slot < 0) return '';
+    return `<span aria-hidden="true" class="art art-${sheet} col-${slot % columns} row-${Math.floor(slot / columns)}"></span>`;
+  }
+  function portrait(speaker) {
+    return art('faces', speaker.startsWith('ILAN') ? 'ilan' : speaker.includes('MAËLLE') ? 'maelle' : 'regie');
+  }
 
   class UIManager {
     constructor(game) {
@@ -660,7 +687,7 @@
       this.$('victory-score').textContent = Math.round(results.score || 0).toLocaleString('fr-FR');
       this.$('victory-shards').textContent = `◆ ${results.shards ?? 0}`;
       this.epilogue.classList.toggle('hidden', !results.storyEnding);
-      this.epilogue.innerHTML = results.storyEnding ? '<h3>' + escapeHtml(results.storyEnding.title) + '</h3><p>' + escapeHtml(results.storyEnding.text) + '</p>' : '';
+      this.epilogue.innerHTML = results.storyEnding ? art('endings', results.storyEnding.id) + '<h3>' + escapeHtml(results.storyEnding.title) + '</h3><p>' + escapeHtml(results.storyEnding.text) + '</p>' : '';
       this.victoryScreen.querySelector('.victory-copy').textContent = results.storyEnding
         ? 'Les trois secteurs sont scellés. La synthèse de votre issue et vos découvertes sont consignées dans le Journal.'
         : 'La campagne est purgée. Le Nexus demeure pourtant assez vivant pour une survie sans fin.';
@@ -728,7 +755,7 @@
       this._setTouchControls(false);
       this.storyChoiceScreen.classList.remove('hidden');
       this.$('story-choice-title').textContent = choice.title;
-      this.$('story-choice-description').textContent = choice.text;
+      this.$('story-choice-description').innerHTML = portrait(choice.speaker) + '<b>' + escapeHtml(choice.speaker) + '</b><br>' + escapeHtml(choice.text);
       this.$('story-choice-kicker').textContent = 'LES VOIX DU NŒUD · DÉCISION APRÈS L’OFFICE ' + choice.afterWave;
       const root = this.$('story-choice-options');
       root.innerHTML = '';
@@ -819,29 +846,29 @@
 
     updateHUD() {
       const game = this.game, p = game.player, w = game.weapons.hud();
-      this.$('wave-number').textContent = game.wave;
-      this.$('wave-modifier').textContent = game.currentModifier?.name || 'STANDARD';
-      this.$('objective').textContent = game.objectiveText;
-      this.$('enemy-count').textContent = game.enemies.filter(e => e.alive).length + game.spawnsRemaining;
-      this.$('essence-value').textContent = Math.floor(p.essence);
-      this.$('score-value').textContent = String(Math.floor(game.score)).padStart(6, '0');
-      this.$('health-text').textContent = Math.ceil(p.health);
+      setLabel(this.$('wave-number'), game.wave);
+      setLabel(this.$('wave-modifier'), game.currentModifier?.name || 'STANDARD');
+      setLabel(this.$('objective'), game.objectiveText);
+      setLabel(this.$('enemy-count'), game.enemies.filter(e => e.alive).length + game.spawnsRemaining);
+      setLabel(this.$('essence-value'), Math.floor(p.essence));
+      setLabel(this.$('score-value'), String(Math.floor(game.score)).padStart(6, '0'));
+      setLabel(this.$('health-text'), Math.ceil(p.health));
       this.$('health-bar').style.width = `${clamp(p.health / p.maxHealth * 100, 0, 100)}%`;
-      this.$('armor-text').textContent = Math.ceil(p.armor);
+      setLabel(this.$('armor-text'), Math.ceil(p.armor));
       this.$('armor-bar').style.width = `${clamp(p.armor / p.maxArmor * 100, 0, 100)}%`;
-      this.$('corruption-text').textContent = `${Math.round(p.corruption * 100)}%`;
+      setLabel(this.$('corruption-text'), `${Math.round(p.corruption * 100)}%`);
       this.$('corruption-bar').style.width = `${p.corruption * 100}%`;
       this.corruptionOverlay.style.opacity = String(clamp((p.corruption - .35) * .75, 0, .46));
-      this.$('ability-name').textContent = p.classData.abilityName.toUpperCase();
+      setLabel(this.$('ability-name'), p.classData.abilityName.toUpperCase());
       this.$('ability-fill').style.width = `${p.abilityProgress() * 100}%`;
       this.$('ability-widget').classList.toggle('ready', p.abilityCooldown <= 0);
-      this.$('weapon-name').textContent = w.name;
-      this.$('weapon-state').textContent = w.subtitle;
-      this.$('ammo-mag').textContent = w.mag;
-      this.$('ammo-reserve').textContent = w.reserve;
-      this.$('grenade-count').textContent = p.grenades;
+      setLabel(this.$('weapon-name'), w.name);
+      setLabel(this.$('weapon-state'), w.subtitle);
+      setLabel(this.$('ammo-mag'), w.mag);
+      setLabel(this.$('ammo-reserve'), w.reserve);
+      setLabel(this.$('grenade-count'), p.grenades);
       this.$('reload-prompt').classList.toggle('hidden', !w.reloading);
-      if (w.reloading) this.$('reload-prompt').textContent = `RECHARGEMENT ${Math.round(w.reloadProgress * 100)} %`;
+      if (w.reloading) setLabel(this.$('reload-prompt'), `RECHARGEMENT ${Math.round(w.reloadProgress * 100)} %`);
       const spread = 7 + game.weapons.current().spread * 220 + (Math.hypot(p.velocity.x, p.velocity.z) > 1 ? 3 : 0) + game.weapons.weaponKick * 24;
       this.$('crosshair').style.setProperty('--spread', `${spread}px`);
       this._updateWeaponSlots();
@@ -849,20 +876,20 @@
       const bossWrap = this.$('boss-wrap');
       if (boss) {
         bossWrap.classList.remove('hidden');
-        this.$('boss-name').textContent = boss.config.name.toUpperCase();
+        setLabel(this.$('boss-name'), boss.config.name.toUpperCase());
         this.$('boss-bar-fill').style.width = `${boss.health / boss.maxHealth * 100}%`;
       } else bossWrap.classList.add('hidden');
       const streak = game.killStreak >= 3 ? Math.min(8, 1 + Math.floor(game.killStreak / 3)) : 1;
       const streakEl = this.$('streak');
       streakEl.classList.toggle('hidden', streak <= 1);
-      if (streak > 1) streakEl.querySelector('strong').textContent = streak;
+      if (streak > 1) setLabel(streakEl.querySelector('strong'), streak);
       this.setInteraction(game.interactionPrompt ? game.interactionPrompt() : game.arena.stationPrompt(game.arena.nearestStation(p.position)));
       this._updateGuidance();
       const story = this.$('story-hud');
       story.classList.toggle('hidden', game.modeId !== 'story');
       if (game.modeId === 'story') {
         const mission = game.currentStoryMission;
-        story.textContent = mission ? 'LES VOIX DU NŒUD · ' + mission.title : 'LES VOIX DU NŒUD · JOURNAL EN PAUSE';
+        setLabel(story, mission ? 'LES VOIX DU NŒUD · ' + mission.title : 'LES VOIX DU NŒUD · JOURNAL EN PAUSE');
       }
     }
 
@@ -883,18 +910,18 @@
         const bearing = Math.atan2(Math.sin(angle), Math.cos(angle));
         const direction = distance <= (zone.radius || 0) ? 'DANS LE SCEAU' : Math.abs(bearing) < .35 ? 'EN FACE' : Math.abs(bearing) > 2.5 ? 'DERRIÈRE' : bearing > 0 ? 'À DROITE' : 'À GAUCHE';
         const label = zone.type === 'hunt' ? 'CIBLE MARQUÉE' : zone.type === 'transport' && !zone.carrying ? 'MODULE À PRENDRE' : zone.type === 'relay' ? 'RELAIS ' + (zone.index + 1) + '/' + zone.total : 'SCEAU';
-        navigation.textContent = label + ' · ' + Math.ceil(distance) + ' M · ' + direction;
+        setLabel(navigation, label + ' · ' + Math.ceil(distance) + ' M · ' + direction);
       }
       const guide = this.$('field-guide');
       const initial = enabled && game.wave === 1 && game.runTime < 25 && !game.intermissionActive;
       guide.classList.toggle('hidden', !initial);
-      if (initial) guide.textContent = game.input.touchMode
+      if (initial) setLabel(guide, game.input.touchMode
         ? 'Stick gauche : bouger · Glissez à droite : regarder · FEU : tirer · R : recharger · C : capacité'
-        : this._bindingLabel('moveForward') + ' : avancer · ' + this._bindingLabel('fire') + ' : tirer · ' + this._bindingLabel('reload') + ' : recharger · ' + this._bindingLabel('ability') + ' : capacité · ' + this._bindingLabel('interact') + ' : station · Échap : pause';
+        : this._bindingLabel('moveForward') + ' : avancer · ' + this._bindingLabel('fire') + ' : tirer · ' + this._bindingLabel('reload') + ' : recharger · ' + this._bindingLabel('ability') + ' : capacité · ' + this._bindingLabel('interact') + ' : station · Échap : pause');
       const next = this.$('touch-next-wave');
       next.classList.toggle('hidden', !game.intermissionActive || !game.input.touchMode);
-      next.disabled = game.intermissionReadyDelay > 0;
-      if (game.intermissionActive) next.textContent = 'LANCER L’OFFICE · ' + Math.ceil(game.intermissionTimer) + ' S';
+      if (next.disabled !== (game.intermissionReadyDelay > 0)) next.disabled = game.intermissionReadyDelay > 0;
+      if (game.intermissionActive) setLabel(next, 'LANCER L’OFFICE · ' + Math.ceil(game.intermissionTimer) + ' S');
     }
 
     _updateWeaponSlots() {
@@ -917,8 +944,8 @@
     setInteraction(prompt) {
       if (!prompt) { this.interactionPrompt.classList.add('hidden'); return; }
       this.interactionPrompt.classList.remove('hidden');
-      this.$('interaction-title').textContent = prompt.title;
-      this.$('interaction-cost').textContent = prompt.cost || '';
+      setLabel(this.$('interaction-title'), prompt.title);
+      setLabel(this.$('interaction-cost'), prompt.cost || '');
     }
     hitmarker(headshot = false, killed = false) {
       this.hitmarkerValue = killed ? .34 : .22;
@@ -970,7 +997,7 @@
         const button = document.createElement('button');
         button.className = 'upgrade-card';
         button.dataset.key = String(index + 1);
-        button.innerHTML = `<div class="upgrade-rarity">${escapeHtml(upgrade.rarity)}</div><div class="upgrade-icon">${escapeHtml(upgrade.icon)}</div><h3>${escapeHtml(upgrade.name)}</h3><p>${escapeHtml(upgrade.description)}</p><div class="upgrade-stack">RANG ${stack} / ${upgrade.max}</div>`;
+        button.innerHTML = `<div class="upgrade-rarity">${escapeHtml(upgrade.rarity)}</div><div class="upgrade-icon">${art('grafts', upgrade.id) || escapeHtml(upgrade.icon)}</div><h3>${escapeHtml(upgrade.name)}</h3><p>${escapeHtml(upgrade.description)}</p><div class="upgrade-stack">RANG ${stack} / ${upgrade.max}</div>`;
         button.addEventListener('click', () => this.selectUpgrade(index));
         this.upgradeCards.appendChild(button);
       });
@@ -1004,14 +1031,14 @@
       } else if (tab === 'bestiary') {
         root.innerHTML = '<div class="codex-grid">' + Object.values(D.ENEMIES).map(enemy => {
           const kills = save.codex?.enemyKills?.[enemy.id] || 0, locked = kills === 0 && !enemy.boss;
-          return `<article class="codex-card ${locked ? 'locked' : ''}"><div class="codex-icon">${locked ? '?' : escapeHtml(enemy.icon)}</div><h3>${locked ? 'SIGNATURE NON IDENTIFIÉE' : escapeHtml(enemy.name)}</h3><p>${locked ? 'Éliminez cette caste pour ouvrir son dossier.' : escapeHtml(enemy.description)}</p><footer>${locked ? 'DONNÉES VERROUILLÉES' : `${kills} élimination${kills > 1 ? 's' : ''} · ${escapeHtml(enemy.role)}`}</footer></article>`;
+          return `<article class="codex-card ${locked ? 'locked' : ''}">${locked ? '<div class="sealed-file" aria-hidden="true">?</div>' : art('bestiary', enemy.id)}<h3>${locked ? 'SIGNATURE NON IDENTIFIÉE' : escapeHtml(enemy.name)}</h3><p>${locked ? 'Éliminez cette caste pour ouvrir son dossier.' : escapeHtml(enemy.description)}</p><footer>${locked ? 'DONNÉES VERROUILLÉES' : `${kills} élimination${kills > 1 ? 's' : ''} · ${escapeHtml(enemy.role)}`}</footer></article>`;
         }).join('') + '</div>';
       } else if (tab === 'arsenal') {
-        root.innerHTML = '<div class="codex-grid">' + Object.values(D.WEAPONS).map(w => `<article class="codex-card"><div class="codex-icon">${escapeHtml(w.icon)}</div><h3>${escapeHtml(w.name)}</h3><p>${escapeHtml(w.subtitle)}. ${w.damage} dégâts de base, chargeur de ${w.magazine}, portée effective ${w.falloffEnd} m.${w.mechanic ? ` ${escapeHtml(w.mechanic)}` : ''}</p><footer>DÉVERROUILLAGE : VAGUE ${w.unlockWave}</footer></article>`).join('') + '</div>';
+        root.innerHTML = '<div class="codex-grid">' + Object.values(D.WEAPONS).map(w => `<article class="codex-card">${art('weapons', w.id)}<h3>${escapeHtml(w.name)}</h3><p>${escapeHtml(w.subtitle)}. ${w.damage} dégâts de base, chargeur de ${w.magazine}, portée effective ${w.falloffEnd} m.${w.mechanic ? ` ${escapeHtml(w.mechanic)}` : ''}</p><footer>DÉVERROUILLAGE : VAGUE ${w.unlockWave}</footer></article>`).join('') + '</div>';
       } else if (tab === 'meta') {
         root.innerHTML = `<div class="eyebrow">FRAGMENTS DISPONIBLES : ◆ ${save.shards || 0}</div><div class="meta-grid">` + Object.values(D.META_UPGRADES).map(meta => {
           const level = save.meta?.[meta.id] || 0, cost = meta.baseCost * (level + 1), maxed = level >= meta.max;
-          return `<article class="meta-card"><div class="codex-icon">${escapeHtml(meta.icon)}</div><h3>${escapeHtml(meta.name)} ${level}/${meta.max}</h3><p>${escapeHtml(meta.description)}</p><button class="secondary-button meta-buy" data-meta="${meta.id}" ${maxed ? 'disabled' : ''}>${maxed ? 'MAXIMUM' : `GREFFER · ◆ ${cost}`}</button></article>`;
+          return `<article class="meta-card">${art('meta', meta.id)}<h3>${escapeHtml(meta.name)} ${level}/${meta.max}</h3><p>${escapeHtml(meta.description)}</p><button class="secondary-button meta-buy" data-meta="${meta.id}" ${maxed ? 'disabled' : ''}>${maxed ? 'MAXIMUM' : `GREFFER · ◆ ${cost}`}</button></article>`;
         }).join('') + '</div>';
         root.querySelectorAll('.meta-buy').forEach(button => button.addEventListener('click', () => this.buyMeta(button.dataset.meta)));
       } else {
@@ -1024,9 +1051,26 @@
       const progress = NT.Progression?.summary(save.progression);
       if (!progress) { root.textContent = 'Le dossier des accomplissements est indisponible.'; return; }
       const next = progress.next;
-      root.innerHTML = '<div class="completion-summary"><strong>' + progress.completed + ' / ' + progress.total + ' accomplissements · ' + progress.percent + ' %</strong><p>' + progress.archives.completed + ' / ' + progress.archives.total + ' archives · ' + progress.endings.completed + ' / ' + progress.endings.total + ' épilogues</p>' + (next ? '<p>Prochain objectif : <b>' + escapeHtml(next.name) + '</b> · ' + escapeHtml(next.description) + ' (' + next.progress + ' / ' + next.target + ')</p>' : '<p>Tous les accomplissements sont consignés. La survie sans fin reste ouverte.</p>') + '<small>Les fragments sont attribués une seule fois par accomplissement. Les anciennes sauvegardes conservent leurs statistiques ; aucune victoire non enregistrée n’est inventée.</small></div><div class="codex-grid">' + NT.Progression.ACHIEVEMENTS.map(item => {
+      const count = (catalogue, values) => Object.keys(catalogue).filter(id => values?.[id] > 0).length;
+      const meters = [
+        ['Offices atteints', progress.storyWave, NT.Story.MISSIONS.length],
+        ['Archives', progress.archives.completed, progress.archives.total],
+        ['Épilogues', progress.endings.completed, progress.endings.total],
+        ['Castes abattues', count(D.ENEMIES, save.codex?.enemyKills), Object.keys(D.ENEMIES).length],
+        ['Doctrines extraites', count(D.CLASSES, save.progression?.doctrineWins), Object.keys(D.CLASSES).length],
+        ['Sans fin · cap 20', Math.min(20, save.progression?.endlessBestWave || 0), 20]
+      ].map(([label, value, max]) =>
+        `<label>${label} <b>${value} / ${max}</b><progress value="${value}" max="${max}"></progress></label>`
+      ).join('');
+      root.innerHTML = `<div class="completion-summary">
+        <strong>${progress.completed} / ${progress.total} accomplissements · ${progress.percent} %</strong>
+        <div class="career-meters">${meters}</div>
+        ${next ? `<p>Prochain objectif : <b>${escapeHtml(next.name)}</b> · ${escapeHtml(next.description)} (${next.progress} / ${next.target})</p>`
+          : '<p>Tous les accomplissements sont consignés. La survie sans fin reste ouverte.</p>'}
+        <small>Chaque récompense est unique. Les jauges détaillent vos découvertes et vos records.</small>
+      </div><div class="codex-grid">` + progress.items.map(item => {
         const achieved = Boolean(save.progression?.achievements?.[item.id]);
-        return '<article class="completion-card ' + (achieved ? 'achieved' : '') + '"><div class="eyebrow">' + (achieved ? 'ACCOMPLI' : 'À ACCOMPLIR') + '</div><h3>' + escapeHtml(item.name) + '</h3><p>' + escapeHtml(item.description) + '</p><footer>' + (achieved ? 'Récompense déjà attribuée' : 'Récompense unique') + ' · ◆ ' + item.reward + '</footer></article>';
+        return '<article class="completion-card ' + (achieved ? 'achieved' : '') + '"><div class="eyebrow">' + (achieved ? 'ACCOMPLI' : 'À ACCOMPLIR') + '</div><h3>' + escapeHtml(item.name) + '</h3><p>' + escapeHtml(item.description) + '</p><footer>' + (achieved ? 'Récompense déjà attribuée' : item.progress + ' / ' + item.target + ' · Récompense unique') + ' · ◆ ' + item.reward + '</footer></article>';
       }).join('') + '</div>';
     }
 
@@ -1034,28 +1078,31 @@
       const story = NT.Story;
       if (!story) { root.textContent = 'Les archives du Nœud sont indisponibles.'; return; }
       const reached = Math.max(1, save.progression?.storyWave || 0);
-      root.innerHTML = '<div class="journal-intro"><strong>Les voix du Nœud</strong><p>La mission officielle : refermer la porte. Ce que vous rapporterez de l’autre côté dépend de ce que vous acceptez d’entendre.</p><p>Les transmissions se révèlent au fil des offices. Les archives sont facultatives : approchez leur reliquaire et utilisez Interagir. Les découvertes restent dans votre dossier après une mort.</p></div>';
+      root.innerHTML = '<div class="journal-intro">' + art('bestiary','node') + '<strong>Les voix du Nœud</strong><p>La mission officielle : refermer la porte. Ce que vous rapporterez de l’autre côté dépend de ce que vous acceptez d’entendre.</p><p>Les transmissions se révèlent au fil des offices. Les archives sont facultatives : approchez leur reliquaire et utilisez Interagir. Les découvertes restent dans votre dossier après une mort.</p></div>';
       for (const chapter of story.CHAPTERS) {
         const section = document.createElement('section');
         section.className = 'journal-chapter';
-        section.innerHTML = '<h3>' + escapeHtml(chapter.title || chapter.name) + '</h3>';
+        const discovered = reached >= chapter.firstWave;
+        section.innerHTML = discovered
+          ? art('chapters', chapter.sectorId) + '<h3>' + escapeHtml(chapter.title) + ' · ' + escapeHtml(D.SECTORS[chapter.sectorId].name) + '</h3>'
+          : '<h3>Chapitre ' + chapter.number + ' · Signal en attente</h3>';
         for (const mission of story.MISSIONS.filter(item => item.chapterId === chapter.id)) {
           const known = mission.wave <= reached;
           section.innerHTML += known
-            ? '<details class="journal-entry"><summary>Office ' + mission.wave + ' · ' + escapeHtml(mission.title) + '</summary><p><b>' + escapeHtml(mission.speaker) + '</b> — ' + escapeHtml(mission.text) + '</p>' + (reached > mission.wave || Object.values(save.progression?.endings || {}).some(Boolean) ? '<p>' + escapeHtml(mission.journal.text) + '</p>' : '') + '</details>'
+            ? '<details class="journal-entry"><summary>Office ' + mission.wave + ' · ' + escapeHtml(mission.title) + '</summary>' + portrait(mission.speaker) + '<p><b>' + escapeHtml(mission.speaker) + '</b> — ' + escapeHtml(mission.text) + '</p>' + (reached > mission.wave || Object.values(save.progression?.endings || {}).some(Boolean) ? '<p>' + escapeHtml(mission.journal.text) + '</p>' : '') + '</details>'
             : '<p class="journal-locked">Office ' + mission.wave + ' · Transmission non reçue</p>';
         }
         for (const archive of story.ARCHIVES.filter(item => item.sectorId === chapter.sectorId)) {
           const known = Boolean(save.progression?.archives?.[archive.id]);
           section.innerHTML += known
-            ? '<details class="journal-entry" data-archive="' + archive.id + '"><summary>Archive retrouvée · ' + escapeHtml(archive.title) + '</summary><p><b>' + escapeHtml(archive.speaker) + '</b> — ' + escapeHtml(archive.text) + '</p></details>'
+            ? '<details class="journal-entry" data-archive="' + archive.id + '"><summary>Archive retrouvée · ' + escapeHtml(archive.title) + '</summary>' + art('evidence', archive.id) + '<p><b>' + escapeHtml(archive.speaker) + '</b> — ' + escapeHtml(archive.text) + '</p></details>'
             : '<p class="journal-locked">Archive non retrouvée · ' + escapeHtml(archive.hint || archive.locationHint || '') + '</p>';
         }
         root.appendChild(section);
       }
       const endings = document.createElement('section'); endings.className = 'journal-chapter';
       endings.innerHTML = '<h3>Épilogues</h3>' + Object.values(story.ENDINGS).map(ending => save.progression?.endings?.[ending.id]
-        ? '<details class="journal-entry"><summary>' + escapeHtml(ending.title) + '</summary><p><b>' + escapeHtml(ending.speaker) + '</b> — ' + escapeHtml(ending.text) + '</p><p>' + escapeHtml(ending.journal) + '</p></details>'
+        ? '<details class="journal-entry"><summary>' + escapeHtml(ending.title) + '</summary>' + art('endings', ending.id) + '<p><b>' + escapeHtml(ending.speaker) + '</b> — ' + escapeHtml(ending.text) + '</p><p>' + escapeHtml(ending.journal) + '</p></details>'
         : '<p class="journal-locked">Épilogue non découvert · Terminez l’histoire avec d’autres décisions.</p>').join('');
       root.appendChild(endings);
     }

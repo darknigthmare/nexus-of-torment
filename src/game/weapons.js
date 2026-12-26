@@ -52,9 +52,9 @@
 
     _createMaterials(){
       return {
-        steel:new Material({color:0x434b50,emissive:0x08090a,pattern:1,metallic:.95}),
-        dark:new Material({color:0x17191b,emissive:0x030303,pattern:1,metallic:.88}),
-        brown:new Material({color:0x4d332b,emissive:0x090302,pattern:1,metallic:.42}),
+        steel:new Material({color:0x434b50,emissive:0x08090a,pattern:6,metallic:.95}),
+        dark:new Material({color:0x17191b,emissive:0x030303,pattern:6,metallic:.88}),
+        brown:new Material({color:0x4d332b,emissive:0x090302,pattern:6,metallic:.42}),
         red:new Material({color:0x5a1018,emissive:0xd32936,pattern:3,metallic:.55,pulse:.65}),
         cyan:new Material({color:0x17464a,emissive:0x58dae2,pattern:3,metallic:.55,pulse:1}),
         violet:new Material({color:0x4a2344,emissive:0xb84b91,pattern:3,metallic:.4,pulse:.85}),
@@ -72,14 +72,19 @@
       visuals.rifle={
         muzzle:new Vec3(0,.01,-.84),
         parts:[
-          visualPart(mesh.cube,m.steel,[0,0,-.18],[0,0,0],[.24,.20,.62],'body'),
-          visualPart(mesh.cube,m.dark,[0,-.02,.23],[0,0,0],[.21,.18,.34],'stock'),
-          visualPart(mesh.cylinder8,m.dark,[0,.005,-.59],[Math.PI/2,0,0],[.075,.50,.075],'barrel'),
-          visualPart(mesh.cylinder8,m.red,[0,.005,-.87],[Math.PI/2,0,0],[.095,.16,.095],'muzzle'),
-          visualPart(mesh.cube,m.dark,[.02,-.19,-.05],[-.15,0,.08],[.11,.31,.14],'grip'),
-          visualPart(mesh.cube,m.red,[0,.15,-.12],[0,0,0],[.08,.08,.32],'rail'),
-          visualPart(mesh.cube,m.dark,[0,.22,-.18],[0,0,0],[.09,.11,.12],'sight'),
-          visualPart(mesh.cube,m.steel,[.18,-.05,-.18],[0,0,0],[.08,.10,.27],'mag')
+          visualPart(mesh.cylinder8,m.steel,[0,-.006,-.17],[Math.PI/2,Math.PI/8,0],[.22,.55,.205],'body'),
+          visualPart(mesh.cylinder8,m.dark,[0,-.035,.19],[Math.PI/2,Math.PI/8,0],[.158,.36,.15],'stock'),
+          visualPart(mesh.cylinder8,m.dark,[0,.01,-.54],[Math.PI/2,0,0],[.135,.24,.135],'shroud'),
+          visualPart(mesh.cylinder8,m.steel,[0,.01,-.705],[Math.PI/2,0,0],[.064,.19,.064],'barrel'),
+          visualPart(mesh.cylinder8,m.dark,[0,.01,-.81],[Math.PI/2,0,0],[.09,.06,.09],'muzzle'),
+          visualPart(mesh.cube,m.dark,[.015,-.17,.02],[-.15,0,.08],[.10,.24,.11],'grip'),
+          visualPart(mesh.cube,m.dark,[-.02,.09,-.17],[0,0,0],[.142,.035,.49],'rail'),
+          // La ligne de mire compense le déport latéral de .035 en visée.
+          ...[-1,1].map(side=>visualPart(mesh.cube,m.steel,[-.035+side*.046,.139,-.04],[0,0,-side*.1],[.019,.08,.047],'sight')),
+          visualPart(mesh.cube,m.red,[-.035,.121,-.392],[0,0,0],[.013,.044,.017],'frontSight'),
+          visualPart(mesh.cube,m.red,[-.035,.091,.077],[0,0,0],[.055,.009,.009],'indicator'),
+          visualPart(mesh.cylinder6,m.dark,[-.10,.004,-.109],[0,0,Math.PI/2],[.042,.016,.042],'pin'),
+          visualPart(mesh.cube,m.steel,[.017,-.153,-.164],[-.18,0,0],[.09,.216,.098],'mag')
         ]
       };
       visuals.shotgun={
@@ -149,10 +154,10 @@
         ]
       };
       const arms=[
-        visualPart(mesh.cylinder8,m.flesh,[-.27,-.31,.08],[Math.PI/2+.35,0,-.18],[.18,.52,.18],'armL'),
-        visualPart(mesh.cylinder8,m.glove,[-.15,-.18,-.12],[Math.PI/2+.2,0,-.14],[.19,.29,.19],'handL'),
-        visualPart(mesh.cylinder8,m.flesh,[.30,-.29,-.02],[Math.PI/2+.28,0,.21],[.18,.56,.18],'armR'),
-        visualPart(mesh.cylinder8,m.glove,[.15,-.17,-.26],[Math.PI/2+.14,0,.13],[.19,.30,.19],'handR')
+        visualPart(mesh.cylinder8,m.glove,[-.16,-.237,-.113],[Math.PI/2+.49,0,.29],[.152,.49,.15],'armL'),
+        visualPart(mesh.sphere8,m.glove,[-.088,-.099,-.328],[.18,0,-.48],[.137,.16,.213],'handL'),
+        visualPart(mesh.cylinder8,m.glove,[.173,-.261,.167],[Math.PI/2+.38,0,-.52],[.158,.39,.158],'armR'),
+        visualPart(mesh.sphere8,m.glove,[.05,-.178,.002],[.05,0,.22],[.168,.16,.18],'handR')
       ];
       for(const visual of Object.values(visuals)) visual.parts=visual.parts.concat(arms.map(a=>visualPart(a.mesh,a.material,[a.position.x,a.position.y,a.position.z],[a.rotation.x,a.rotation.y,a.rotation.z],[a.scale.x,a.scale.y,a.scale.z],a.tag)));
       return visuals;

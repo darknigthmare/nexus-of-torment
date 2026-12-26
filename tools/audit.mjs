@@ -29,6 +29,7 @@ const requiredFiles = [
   'src/game/weapons.js', 'src/game/ui.js', 'src/game/game.js', 'src/main.js',
   'tools/check.mjs', 'tools/audit.mjs', 'tools/runtime-smoke.mjs', 'tools/http-smoke.mjs', 'tools/build.mjs', 'tools/browser-qa.mjs',
   '.github/workflows/ci.yml', 'assets/nexus-keyart-v1.png', 'docs/ASSET_PROVENANCE.md',
+  'docs/BIBLE_DU_JEU.md', 'docs/PROGRESSION.md', 'tools/bible-progress.mjs', 'tools/iron-smoke.mjs', 'tools/arena-batch-smoke.mjs',
   'tools/combat-contract-smoke.mjs', 'tools/render-contract-smoke.mjs', 'tools/presentation-contract-smoke.mjs',
   'tools/resilience-contract-smoke.mjs', 'tools/ui-contract-smoke.mjs',
   'tools/input-contract-smoke.mjs', 'tools/storage-pwa-contract-smoke.mjs', 'tools/gameplay-polish-contract-smoke.mjs',
@@ -104,6 +105,18 @@ if (releaseAudit) {
     const builtRevision = builtWorker.match(/const CACHE_VERSION = '([^']+)'/)?.[1];
     expect(Boolean(builtRevision) && browserEvidence.buildRevision === builtRevision, 'Preuve locale : empreinte de build identique au navigateur');
     const requiredBrowserChecks = [
+      'Trois portraits de doctrine distincts chargés',
+      'Texture acier liée au shader et aux surfaces de la Nef',
+      'Douze planches et textures WebP décodées hors ligne',
+      'Matière de secteur chargée sur le GPU · iron',
+      'Matière de secteur chargée sur le GPU · sutures',
+      'Matière de secteur chargée sur le GPU · grate',
+      'Six jauges de carrière conformes au dossier · office 1',
+      'Trois greffes illustrées visibles ensemble en portrait',
+      'Aucun portrait sur une fiche verrouillée',
+      'Dossier illustré après les quatre parcours',
+      'Six jauges de carrière conformes au dossier · office 10',
+      'Progression tactile sans débordement horizontal et combat suspendu',
       'Boot WebGL2 sans fallback',
       'Accessibilité appliquée et focus contenu',
       'Run desktop lancé via UI',
@@ -169,6 +182,10 @@ if (releaseAudit) {
       !browserChecks.some(check => check?.name === name && check.passed === true)
     );
     expect(missingBrowserChecks.length === 0, 'Preuve locale : parcours critiques présents', missingBrowserChecks.join(', '));
+    expect(['bestiary','arsenal','mobile-archive'].every(name => {
+      const file = 'docs/screenshots/v1.4-' + name + '.png';
+      return browserEvidence.artEvidence?.[name] === file && fs.existsSync(path.join(root,file)) && fs.statSync(path.join(root,file)).size > 0;
+    }), 'Preuve locale : trois captures du Codex illustré');
     const expectedCaptures = {
       desktopMenu:'docs/screenshots/v1.2-desktop-menu.png',
       desktopGameplay:'docs/screenshots/v1.2-desktop-gameplay.png',

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0 — Les dossiers du Nœud
+
+- Six jauges de carrière, objectifs individuels et dossiers illustrés au fil des découvertes.
+- 62 portraits, objets et scènes sur huit planches, trois revêtements de secteur et une matière commune aux armes, disponibles hors ligne.
+- Modèle du WARD-9 retravaillé et présentation compacte des greffes sur téléphone.
+- Regroupement des éléments fixes, exclusion des ennemis ordinaires hors champ du rendu et mise à jour des compteurs lorsqu’ils changent.
+- Bible du jeu, proposition de deuxième campagne et suivi automatique des inventaires.
+- Contrôles supplémentaires des portraits, des jauges et du cache sur ordinateur et en émulation tactile.
+
 ## 1.3.0 — 2026-08-31 — Les voix du Nœud
 
 - Nouveau mode Histoire : dix offices traversant trois secteurs ; les modes sectoriel et sans fin sont préservés.

@@ -161,7 +161,7 @@
       color:0x553040, emissive:0xc0578b, pattern:4, corruptionAura:.09, flying:true
     },
     gatekeeper: {
-      id:'gatekeeper', name:'Gardien du Seuil', icon:'♜', role:'Boss', description:'Geôlier cardinal couronné de clous, envoyé pour garantir l’ouverture permanente du Nœud.',
+      id:'gatekeeper', name:'Gardien du Seuil', icon:'♜', role:'Boss', description:'Geôlier cardinal couronné de clous. Il exécute l’ordre de fermeture et traite chaque opérateur resté à l’intérieur comme une intrusion.',
       unlockWave:5, cost:0, weight:0, health:3900, speed:1.48, radius:1.15, height:3.9,
       damage:34, attackRange:2.2, attackCooldown:1.4, reward:700, score:6000,
       color:0x312f31, emissive:0xc12632, pattern:1, corruptionAura:.12,

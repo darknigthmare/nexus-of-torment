@@ -1830,7 +1830,13 @@
         for (const enemy of this.menuEntities) enemy.draw(this.renderer, this.time);
       } else {
         for (const pickup of this.pickups) pickup.draw(this.renderer, this.time);
-        for (const enemy of this.enemies) enemy.draw(this.renderer, this.time);
+        for (const enemy of this.enemies) {
+          // Marge pour les membres animés, les ailes et la sortie du sol.
+          // L’IA, les indicateurs de cible et les attaques restent actifs hors champ.
+          if (enemy.boss || enemy.objectiveMarked || this.camera.seesSphere(enemy.position, enemy.height + 1.5)) {
+            enemy.draw(this.renderer, this.time);
+          }
+        }
         for (const projectile of this.projectiles) projectile.draw(this.renderer, this.time);
       }
 

@@ -52,6 +52,7 @@ const report = {
 };
 report.auditEvidence = Object.fromEntries(['briefing','save-tools','mobile-menu','mobile-grafts','mobile-landscape','bindings','mobile-bindings','storage-conflict','future-save'].map(name => [name, evidencePath('v1.2-' + name + '.png')]));
 report.storyEvidence = Object.fromEntries(['journal-new','story-relays','story-choice','story-ending','completion','mobile-journal','mobile-choice'].map(name => [name, evidencePath('v1.3-' + name + '.png')]));
+report.artEvidence = Object.fromEntries(['bestiary','arsenal','mobile-archive'].map(name => [name, evidencePath('v1.4-' + name + '.png')]));
 function verify(name, value, details) {
   report.checks.push({ name, passed:Boolean(value), ...(details === undefined ? {} : { details }) });
   if (!value) { report.failures.push(name); throw new Error(name); }
@@ -174,7 +175,7 @@ async function startBuiltServer(port = 0) {
     '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8',
     '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8',
     '.webmanifest':'application/manifest+json; charset=utf-8', '.svg':'image/svg+xml',
-    '.png':'image/png'
+    '.webp':'image/webp', '.png':'image/png'
   };
   const server = http.createServer((request, response) => {
     let pathname;
@@ -239,6 +240,12 @@ try {
   verify('Menu complet: 3 classes, 4 difficultés, 3 modes, 3 secteurs',
     menu.classes === 3 && menu.difficulties === 4 && menu.modes === 3 && menu.sectors === 3, menu);
   verify('Document français titré', menu.lang === 'fr' && /NEXUS OF TORMENT/i.test(menu.title), menu);
+  await page.waitForFunction(() => window.nexusGame.renderer.ironReady && window.nexusGame.renderer.receiverReady);
+  verify('Trois portraits de doctrine distincts chargés', await page.evaluate(async () => {
+    const faces = [...document.querySelectorAll('.class-icon')].map(e => getComputedStyle(e));
+    const image = new Image(); image.src = 'assets/faces.webp'; await image.decode();
+    return faces.every(s => s.backgroundImage.includes('faces.webp')) && new Set(faces.map(s => s.backgroundPosition)).size === 3;
+  }));
   await page.screenshot({ path:path.join(shots, 'v1.2-desktop-menu.png') });
   await auditMenu(page, verify, shots);
   await auditBindingsMenu(page, verify, shots);
@@ -286,6 +293,15 @@ try {
   verify('Run desktop lancé via UI', combat.state === 'playing' && combat.wave === 1 &&
     combat.sector === 'nave' && combat.difficulty === 'red' && Math.abs(combat.cameraYaw) < .01, combat);
   verify('Rendu de combat actif', combat.drawCalls > 0 && combat.triangles > 0, combat);
+  await page.waitForFunction(() => window.nexusGame.renderer.ironReady && window.nexusGame.renderer.receiverReady);
+  verify('Texture acier liée au shader et aux surfaces de la Nef', await page.evaluate(() => {
+    const {renderer:r, arena} = window.nexusGame, gl = r.gl;
+    return r.sectorSurface === 'sutures' && gl.getUniformLocation(r.program, 'uReceiver') !== null &&
+      Object.values(window.nexusGame.weapons.visuals).every(v=>v.parts.some(p=>p.tag==='body' && p.material.pattern===6)) &&
+      gl.getParameter(gl.TEXTURE_BINDING_2D) === r.ironTexture &&
+      gl.getUniformLocation(r.program, 'uIron') !== null && gl.getError() === gl.NO_ERROR &&
+      arena.staticParts.filter(part => part.material.pattern === 5).length === 12;
+  }));
   const fpsSamples = [];
   for (let index = 0; index < 3; index++) fpsSamples.push(await fps(page, 60));
   const sortedFps = [...fpsSamples].sort((a, b) => a - b);
@@ -455,6 +471,12 @@ try {
   }
   await page.reload({ waitUntil:'domcontentloaded', timeout:15000 });
   await ready(page);
+  await page.waitForFunction(() => window.nexusGame.renderer.ironReady && window.nexusGame.renderer.receiverReady);
+  const decoded = await page.evaluate(async names => Promise.all(names.map(async name => {
+    const img = new Image(); img.src = 'assets/' + name + '.webp';
+    await img.decode(); return [name,img.naturalWidth,img.naturalHeight];
+  })), ["faces","bestiary","weapons","grafts","meta","evidence","chapters","endings","iron","sutures","grate","receiver"]);
+  verify('Douze planches et textures WebP décodées hors ligne', decoded.length === 12 && decoded.every(([,w,h]) => w >= 1000 && h >= 1000), decoded);
   const offlineBoot = await snapshot(page);
   verify('PWA redémarre hors-ligne',
     offlineBoot.state === 'menu' && offlineBoot.webgl2 && offlineBoot.fallbackHidden, offlineBoot);

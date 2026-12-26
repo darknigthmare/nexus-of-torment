@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "product": "NEXUS OF TORMENT — Liturgie nerveuse",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "target": "local-build",
   "scope": "complete",
-  "executedAt": "2026-08-31T21:10:55.929Z",
-  "url": "http://127.0.0.1:54858/",
+  "executedAt": "2026-12-26T05:49:23.458Z",
+  "url": "http://127.0.0.1:59843/",
   "browser": {
     "engine": "Chromium",
     "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -44,13 +44,13 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.33105445355203333,
+        "cameraYaw": -0.314098612765349,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 244,
+        "drawCalls": 63,
         "triangles": 7816,
         "enemies": 0,
         "queued": 0
@@ -79,6 +79,10 @@
         "lang": "fr",
         "title": "NEXUS OF TORMENT"
       }
+    },
+    {
+      "name": "Trois portraits de doctrine distincts chargés",
+      "passed": true
     },
     {
       "name": "Illustration originale chargée et doctrine explicitée",
@@ -421,8 +425,8 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 284,
-        "triangles": 8800,
+        "drawCalls": 86,
+        "triangles": 9148,
         "enemies": 4,
         "queued": 7
       }
@@ -442,21 +446,25 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 284,
-        "triangles": 8800,
+        "drawCalls": 86,
+        "triangles": 9148,
         "enemies": 4,
         "queued": 7
       }
     },
     {
+      "name": "Texture acier liée au shader et aux surfaces de la Nef",
+      "passed": true
+    },
+    {
       "name": "Cadence jouable à 1280x720 sur trois échantillons",
       "passed": true,
       "details": {
-        "median": 60,
+        "median": 36.5,
         "samples": [
-          60,
-          60,
-          60
+          52.8,
+          36.5,
+          32.2
         ],
         "thresholds": {
           "median": 30,
@@ -495,8 +503,8 @@
       "details": {
         "state": "playing",
         "wave": 1,
-        "distance": 0.5314011631465796,
-        "forward": 0.5314011631465796
+        "distance": 0.5406383984760303,
+        "forward": 0.5406383984760303
       }
     },
     {
@@ -766,8 +774,8 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 220,
-        "triangles": 6404,
+        "drawCalls": 45,
+        "triangles": 6752,
         "enemies": 0,
         "queued": 9
       }
@@ -800,12 +808,78 @@
       "name": "Service worker et cache installés",
       "passed": true,
       "details": {
-        "scope": "http://127.0.0.1:54858/",
+        "scope": "http://127.0.0.1:59843/",
         "controlled": true,
         "caches": [
-          "nexus-of-torment-build-bac2e980672a3549bb70ae22b02fd3c2dd41d52a01031d779e3005bdb290adea"
+          "nexus-of-torment-build-6522ad0bd3776811cd29a55400b5acbf5541b2a7aaf4204eae471c33a606815b"
         ]
       }
+    },
+    {
+      "name": "Douze planches et textures WebP décodées hors ligne",
+      "passed": true,
+      "details": [
+        [
+          "faces",
+          1536,
+          1024
+        ],
+        [
+          "bestiary",
+          1254,
+          1254
+        ],
+        [
+          "weapons",
+          1536,
+          1024
+        ],
+        [
+          "grafts",
+          1122,
+          1402
+        ],
+        [
+          "meta",
+          1536,
+          1024
+        ],
+        [
+          "evidence",
+          1536,
+          1024
+        ],
+        [
+          "chapters",
+          1536,
+          1024
+        ],
+        [
+          "endings",
+          1536,
+          1024
+        ],
+        [
+          "iron",
+          1254,
+          1254
+        ],
+        [
+          "sutures",
+          1254,
+          1254
+        ],
+        [
+          "grate",
+          1254,
+          1254
+        ],
+        [
+          "receiver",
+          1254,
+          1254
+        ]
+      ]
     },
     {
       "name": "PWA redémarre hors-ligne",
@@ -816,13 +890,13 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.30844913246794975,
+        "cameraYaw": -0.3358996929700847,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 243,
+        "drawCalls": 63,
         "triangles": 7816,
         "enemies": 0,
         "queued": 0
@@ -1258,10 +1332,10 @@
         "renderScale": 1,
         "buffer": "682x1477",
         "fallbackHidden": true,
-        "drawCalls": 236,
-        "triangles": 7408,
-        "enemies": 0,
-        "queued": 12
+        "drawCalls": 49,
+        "triangles": 8008,
+        "enemies": 1,
+        "queued": 11
       }
     },
     {
@@ -1279,7 +1353,7 @@
       "passed": true,
       "details": {
         "before": 0,
-        "after": 2,
+        "after": 3,
         "held": true
       }
     },
@@ -1311,6 +1385,15 @@
         "state": "upgrade",
         "timed": false
       }
+    },
+    {
+      "name": "Trois greffes illustrées visibles ensemble en portrait",
+      "passed": true,
+      "details": [
+        true,
+        true,
+        true
+      ]
     },
     {
       "name": "Intermission lançable par bouton tactile",
@@ -1443,7 +1526,7 @@
       "name": "Multi-onglets : export téléchargé contient exactement le brouillon local",
       "passed": true,
       "details": {
-        "filename": "nexus-dossier-2026-08-31.json",
+        "filename": "nexus-dossier-2026-12-26.json",
         "bytes": 2738
       }
     },
@@ -1485,7 +1568,7 @@
       "name": "Version future : téléchargement de la copie originale exact octet pour octet",
       "passed": true,
       "details": {
-        "filename": "nexus-original-2026-08-31.json",
+        "filename": "nexus-original-2026-12-26.json",
         "bytes": 120
       }
     },
@@ -1498,8 +1581,8 @@
       "passed": true,
       "details": {
         "status": 200,
-        "files": 19,
-        "revision": "nexus-of-torment-build-bac2e980672a3549bb70ae22b02fd3c2dd41d52a01031d779e3005bdb290adea"
+        "files": 31,
+        "revision": "nexus-of-torment-build-6522ad0bd3776811cd29a55400b5acbf5541b2a7aaf4204eae471c33a606815b"
       }
     },
     {
@@ -1508,7 +1591,7 @@
       "details": {
         "alteredRequests": 1,
         "status": 503,
-        "cachedFiles": 17
+        "cachedFiles": 29
       }
     },
     {
@@ -1516,7 +1599,7 @@
       "passed": true,
       "details": {
         "status": 200,
-        "count": 19
+        "count": 31
       }
     },
     {
@@ -1524,7 +1607,15 @@
       "passed": true
     },
     {
+      "name": "Journal neuf sans image des archives et épilogues futurs",
+      "passed": true
+    },
+    {
       "name": "Journal neuf sans révéler les missions et fins futures",
+      "passed": true
+    },
+    {
+      "name": "Matière de secteur chargée sur le GPU · iron",
       "passed": true
     },
     {
@@ -1577,8 +1668,8 @@
       "name": "Histoire / conflit : téléchargement exact du brouillon avant décision",
       "passed": true,
       "details": {
-        "filename": "nexus-dossier-2026-08-31.json",
-        "bytes": 4732
+        "filename": "nexus-dossier-2026-12-26.json",
+        "bytes": 4762
       }
     },
     {
@@ -1597,6 +1688,10 @@
       "passed": true
     },
     {
+      "name": "Matière de secteur chargée sur le GPU · sutures",
+      "passed": true
+    },
+    {
       "name": "Archives physiques du chapitre 4 récupérées avec E",
       "passed": true
     },
@@ -1606,6 +1701,10 @@
     },
     {
       "name": "Décision conservée et intermission disponible · 0/6",
+      "passed": true
+    },
+    {
+      "name": "Matière de secteur chargée sur le GPU · grate",
       "passed": true
     },
     {
@@ -1703,6 +1802,18 @@
     {
       "name": "Épilogue affiché et persisté · seal/purge",
       "passed": true
+    },
+    {
+      "name": "Planches illustrées · endings · .epilogue",
+      "passed": true,
+      "details": {
+        "count": 1,
+        "distinct": 1,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:59843/assets/endings.webp\")"
+        ]
+      }
     },
     {
       "name": "Décision conservée et intermission disponible · 1/3",
@@ -1805,6 +1916,18 @@
       "passed": true
     },
     {
+      "name": "Planches illustrées · endings · .epilogue",
+      "passed": true,
+      "details": {
+        "count": 1,
+        "distinct": 1,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:59843/assets/endings.webp\")"
+        ]
+      }
+    },
+    {
       "name": "Décision conservée et intermission disponible · 2/3",
       "passed": true
     },
@@ -1903,6 +2026,18 @@
     {
       "name": "Épilogue affiché et persisté · seal/preserve",
       "passed": true
+    },
+    {
+      "name": "Planches illustrées · endings · .epilogue",
+      "passed": true,
+      "details": {
+        "count": 1,
+        "distinct": 1,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:59843/assets/endings.webp\")"
+        ]
+      }
     },
     {
       "name": "Décision conservée et intermission disponible · 3/3",
@@ -2005,6 +2140,156 @@
       "passed": true
     },
     {
+      "name": "Planches illustrées · endings · .epilogue",
+      "passed": true,
+      "details": {
+        "count": 1,
+        "distinct": 1,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:59843/assets/endings.webp\")"
+        ]
+      }
+    },
+    {
+      "name": "Dossier illustré après les quatre parcours",
+      "passed": true
+    },
+    {
+      "name": "Planches illustrées · chapters · #codex-content",
+      "passed": true,
+      "details": {
+        "count": 3,
+        "distinct": 3,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:59843/assets/chapters.webp\")"
+        ]
+      }
+    },
+    {
+      "name": "Planches illustrées · faces · #codex-content .journal-entry[open]",
+      "passed": true,
+      "details": {
+        "count": 1,
+        "distinct": 1,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:59843/assets/faces.webp\")"
+        ]
+      }
+    },
+    {
+      "name": "Planches illustrées · evidence · #codex-content",
+      "passed": true,
+      "details": {
+        "count": 6,
+        "distinct": 6,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:59843/assets/evidence.webp\")"
+        ]
+      }
+    },
+    {
+      "name": "Planches illustrées · endings · #codex-content",
+      "passed": true,
+      "details": {
+        "count": 3,
+        "distinct": 3,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:59843/assets/endings.webp\")"
+        ]
+      }
+    },
+    {
+      "name": "Planches illustrées · bestiary · #codex-content .codex-card:not(.locked)",
+      "passed": true,
+      "details": {
+        "count": 11,
+        "distinct": 11,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:59843/assets/bestiary.webp\")"
+        ]
+      }
+    },
+    {
+      "name": "Aucun portrait sur une fiche verrouillée",
+      "passed": true
+    },
+    {
+      "name": "Planches illustrées · weapons · #codex-content",
+      "passed": true,
+      "details": {
+        "count": 6,
+        "distinct": 6,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:59843/assets/weapons.webp\")"
+        ]
+      }
+    },
+    {
+      "name": "Planches illustrées · meta · #codex-content",
+      "passed": true,
+      "details": {
+        "count": 6,
+        "distinct": 6,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:59843/assets/meta.webp\")"
+        ]
+      }
+    },
+    {
+      "name": "Six jauges de carrière conformes au dossier · office 10",
+      "passed": true,
+      "details": {
+        "actual": [
+          [
+            10,
+            10,
+            true
+          ],
+          [
+            6,
+            6,
+            true
+          ],
+          [
+            3,
+            3,
+            true
+          ],
+          [
+            11,
+            11,
+            true
+          ],
+          [
+            3,
+            3,
+            true
+          ],
+          [
+            0,
+            20,
+            true
+          ]
+        ],
+        "expected": [
+          10,
+          6,
+          3,
+          11,
+          3,
+          0
+        ]
+      }
+    },
+    {
       "name": "Trois fins et six archives visibles dans le dossier",
       "passed": true
     },
@@ -2018,6 +2303,68 @@
     },
     {
       "name": "Journal tactile consultable sans relancer le combat",
+      "passed": true
+    },
+    {
+      "name": "Planches illustrées · evidence · #codex-content",
+      "passed": true,
+      "details": {
+        "count": 1,
+        "distinct": 1,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:59843/assets/evidence.webp\")"
+        ]
+      }
+    },
+    {
+      "name": "Six jauges de carrière conformes au dossier · office 1",
+      "passed": true,
+      "details": {
+        "actual": [
+          [
+            1,
+            10,
+            true
+          ],
+          [
+            1,
+            6,
+            true
+          ],
+          [
+            0,
+            3,
+            true
+          ],
+          [
+            0,
+            11,
+            true
+          ],
+          [
+            0,
+            3,
+            true
+          ],
+          [
+            0,
+            20,
+            true
+          ]
+        ],
+        "expected": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "Progression tactile sans débordement horizontal et combat suspendu",
       "passed": true
     },
     {
@@ -2080,8 +2427,8 @@
       "name": "Greffe / conflit : export téléchargé exact du brouillon conservé",
       "passed": true,
       "details": {
-        "filename": "nexus-dossier-2026-08-31.json",
-        "bytes": 4612
+        "filename": "nexus-dossier-2026-12-26.json",
+        "bytes": 4611
       }
     },
     {
@@ -2123,16 +2470,21 @@
     "mobile-journal": "docs/screenshots/v1.3-mobile-journal.png",
     "mobile-choice": "docs/screenshots/v1.3-mobile-choice.png"
   },
-  "buildRevision": "nexus-of-torment-build-bac2e980672a3549bb70ae22b02fd3c2dd41d52a01031d779e3005bdb290adea",
+  "artEvidence": {
+    "bestiary": "docs/screenshots/v1.4-bestiary.png",
+    "arsenal": "docs/screenshots/v1.4-arsenal.png",
+    "mobile-archive": "docs/screenshots/v1.4-mobile-archive.png"
+  },
+  "buildRevision": "nexus-of-torment-build-6522ad0bd3776811cd29a55400b5acbf5541b2a7aaf4204eae471c33a606815b",
   "performance": {
     "viewport": "1280x720",
-    "averageFps": 60,
-    "drawCalls": 284,
-    "triangles": 8800,
+    "averageFps": 36.5,
+    "drawCalls": 86,
+    "triangles": 9148,
     "samples": [
-      60,
-      60,
-      60
+      52.8,
+      36.5,
+      32.2
     ],
     "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "renderScale": 1,
@@ -2142,7 +2494,7 @@
   "expectedRecoverySignals": [
     {
       "type": "recovery-console",
-      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:54858/src/main.js:79:35)",
+      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:59843/src/main.js:79:35)",
       "expectedOffline": false,
       "expectedRecovery": true
     },
@@ -2162,7 +2514,7 @@
     }
   ],
   "summary": {
-    "passed": 150,
+    "passed": 175,
     "failed": 0
   }
 }

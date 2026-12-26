@@ -80,6 +80,11 @@ export async function auditMobileCombat(page, verify, shots) {
     return { before, after:g.ui.upgradeTimer, state:g.state, timed:g.settings.timedUpgrades };
   });
   verify('Greffes sans délai de lecture par défaut', !graft.timed && graft.before === graft.after && graft.state === 'upgrade', graft);
+  const cards = await page.locator('.upgrade-card').evaluateAll(nodes => nodes.map(node => {
+    const art = node.querySelector('.art-grafts'), box = node.getBoundingClientRect();
+    return art?.offsetWidth > 0 && box.top >= 0 && box.bottom <= innerHeight && node.scrollWidth <= node.clientWidth;
+  }));
+  verify('Trois greffes illustrées visibles ensemble en portrait', cards.length===3 && cards.every(Boolean), cards);
   await page.screenshot({ path:path.join(shots, 'v1.2-mobile-grafts.png') });
   await page.locator('.upgrade-card').first().tap();
   await page.waitForTimeout(800);

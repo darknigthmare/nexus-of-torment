@@ -78,9 +78,13 @@
   }
 
   class Mesh {
-    constructor(gl, vertices, indices, name = 'mesh') {
+    constructor(gl, vertices, indices, name = 'mesh', keepSource = true) {
       this.gl = gl;
       this.name = name;
+      if (keepSource) {
+        this.vertices = vertices;
+        this.indices = indices;
+      }
       this.count = indices.length;
       this.indexType = indices instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
       this.vao = gl.createVertexArray();
@@ -100,6 +104,30 @@
       gl.vertexAttribPointer(2, 2, gl.FLOAT, false, stride, 6 * 4);
       gl.bindVertexArray(null);
       this.triangles = Math.floor(indices.length / 3);
+    }
+    static merge(gl, parts) {
+      const length = parts.reduce((sum, p) => sum + p.mesh.vertices.length, 0);
+      const vertices = new Float32Array(length);
+      const Index = length / 8 > 65535 ? Uint32Array : Uint16Array;
+      const indices = new Index(parts.reduce((sum, p) => sum + p.mesh.count, 0));
+      const n = new Float32Array(9);
+      let offset = 0, index = 0;
+      for (const { mesh, matrix:m } of parts) {
+        const base = offset / 8;
+        const v = mesh.vertices;
+        mat3NormalFromMat4(n, m);
+        for (let i = 0; i < v.length; i += 8, offset += 8) {
+          // Même passage dans le repère monde que le vertex shader, une fois par secteur.
+          for (let j = 0; j < 3; j++) {
+            vertices[offset+j] = m[j]*v[i] + m[j+4]*v[i+1] + m[j+8]*v[i+2] + m[j+12];
+            vertices[offset+3+j] = n[j]*v[i+3] + n[j+3]*v[i+4] + n[j+6]*v[i+5];
+          }
+          vertices[offset+6] = v[i+6];
+          vertices[offset+7] = v[i+7];
+        }
+        for (const local of mesh.indices) indices[index++] = base + local;
+      }
+      return new Mesh(gl, vertices, indices, 'arena-batch', false);
     }
     dispose() {
       const gl = this.gl;
@@ -261,6 +289,8 @@
     in vec2 vUv;
     uniform vec4 uColor;
     uniform vec3 uEmissive;
+    uniform sampler2D uIron;
+    uniform sampler2D uReceiver;
     uniform float uPattern;
     uniform float uMetallic;
     uniform float uPulse;
@@ -287,10 +317,23 @@
       vec3 normal = normalize(vNormal);
       vec3 viewDir = normalize(uCameraPosition - vWorldPosition);
       vec3 base = uColor.rgb;
-      if (uPattern > .5 && uPattern < 1.5) {
+      float polish = 1.0;
+      if (uPattern == 1.0 || uPattern == 5.0) {
         float g = clamp(gridPattern(vWorldPosition), 0.0, 1.0);
         base *= mix(.62, 1.05, g * .34);
         base += vec3(.035) * g;
+        if (uPattern == 5.0) {
+          // Quatre plaques sur huit unités, quelle que soit la taille de la face.
+          vec2 uv = abs(normal.y) > .5 ? vWorldPosition.xz :
+                    abs(normal.x) > .5 ? vWorldPosition.zy : vWorldPosition.xy;
+          vec3 wear = texture(uIron, uv * .125).rgb - vec3(128.0 / 255.0);
+          base = max(vec3(.015), base * (1.35 + wear * 2.4));
+          polish += wear.g * .9;
+        }
+      } else if (uPattern == 6.0) {
+        vec3 wear = texture(uReceiver, vUv).rgb;
+        base *= .45 + wear * 2.0;
+        polish = .3 + wear.g * 1.65;
       } else if (uPattern > 1.5 && uPattern < 2.5) {
         float vein = fleshPattern(vWorldPosition);
         base = mix(base, base * vec3(.35,.12,.16), vein * .72);
@@ -304,6 +347,7 @@
       vec3 lighting = uAmbient;
       float specular = 0.0;
       for (int index = 0; index < 4; index++) {
+        if (uLightPowers[index] <= 0.0) continue;
         vec3 toLight = uLightPositions[index] - vWorldPosition;
         float distanceSq = max(dot(toLight, toLight), .03);
         vec3 lightDir = toLight * inversesqrt(distanceSq);
@@ -315,7 +359,8 @@
       }
       float rim = pow(1.0 - max(dot(normal, viewDir), 0.0), 3.0);
       float pulse = 1.0 + uPulse * (.35 + .25 * sin(uTime * 3.0 + vWorldPosition.y * 2.0));
-      vec3 color = base * lighting + vec3(specular) * mix(.08, .32, uMetallic) + uEmissive * pulse + base * rim * .12;
+      vec3 color = base * lighting + vec3(specular * polish) * mix(.08, .32, uMetallic) + uEmissive * pulse + base * rim * .12;
+      if (uPattern == 6.0) color += base * .33;
       float distanceToCamera = distance(uCameraPosition, vWorldPosition);
       float fog = smoothstep(uFogRange.x, uFogRange.y, distanceToCamera);
       color = mix(color, uFogColor, fog);
@@ -381,6 +426,18 @@
       mat4LookAt(this.view, eye, target, this.up);
       mat4Perspective(this.projection, this.fov * Math.PI / 180, aspect, this.near, this.far);
       mat4Multiply(this.viewProjection, this.projection, this.view);
+      this.frustumX = Math.hypot(1, this.projection[0]);
+      this.frustumY = Math.hypot(1, this.projection[5]);
+    }
+    // Une sphère qui touche un bord du champ reste dessinée en entier.
+    seesSphere(position, radius) {
+      const m = this.view, { x, y, z } = position;
+      const depth = -(m[2]*x + m[6]*y + m[10]*z + m[14]);
+      if (depth + radius < this.near || depth - radius > this.far) return false;
+      const side = m[0]*x + m[4]*y + m[8]*z + m[12];
+      const up = m[1]*x + m[5]*y + m[9]*z + m[13];
+      return Math.abs(side * this.projection[0]) <= depth + radius * this.frustumX &&
+             Math.abs(up * this.projection[5]) <= depth + radius * this.frustumY;
     }
   }
 
@@ -388,7 +445,7 @@
     constructor(canvas) {
       this.canvas = canvas;
       this.gl = canvas.getContext('webgl2', {
-        alpha: false, antialias: true, depth: true, stencil: false,
+        alpha: false, antialias: false, depth: true, stencil: false,
         powerPreference: 'high-performance', preserveDrawingBuffer: false
       });
       if (!this.gl) throw new Error('WebGL2 indisponible');
@@ -419,6 +476,7 @@
       this.time = 0;
       this.camera = null;
       this._initState();
+      this._initIron();
       this.meshes = this._createMeshes();
       this.defaultMaterial = new Material({ color: 0xffffff });
     }
@@ -429,9 +487,48 @@
       gl.enable(gl.CULL_FACE);
       gl.cullFace(gl.BACK);
       gl.frontFace(gl.CCW);
-      gl.enable(gl.BLEND);
+      gl.disable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.clearDepth(1);
+    }
+    _initIron() {
+      const gl = this.gl;
+      gl.useProgram(this.program);
+      gl.uniform1i(gl.getUniformLocation(this.program, 'uIron'), 0);
+      gl.uniform1i(gl.getUniformLocation(this.program, 'uReceiver'), 1);
+      this.ironTexture = gl.createTexture();
+      this.receiverTexture = gl.createTexture();
+      this._loadSurface('receiver', 1, this.receiverTexture);
+      this.setSectorSurface('sanctum');
+    }
+    setSectorSurface(id) {
+      const surface = id === 'nave' ? 'sutures' : id === 'ossuary' ? 'grate' : 'iron';
+      if (this.sectorSurface === surface) return;
+      this.sectorSurface = surface;
+      this._loadSurface(surface, 0, this.ironTexture);
+    }
+    _loadSurface(name, unit, texture) {
+      // Un seul revêtement de secteur résident, même après de nombreuses reprises.
+      const gl = this.gl, flag = unit ? 'receiverReady' : 'ironReady';
+      this[flag] = false;
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128,128,128,255]));
+      gl.activeTexture(gl.TEXTURE0);
+      const image = new Image();
+      image.onload = () => {
+        if ((!unit && name !== this.sectorSurface) || gl.isContextLost() || !gl.isTexture(texture)) return;
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.activeTexture(gl.TEXTURE0);
+        this[flag] = true;
+      };
+      image.src = 'assets/' + name + '.webp';
     }
     _createMeshes() {
       const gl = this.gl;
@@ -451,6 +548,30 @@
         torusLow: build(Geometry.torus(12, 5), 'torusLow'),
         prism: build(Geometry.prism(), 'prism')
       };
+    }
+    batchStatic(parts) {
+      const draws = [], groups = new Map(), identity = mat4();
+      const flush = () => {
+        for (const [material, group] of groups) {
+          if (group.length === 1) draws.push(group[0]);
+          else draws.push({ mesh:Mesh.merge(this.gl, group), matrix:identity, material, batched:true });
+        }
+        groups.clear();
+      };
+      for (const part of parts) {
+        const material = part.material;
+        if (material.alpha < 1 || material.additive || !material.depthWrite) {
+          // Aucun solide ne doit traverser une couche transparente lors du regroupement.
+          flush();
+          draws.push(part);
+          continue;
+        }
+        if (!groups.has(material)) groups.set(material, []);
+        groups.get(material).push(part);
+      }
+      flush();
+      this.currentMesh = null;
+      return draws;
     }
     resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, this.maxPixelRatio) * this.renderScale;
@@ -513,7 +634,10 @@
       if (material.doubleSided) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE);
       const transparent = material.alpha < .995 || material.additive;
       gl.depthMask(material.depthWrite && !transparent);
-      gl.blendFunc(material.additive ? gl.SRC_ALPHA : gl.SRC_ALPHA, material.additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+      if (transparent) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, material.additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+      }
       mat3NormalFromMat4(this.normalMatrix, modelMatrix);
       gl.uniformMatrix4fv(this.uniforms.uModel, false, modelMatrix);
       gl.uniformMatrix3fv(this.uniforms.uNormalMatrix, false, this.normalMatrix);
@@ -527,7 +651,7 @@
       this.triangles += mesh.triangles;
       if (transparent) {
         gl.depthMask(true);
-        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.disable(gl.BLEND);
       }
     }
     drawTransform(mesh, transform, material) { this.draw(mesh, transform.updateMatrix(), material); }
@@ -541,7 +665,7 @@
     }
     endParticlePass() {
       const gl = this.gl;
-      gl.depthMask(true); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.CULL_FACE);
+      gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE);
       gl.useProgram(this.program);
       this.currentMesh = null;
     }

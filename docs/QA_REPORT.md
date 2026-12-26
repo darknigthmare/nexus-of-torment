@@ -1,6 +1,6 @@
-# Rapport QA — 1.3.0 « Les voix du Nœud »
+# Rapport QA — 1.4.0 « Les dossiers du Nœud »
 
-Date : 31 août 2026. Périmètre : jeu solo WebGL 2, Chrome desktop et tactile émulé.
+26 décembre 2026 · Jeu solo WebGL 2 · Chrome sur ordinateur et tactile émulé.
 
 ## Résultats locaux
 
@@ -9,27 +9,33 @@ La commande de publication est `npm run qa:release`. Les preuves actives se trou
 | Suite | Résultat |
 |---|---:|
 | Scripts de jeu : syntaxe | 12/12 |
-| Audit statique | 113/113 |
+| Audit statique | 118/118 |
 | Gameplay historique, inchangé | 72/72 |
 | Combat, accessibilité ennemie et progression | 41/41 |
 | Animation sans dérive | 33/33 |
 | Lumières, télégraphes et flashes | 27/27 |
 | Sauvegarde, audio, cycle de vie et PWA | 73/73 |
-| Interface et transactions | 58/58 |
+| Interface et transactions | 60/60 |
 | Commandes et entrées physiques/tactiles | 87/87 |
 | Stockage concurrent, versions futures et intégrité PWA | 51/51 |
 | Charges, slam, stations et orientation de reprise | 33/33 |
 | Registre narratif et cohérence des données | 36/36 |
 | Progression, accomplissements et migration | 65/65 |
 | Histoire jouable, décisions et complétion intégrale | 31/31 |
+| Chargement des matières et changements de secteur | 6/6 |
+| Géométrie, regroupement des décors et libération GPU et champ de vision | 6/6 |
 | Serveur HTTP local | 5/5 |
 | Build et intégrité de révision | 9/9 |
-| Chrome réel, parcours desktop/mobile/PWA/histoire | 150/150 |
-| Audit final de la preuve navigateur | 122/122 |
+| Chrome réel, parcours desktop/mobile/PWA/histoire | 175/175 |
+| Audit final de la preuve navigateur | 128/128 |
 
-Les douze suites comportementales totalisent **607 contrôles**. Certains regroupent plusieurs variantes ; ils ne représentent pas 607 parties jouées. Les audits statiques et de release sont séparés : leurs assertions se recoupent.
+Les quatorze suites comportementales totalisent **621 contrôles**. Un contrôle peut couvrir plusieurs variantes. Les audits statiques et de publication se recoupent et sont comptabilisés séparément.
 
 ## Ce qui est réellement testé
+
+### Dossiers illustrés et progression 1.4
+
+Les tests d’interface passent les vingt greffes et les onze castes en revue. Chrome vérifie les jauges au premier office sur écran tactile émulé, puis après quatre campagnes assistées sur ordinateur. Le scénario vérifie aussi le masquage des révélations futures, les planches du journal, les trois matières successives sur le GPU et le décodage hors ligne des douze fichiers WebP. Les jauges dépendent uniquement du dossier local. Le [tableau de production](PROGRESSION.md) relève les volumes de contenu de la version et les compare à la [bible](BIBLE_DU_JEU.md).
 
 ### Histoire, variété et complétion 1.3
 
@@ -85,17 +91,19 @@ Pour une URL de production, Playwright 1.55 nécessite l’activation de son ins
 
 ### Build
 
-Vingt fichiers statiques, dont l’illustration originale, composent le build de 2 263 418 octets. Sa révision est `bac2e980672a3549bb70ae22b02fd3c2dd41d52a01031d779e3005bdb290adea`. Les textes sont normalisés en LF ; les binaires restent intacts. L’empreinte SHA-256 du shell inclut chemins, longueurs, contenu et SW source, puis est injectée dans le nom du cache de `dist/sw.js`. Le SW source n’est pas modifié. Deux builds identiques et l’invalidation de révision après changement sont vérifiés.
+Le build comprend 32 fichiers statiques pour 5 821 959 octets. Sa révision est `6522ad0bd3776811cd29a55400b5acbf5541b2a7aaf4204eae471c33a606815b`. Les textes sont normalisés en LF et les binaires restent intacts. Le contrôle compare deux builds et teste le changement du nom de cache après modification de la source.
 
 ## Console et performances
 
 Aucune erreur inattendue n’est admise. Les signaux explicitement provoqués sont archivés à part : 503 hors ligne, refus SRI dans le profil de réparation et message exact de perte WebGL volontaire. Les erreurs d’audio ou de pointeur ne sont pas ignorées par une expression générale.
 
-Les mesures exactes de cadence, GPU, date et empreinte de build sont dans le rapport JSON. La porte matérielle locale exige **1280 × 720 natif**, renderScale 1, trois échantillons ≥24 FPS et médiane ≥30 FPS. Il s’agit d’un scénario court sur Radeon RX 6800 XT, pas d’un benchmark toutes hordes/tous appareils.
+À 1 280 × 720 natif sur Radeon RX 6800 XT, les trois échantillons donnent 52,8 / 36,5 / 32,2 images par seconde, avec une médiane de **36,5**. Seuils locaux de 24 par échantillon et de 30 en médiane. Le relevé de combat dans la Nef indique 86 appels et 9148 triangles. Les mesures portent sur le début de la vague, sans présumer de la cadence des hordes tardives ni d’autres appareils. Le rendu utilise le regroupement des décors, le retrait des ennemis ordinaires hors champ du rendu, le rafraîchissement conditionnel du texte et un tampon sans anticrénelage multisample.
 
 La CI Linux utilise explicitement SwANGLE logiciel pour les parcours fonctionnels. Son seuil de cadence adapté ne remplace pas la preuve GPU locale.
 
 ## Captures inspectées
+
+Les nouvelles captures montrent le [bestiaire](screenshots/v1.4-bestiary.png), les [armes](screenshots/v1.4-arsenal.png), une [archive sur mobile](screenshots/v1.4-mobile-archive.png) et les [six jauges](screenshots/v1.3-completion.png).
 
 ![Dossier desktop](screenshots/v1.2-desktop-menu.png)
 
@@ -125,6 +133,6 @@ Ce modèle n’est pas un playtest : il exclut notamment les dégâts reçus en 
 
 Le périmètre livré est un jeu solo d’arènes : histoire traversante à dix offices, intervention sectorielle à dix vagues et extraction, mode sans fin, trois secteurs, six armes, onze castes dont deux boss, progression persistante, journal et sauvegarde locale. Il ne comprend pas réseau multijoueur, manette native, cloud save ni backend de boutique. [L’audit de contenu](CONTENT_AUDIT_1.3.md) distingue les nouveautés des systèmes préexistants.
 
-Pas de téléphone physique, Safari, test utilisateur externe, session humaine complète ni certification console/store/accessibilité/épilepsie effectués. La création OpenAI est une illustration du dossier, jamais une capture promotionnelle présentée comme gameplay. Ces limites ne doivent pas être masquées par le terme « commercial ».
+Les parcours utilisent des combats assistés et une émulation tactile. Les tests sur téléphone physique, Safari, les parties humaines complètes sans assistance et les certifications de plateforme ou d’accessibilité restent à réaliser. Les illustrations du Codex et les matières sont documentées dans [la provenance des visuels](ASSET_PROVENANCE.md).
 
-La production est vérifiée séparément après déploiement avec `npm run qa:production` : octets des 20 fichiers comparés à `dist`, MIME, sécurité HTTP, 404 et nouvelle passe Chrome. Les résultats sont écrits dans `.qa/production/` sans remplacer les preuves locales. Ce rapport local ne présume pas le succès d’un déploiement futur.
+Après déploiement, `npm run qa:production` compare les octets des 32 fichiers avec `dist`, contrôle le type MIME, les en-têtes HTTP et les réponses 404, puis rejoue les parcours Chrome. Les résultats se trouvent dans `.qa/production/`. Le présent rapport couvre la vérification locale.

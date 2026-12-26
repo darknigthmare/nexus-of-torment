@@ -1,6 +1,9 @@
 # Game Design Document — Nexus of Torment
 
-**Version :** 1.3.0 « Liturgie nerveuse »
+**Version 1.4.0 · Liturgie nerveuse**
+
+La [bible du jeu](BIBLE_DU_JEU.md) détaille les chapitres, les personnages, les choix et la direction artistique. Le [suivi des contenus](PROGRESSION.md) distingue les éléments jouables de la proposition de deuxième campagne.
+
 **Genre :** FPS 3D / horde survival horror / progression roguelite  
 **Mode :** solo  
 **Plateforme de cette édition :** navigateur desktop et mobile WebGL 2, PWA hors ligne

@@ -1,8 +1,10 @@
 # NEXUS OF TORMENT
 
-**Survival-horror d’action 3D — édition autonome 1.3.0 « Liturgie nerveuse »**
+**Survival-horror d’action 3D — édition autonome 1.4.0 « Liturgie nerveuse »**
 
 *Nexus of Torment* est un survival-horror d’action original jouable en solo au clavier-souris ou avec ses commandes tactiles. Le projet embarque son moteur WebGL 2, ses modèles 3D procéduraux, ses shaders, son audio synthétisé, son interface, sa progression roguelite et sa sauvegarde locale. La PWA installable reste jouable hors ligne après sa première mise en cache ; aucune API ni ressource distante n’est nécessaire pendant la partie.
+
+**[Bible du jeu](docs/BIBLE_DU_JEU.md) · [État de production](docs/PROGRESSION.md) · [Rapport de vérification](docs/QA_REPORT.md)**
 
 ![Menu principal desktop](docs/screenshots/v1.2-desktop-menu.png)
 
@@ -29,6 +31,7 @@ Il est aussi possible d’ouvrir directement **`index.html`** dans un navigateur
 ```bash
 npm start
 npm ci
+npm run progress
 npm test
 npm run build
 npm run qa:release
@@ -64,7 +67,7 @@ Sur desktop, le jeu utilise le verrouillage du pointeur : cliquez dans la scène
 
 Le **Briefing** du menu, aussi accessible depuis la pause, explique objectifs, économie, sauvegarde et commandes. Le guidage de sceau/cible et l’aide initiale peuvent être désactivés dans les réglages. Pendant l’intermission, `Entrée` / `F` ou le bouton tactile « Lancer l’office » permettent d’avancer après le délai de sécurité.
 
-## Contenu de la build 1.3.0
+## Contenu de la build 1.4.0
 
 - **3 doctrines jouables** : Rempart, Exécuteur et Occultiste.
 - **3 modes** : Histoire — Les voix du Nœud ; intervention sectorielle en dix vagues ; survie sans fin.
@@ -92,6 +95,16 @@ Le **Briefing** du menu, aussi accessible depuis la pause, explique objectifs, �
 ![Combat desktop](docs/screenshots/v1.2-desktop-gameplay.png)
 
 ![Combat tactile](docs/screenshots/v1.2-mobile-gameplay.png)
+
+## Les dossiers du Nœud — 1.4
+
+Le dossier s’étoffe au fil des descentes. Ouvrez **Codex & greffes → Accomplissements** pour suivre les offices, les archives, les issues, les castes, les doctrines et le mode Sans fin. Chaque objectif indique son propre avancement. Une mort conserve les preuves découvertes.
+
+Le bestiaire, les armes, les greffes et le journal utilisent 62 illustrations sur huit planches. Les trois secteurs ont chacun leur revêtement et les six armes partagent une texture d’acier usiné. [Voir les illustrations et les textes de génération](docs/ASSET_PROVENANCE.md).
+
+Le [relevé de progression](docs/PROGRESSION.md) compare la campagne jouable avec les objectifs de la [bible](docs/BIBLE_DU_JEU.md). **Le quart fantôme** décrit une suite envisagée. Exécuter `npm run progress` pour actualiser les compteurs après modification du contenu. `npm test` détecte un relevé périmé.
+
+![Dossiers des armes](docs/screenshots/v1.4-arsenal.png)
 
 ## Les voix du Nœud — 1.3
 
@@ -123,7 +136,7 @@ Le contraste ennemi agit sur les matériaux et distingue les têtes ; les flashs
 
 Chaque secteur possède trois lumières d’ambiance, dans le budget total existant de quatre sources. Le slam du Gardien annonce sa zone réelle avant impact. Les silhouettes gardent leurs proportions au fil des dessins, les têtes suivent les pièces visibles, les ralentissements expirent proprement et la mêlée ennemie respecte les couvertures.
 
-L’écran-titre utilise une illustration originale générée avec OpenAI Image Generation le 31 août 2026. Cette image d’ambiance **n’est pas une capture du gameplay** ; sa [provenance et son prompt](docs/ASSET_PROVENANCE.md) sont conservés. Le monde jouable reste procédural.
+L’affiche du menu est une illustration originale. En jeu, les modèles 3D procéduraux reçoivent les nouvelles matières de l’édition 1.4.
 
 ### PWA autonome
 
@@ -183,7 +196,7 @@ Nexus-of-Torment/
 ├── styles.css                 Direction UI/UX responsive
 ├── manifest.webmanifest       Métadonnées d’installation PWA
 ├── sw.js                      Cache du cœur statique et fallback hors ligne
-├── assets/                    Illustration originale incluse dans le cache
+├── assets/                    Affiche, planches illustrées et matières WebGL
 ├── server.mjs                 Serveur local sans dépendance
 ├── src/
 │   ├── core/
@@ -244,7 +257,7 @@ Cette édition est un **survival-horror WebGL 2 autonome** pour navigateur deskt
 
 ## Identité et droits
 
-Le jeu est une œuvre originale d’horreur industrielle, charnelle et rituelle. Il ne reprend aucun personnage, nom, monstre, dialogue, musique ou asset d’une licence existante. L’illustration de menu est créditée OpenAI Image Generation ; voir [la provenance des visuels](docs/ASSET_PROVENANCE.md). Le code est distribué sous licence MIT ; voir `LICENSE`.
+Les personnages, lieux, dialogues et équipements sont originaux. Les illustrations et matières générées avec OpenAI Image Generation sont décrites dans [la provenance des visuels](docs/ASSET_PROVENANCE.md). Le code est distribué sous licence MIT (voir `LICENSE`).
 
 ## Avertissement de contenu
 

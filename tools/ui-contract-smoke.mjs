@@ -240,5 +240,27 @@ await test('Greffe : réglages suspendent le délai et les raccourcis puis rende
   assert.equal(chosen,0); assert.equal(f.ui.upgradeTimer,.5);
   f.ui.update(.6); assert.equal(chosen,1); assert.equal(f.ui.upgradeCallback,null);
 });
+await test('Les vingt greffes ont chacune une case distincte', () => {
+  const f=fixture(), slots=new Set(), upgrades=f.NT.Data.UPGRADES;
+  f.game.state='upgrade';
+  for(let i=0;i<upgrades.length;i+=3) {
+    const group=upgrades.slice(i,i+3);
+    f.ui.showUpgrades(group,24,()=>{});
+    const icons=f.document.querySelectorAll('.art-grafts');
+    assert.equal(icons.length,group.length);
+    for(const icon of icons) slots.add(icon.className);
+  }
+  assert.equal(slots.size,20);
+});
+await test('Bestiaire illustré après découverte des onze castes', () => {
+  const f=fixture(), cards=f.$('codex-content');
+  f.ui.renderCodex('bestiary');
+  assert.equal(cards.querySelectorAll('.art-bestiary').length,2);
+  f.game.save.data.codex.enemyKills=Object.fromEntries(Object.keys(f.NT.Data.ENEMIES).map(id=>[id,1]));
+  f.ui.renderCodex('bestiary');
+  const revealed=cards.querySelectorAll('.art-bestiary');
+  assert.equal(revealed.length,11);
+  assert.equal(new Set(revealed.map(card=>card.className)).size,11);
+});
 console.log(`\nContrats UI : ${passed}/${passed+failures.length} contrôles réussis.`);
 if (failures.length) process.exitCode = 1;

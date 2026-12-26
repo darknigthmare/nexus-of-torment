@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nexus-of-torment-v1.3.0-r1';
+const CACHE_VERSION = 'nexus-of-torment-v1.4.0-r1';
 const CACHE_PREFIX = 'nexus-of-torment-';
 // Le build remplace null par les SHA-256 des octets publiés (textes LF, binaires intacts).
 const SHELL_INTEGRITY = null;
@@ -10,6 +10,18 @@ const APP_SHELL = [
   './version.json',
   './icons/nexus-icon.svg',
   './assets/nexus-keyart-v1.png',
+  './assets/faces.webp',
+  './assets/bestiary.webp',
+  './assets/weapons.webp',
+  './assets/grafts.webp',
+  './assets/meta.webp',
+  './assets/evidence.webp',
+  './assets/chapters.webp',
+  './assets/endings.webp',
+  './assets/iron.webp',
+  './assets/sutures.webp',
+  './assets/grate.webp',
+  './assets/receiver.webp',
   './src/core/math.js',
   './src/core/engine.js',
   './src/core/audio.js',

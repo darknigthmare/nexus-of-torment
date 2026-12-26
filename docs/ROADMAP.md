@@ -49,6 +49,15 @@
 - vingt accomplissements, journal en pause et reprise des décisions ;
 - migration v3, contrats narratifs/progression et parcours Chrome étendus.
 
+### 1.4.0 — Les dossiers du Nœud
+
+- Six jauges de carrière et progression par accomplissement.
+- Huit planches originales et quatre textures de combat disponibles hors ligne.
+- Regroupement des éléments fixes de chaque arène par matériau.
+- [Bible du jeu](BIBLE_DU_JEU.md) et [état de production reproductible](PROGRESSION.md).
+
+La section 8 de la bible développe les axes suivants en une proposition de douze offices, **Le quart fantôme**. Son premier essai recommandé est Q02, pour évaluer la lecture des gaines en combat.
+
 Les axes ci-dessous restent des extensions possibles, pas du contenu annoncé comme livré.
 
 ## Axe 1 — Secteurs supplémentaires
