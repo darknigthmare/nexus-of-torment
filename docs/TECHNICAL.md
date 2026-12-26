@@ -1,4 +1,4 @@
-# Documentation technique — build 1.4.0
+# Documentation technique — build 1.5.0
 
 ## 1. Principes
 
@@ -39,13 +39,17 @@ La racine de sauvegarde est en version 3, le checkpoint en version 2. Les ancien
 - entrées clavier, souris, verrouillage du pointeur et commandes tactiles ;
 - sauvegarde locale validée selon les valeurs par défaut et les limites du schéma.
 
-Les shaders associent les motifs procéduraux à deux textures actives. Le motif 5 projette la matière du secteur en coordonnées monde et le motif 6 utilise les UV des armes. L’unité 0 reçoit successivement `iron`, `sutures` ou `grate` et l’unité 1 garde `receiver`. Une valeur neutre assure le rendu avant décodage. Une réponse tardive d’un ancien secteur est ignorée. Les planches du Codex et du menu sont décrites dans [ASSET_PROVENANCE.md](ASSET_PROVENANCE.md).
+Les shaders associent les motifs procéduraux à deux textures de matière. Le motif 5 projette la matière du secteur en coordonnées monde et le motif 6 utilise les UV des armes. L’unité 0 reçoit successivement `iron`, `sutures` ou `grate` et l’unité 1 garde `receiver`. Une valeur neutre assure le rendu avant décodage. Une réponse tardive d’un ancien secteur est ignorée. Les planches du Codex et du menu sont décrites dans [ASSET_PROVENANCE.md](ASSET_PROVENANCE.md).
+
+L’unité 2 reçoit un champ RGBA de 288 × 288 pixels sur 72 mètres. Les trois couleurs approchent la lumière diffuse de 8, 10 ou 12 lampes. Le canal alpha contient les ombres statiques orientées depuis la porte. Les données sont calculées au premier passage de chaque secteur. L’unité 3 utilise un masque R8 de 144 × 144 pixels, actualisé en place, pour les contacts des ennemis avec le sol. La projection est plane et ne simule pas les occultations en hauteur. Le motif 7 dessine l’iris dans les coordonnées du disque. Le motif 8 patine les os et fenêtres.
 
 Le moteur regroupe les géométries opaques fixes par matériau à la construction du secteur. Les pièces transparentes gardent leur ordre et les collisions conservent leurs objets. Le changement de secteur libère les tampons du précédent. Le rendu se fait sans anticrénelage multisample. Le mélange alpha est réservé aux objets transparents et aux particules. Les textes HTML restent à la définition de l’écran.
 
 La caméra teste le volume des ennemis ordinaires contre les plans du champ de vision avant de préparer les matrices de chaque membre. Le calcul inclut le recul, la secousse et une marge pour les membres en mouvement. Les boss et cibles marquées conservent leurs effets. L’IA, les collisions et les dégâts sont évalués indépendamment du rendu.
 
-Le WARD-9 reçoit un boîtier octogonal, une hausse ouverte et un guidon déporté. La visée et les dégâts continuent de dépendre de la simulation des armes.
+Les pièces opaques visibles d’un même maillage partagent un appel `drawElementsInstanced`. Le tampon entrelacé de 26 flottants contient matrice, couleur, émission, motif, métal et pulsation. Un VAO distinct garantit que les diviseurs ne contaminent pas les appels des décors et des armes. Les pièces transparentes sont rejouées ensuite dans leur ordre d’origine. La suppression d’un maillage libère aussi son tampon d’instances.
+
+Les six armes de vue utilisent des groupes rigides. Culasse, alimentation et témoins conservent leur animation. Le module `src/core/gamepad.js` échantillonne les contrôleurs standard au début de la trame et utilise les commandes virtuelles existantes. L’activation exige le retour au neutre. La perte du contrôleur actif suspend la tentative.
 
 Les trois lumières décrites par `SECTORS.lighting` complètent celle du joueur. En combat de boss, le dernier accent suit le boss au lieu d’ajouter une source. Le contraste ennemi utilise des matériaux précalculés à la demande, avec des têtes distinctes ; les matériaux du décor ne sont pas remplacés. Le mode flashs réduits supprime le blanc plein corps des impacts et atténue le flash des armes.
 
@@ -171,7 +175,7 @@ La build 1.2.0 déclare :
 - 3 classes ;
 - 6 armes ;
 - 11 castes ;
-- 7 modificateurs ;
+- 10 modificateurs ;
 - 20 greffes ;
 - 6 améliorations persistantes ;
 - 4 difficultés ;

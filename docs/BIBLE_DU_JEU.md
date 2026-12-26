@@ -1,6 +1,6 @@
 # NEXUS OF TORMENT — Liturgie nerveuse
 
-## Bible du jeu · Nœud 07 · Édition 1.4.0
+## Bible du jeu · Nœud 07 · Édition 1.5.0
 
 **Solo · FPS de survie en arènes · Horreur industrielle · WebGL 2**
 
@@ -131,7 +131,15 @@ Les vagues indiquent une **éligibilité**, jamais une apparition garantie dans 
 | Gardien du Seuil · 5 | Le centre de la salle | Sortir du cercle avant l’impact, casser la charge, gérer les renforts des phases avancées. |
 | Archidiacre des Nerfs · 10 | La continuité du sol praticable | Lire les zones condamnées avant les tirs. Alterner couronne, renforts et chemin de fuite. |
 
-**Rythme du directeur.** Les deux premières vagues et les vagues de boss gardent le modificateur Standard. Les six anomalies agissent sur la visibilité, la vitesse, les morts explosives, les chaînes, les élites ou les soins et capacités. La limite d’ennemis simultanés vaut le minimum entre 46 et 24 plus la partie entière de 1,35 fois le numéro de vague. La pression doit changer de nature avant d’augmenter en quantité.
+**Rythme du directeur.** Les deux premières vagues et les vagues de boss gardent le modificateur Standard. Les six premières anomalies agissent sur la visibilité, la vitesse, les morts explosives, les chaînes, les élites ou les soins et capacités. La limite d’ennemis simultanés vaut le minimum entre 46 et 24 plus la partie entière de 1,35 fois le numéro de vague. La pression doit changer de nature avant d’augmenter en quantité.
+
+Les trois autres anomalies imposent un changement de geste. La règle est affichée au début de la vague, y compris pendant une transmission.
+
+| Anomalie | Première apparition possible | Décision |
+|---|---:|---|
+| Veille | 4 | En poursuite au sol, les ennemis dans le cône du regard ralentissent de 35 %. Ceux qui passent dans le dos gagnent 24 %. Longer un mur couvre un angle mort, au prix d’une voie de fuite. |
+| Répons | 6 | Une salve ordinaire part en deux traits divergents à 82 % de la vitesse habituelle. Chaque trait inflige 75 % des dégâts et de la Souillure. À distance, tenir la ligne centrale peut sauver la mise. Les crochets conservent leur trajectoire. |
+| Pénitence | 8 | Un tir fatal au corps ajoute 1,5 point de Souillure avant modulations. Une élimination à la tête ou à la crosse en retire six. La crosse devient une ressource quand le chargeur se vide. |
 
 ## 5. Géographie et preuves
 
@@ -174,6 +182,10 @@ La palette de référence vit dans [data.js](../src/game/data.js). Fer `#34393c`
 Le moteur [Web Audio](../src/core/audio.js) synthétise un fond continu, du bruit filtré, des pulsations et des impacts. La Souillure, l’intensité du combat et la présence du boss influencent l’ambiance. Les personnages communiquent par **transmissions écrites**. Un futur doublage devra préserver les pauses de Maëlle, le grain des bandes d’Ilan et la diction égale de la Régie. Ne jamais faire passer une bande locale pour une réponse en direct.
 
 Au clavier, les libellés doivent suivre les raccourcis personnalisés. Au tactile, le pouce qui vise doit garder la caméra pendant que l’autre doigt tire ou interagit. Un relâchement, un changement d’onglet ou une perte du pointeur ne doit laisser aucun tir actif. Depuis les décisions, ouvrir le journal puis le refermer doit rendre la main sur la même option sans la valider.
+
+La manette standard suit les mêmes actions. Une détente déjà enfoncée au branchement ou pendant un choix ne doit ni tirer ni valider au retour. Le stick gauche contrôle l’allure. Le stick droit ralentit pour la visée précise. Une déconnexion en combat entraîne une pause.
+
+**Mise en scène des trois secteurs.** L’iris se découpe dans des dents de métal. Au Sanctuaire, la lumière rouge dessine le chemin sous les tirants. Dans la Nef, les points d’ambre suivent les sutures des arches. À l’Ossuaire, les crochets et les rails dessinent l’anneau au-dessus du joueur. Les poussières disparaissent avec le mouvement réduit. Les ombres sous les ennemis donnent une indication de hauteur, sans modifier la zone d’impact.
 
 ## 8. Proposition de seconde campagne · Le quart fantôme
 

@@ -69,9 +69,15 @@ ${totals.join('\n')}
 
 Les ${bosses.length} boss font partie des ${keys(D.ENEMIES).length} castes. Les mêmes offices rejoués en ${keys(D.DIFFICULTIES).length} difficultés restent dix offices. Le mode sectoriel et la survie prolongent la boucle sans créer de chapitre narratif.
 
+## Réalisation de la 1.5
+
+Les ${keys(D.ENEMIES).length} silhouettes de combat et les ${keys(D.WEAPONS).length} armes de vue ont été reconstruites en 3D. Les ${keys(D.SECTORS).length} secteurs disposent chacun d’une architecture et d’une implantation lumineuse propres. Ces refontes conservent les mêmes identifiants de sauvegarde. Le directeur dispose de ${D.WAVE_MODIFIERS.length - 1} anomalies en plus de Standard, dont Veille, Répons et Pénitence. La navigation à la manette couvre l’entrée, les menus et le combat. Le contrôle automatisé utilise une manette simulée.
+
+Le détail des essais se trouve dans [le rapport](QA_REPORT.md). La validation sur appareil mobile, avec une manette physique et par des joueurs découvrant la campagne reste ouverte.
+
 ## De la version 1.3 à la version ${version}
 
-La 1.3 avait déjà les trois modes, ${S.CHOICES.length} décisions et ${keys(S.ENDINGS).length} fins. Les deux variantes mixtes partagent une entrée. Cette édition complète la représentation du contenu existant. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
+La 1.3 avait déjà les trois modes, ${S.CHOICES.length} décisions et ${keys(S.ENDINGS).length} fins. Les deux variantes mixtes partagent une entrée. La 1.4 a ajouté les planches et les matières suivantes. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
 
 | Nouveaux supports | Cases ou matières | Octets WebP |
 |---|---:|---:|

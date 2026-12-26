@@ -36,11 +36,15 @@
         floorAlt: new Material({ color:0x272225, emissive:0x090305, pattern:1, metallic:.7 }),
         wall: new Material({ color:0x242326, emissive:0x070203, pattern:5, metallic:.65 }),
         wallDark: new Material({ color:0x111113, emissive:0x030102, pattern:1, metallic:.82 }),
+        vault: new Material({ color:0x171820, emissive:0x07080c, metallic:.5 }),
+        louver: new Material({ color:0x394244, emissive:0x5c8793, metallic:.1, pattern:8 }),
+        lantern: new Material({ color:0xb88648, emissive:0xffbc71 }),
+        heart: new Material({ color:0xa11521, emissive:0x8f0511, pattern:2, pulse:.55, metallic:.6 }),
         steel: new Material({ color:D.COLORS.ironLight, emissive:0x090a0b, pattern:1, metallic:.95 }),
         rust: new Material({ color:0x4b302b, emissive:0x0d0403, pattern:1, metallic:.72 }),
         flesh: new Material({ color:D.COLORS.flesh, emissive:0x180005, pattern:2, metallic:.05 }),
         fleshDark: new Material({ color:0x41161d, emissive:0x1d0006, pattern:2, metallic:.05 }),
-        bone: new Material({ color:D.COLORS.bone, emissive:0x130806, pattern:0, metallic:.12 }),
+        bone: new Material({ color:D.COLORS.bone, emissive:0x130806, pattern:8, metallic:.12 }),
         ritual: new Material({ color:0x5c1017, emissive:D.COLORS.ritual, pattern:3, metallic:.4, pulse:.8 }),
         ritualBright: new Material({ color:0x7c1821, emissive:0xff2d36, pattern:3, metallic:.3, pulse:1.2 }),
         cyan: new Material({ color:0x214b4e, emissive:D.COLORS.cyan, pattern:3, metallic:.5, pulse:.85 }),
@@ -111,6 +115,7 @@
       this.sector = sector;
       this.renderer.setSectorSurface?.(sector.id);
       this.bounds = { ...sector.bounds };
+      this.lamps = [];
       this.gatePulse = 0;
       this._buildSector(sector);
       for (const part of this.staticDraws || []) {
@@ -130,7 +135,9 @@
 
       for (const item of sector.geometry || []) {
         const [mesh,material,x,y,z,sx,sy,sz,collider=false,tag='sector'] = item;
-        this._part(mesh,this.materials[material] || this.materials.rust,[x,y,z],[0,0,0],[sx,sy,sz],collider,tag);
+        if (tag === 'rib-arch') continue; // Remplacé par les arcs de la nef.
+        const height = tag === 'ossuary-ring' && mesh === 'torus' ? .55 : sy;
+        this._part(mesh,this.materials[material] || this.materials.rust,[x,y,z],[0,0,0],[sx,height,sz],collider,tag);
       }
 
       this._buildSectorGate(sector.gate);
@@ -141,6 +148,7 @@
         if (surface.pattern === 1 && !metalCovers.has(surface)) metalCovers.set(surface, surface.clone({ pattern:5 }));
         const cover = metalCovers.get(surface) || surface;
         this._part('cube',cover,[x,y,z],[0,0,0],[sx,sy,sz],true,'cover');
+        this._armorCover(x,y,z,sx,sy,sz,surface);
       }
 
       // Les chaînes reprennent les silhouettes de spawn périphériques : leur
@@ -158,8 +166,215 @@
         this._part('cone8',this.materials.rust,[last.x,last.y-.5,last.z],[0,0,index%2?-.35:.35],[.38,1,.38],false,'hook');
       });
 
+      this._gallery(sector);
+      if (sector.id === 'nave') this._suturedVault();
+      else if (sector.id === 'ossuary') this._ossuary();
+      else this._sanctuary(sector);
       this._buildSectorStations(sector.stations || []);
       this._buildSectorSpawns(sector.spawns || []);
+    }
+
+    // La membrure porte sur son axe Y. La profondeur reste orientée le long de la travée.
+    _beam(a,b,width,depth,material,tag) {
+      const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
+      const yaw = dx || dz ? Math.atan2(-dz,dx) : 0;
+      this._part('cube',material,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],
+        [0,yaw,-Math.atan2(Math.hypot(dx,dz),dy)],[width,Math.hypot(dx,dy,dz)+.025,depth],false,tag);
+    }
+
+    _gallery(sector) {
+      const b=sector.bounds,m=this.materials;
+      const accent=sector.id==='nave'?m.amber:sector.id==='ossuary'?m.cyan:m.ritual;
+      const height=sector.id==='nave'?16:20;
+      this._part('cube',m.vault,[0,height,0],null,[sector.floor.width,1,sector.floor.depth],false,'ceiling');
+      // Placer les coursives au-dessus de la paroi, avec leurs retombées dans les contreforts.
+      for (const side of [-1,1]) for (const alongX of [true,false]) {
+        const half=alongX?b.maxX:b.maxZ, wall=alongX?b.maxZ:b.maxX;
+        const bay=(u,y,v,w,h,d,mat)=>this._part('cube',mat,
+          alongX?[u,y,side*(wall-v)]:[side*(wall-v),y,u],null,
+          alongX?[w,h,d]:[d,h,w],false,'gallery');
+        bay(0,(6.4+height)/2,-.55,2*half+2,height-6.4,.95,m.vault);
+        bay(0,6.45,.65,2*half,.48,2.1,m.steel);
+        bay(0,6.16,1.51,2*half,.18,.16,m.rust);
+        for(const y of [7.28,7.88]) bay(0,y,1.62,2*half,.065,.09,m.steel);
+        bay(0,4.35,.03,2*half,.27,.25,m.rust);
+        bay(0,.27,.015,2*half,.45,.17,m.wallDark);
+        for(let u=Math.ceil((4-half)/8)*8;u<=half-4;u+=8) {
+          bay(u,3,.94,1.3,1.1,.64,m.rust);
+          bay(u,3,1.26,.14,.67,.06,accent);
+          bay(u,7.25,1.62,.12,1.45,.12,m.rust);
+          bay(u+3.9,7.25,1.62,.08,1.45,.08,m.steel);
+          bay(u,5.86,1.1,1.48,.65,1.35,m.wallDark);
+          bay(u,5.87,1.79,.87,.15,.06,m.lantern);
+          bay(u,12,.17,1.6,11.8,1.6,m.wallDark);
+          bay(u,11,.99,.3,7,.11,m.rust);
+          bay(u,11.5,1.06,.08,4.4,.07,accent);
+          if (u+7<half) {
+            for(const offset of [2.4,4,5.6]) {
+              bay(u+offset,10.36,.1,1.18,4.1,.26,m.louver);
+              bay(u+offset,10.36,.29,.12,4.2,.15,m.steel);
+            }
+            for(const y of [9.2,10.35,11.5]) bay(u+4,y,.32,5,.15,.12,m.wallDark);
+          }
+        }
+      }
+    }
+
+    _armorCover(x,y,z,sx,sy,sz,surface) {
+      const m=this.materials,alongX=sx>sz;
+      const length=Math.max(sx,sz),width=Math.min(sx,sz);
+      const rib=(u,h,w,height,d,mat)=>this._part('cube',mat,
+        [x+(alongX?u:0),y+h,z+(alongX?0:u)],null,alongX?[w,height,d]:[d,height,w],false,'cladding');
+      rib(0,.5*sy-.07,length+.04,.15,width+.065,m.steel);
+      rib(0,-.5*sy+.13,length+.04,.26,width+.065,m.wallDark);
+      for(const sign of [-1,1]) {
+        const anchor=sign*(length/2-.23);
+        rib(anchor,0,.24,sy+.015,width+.07,m.wallDark);
+        rib(anchor,.5*sy-.35,.15,.28,width+.09,m.rust);
+        rib(anchor,-.5*sy+.41,.1,.09,width+.09,m.steel);
+      }
+      if(surface===m.fleshDark) {
+        rib(0,.06,length-.7,.075,width+.018,m.flesh);
+        for(const v of [-.25,-.125,0,.125,.25]) rib(length*v,.06,.075,.39,width+.04,m.steel);
+      } else {
+        rib(0,.26,length*.55,.2,width+.02,m.wallDark);
+        rib(-length*.18,.26,.4,.06,width+.04,m.amber);
+      }
+    }
+
+    _sanctuary(sector) {
+      const m=this.materials,z=sector.gate.position[2];
+      for(const side of [-1,1]) {
+        for(const depth of [-13,13]) {
+          const x=13*side;
+          this._beam([x,6,depth],[side*4,17,z],1,1.4,m.rust,'gantry');
+          this._beam([x,6,depth],[side*7,17,depth],1,1.4,m.wallDark,'gantry');
+          this._part('cube',m.wallDark,[x,10,depth],null,[1.45,12,1.45],false,'gantry');
+          for(const d of [-1,1]) {
+            this._part('cube',m.steel,[x+d*.55,9.5,depth],null,[.12,12,1.6],false,'gantry');
+          }
+          this._part('cube',m.fleshDark,[x,7.9,depth+.86],null,[1.48,5,.08],false,'banner');
+          this._part('prism',m.ritual,[x,7.8,depth+.92],[0,0,Math.PI],[.45,2.5,.04],false,'banner');
+          this.lamps.push({position:[x*.83,6.5,depth],color:0xf69b5c,power:2.7});
+        }
+        for (const x of [6,17]) {
+          this._part('cylinder8',m.steel,[side*x,13,0],[Math.PI/2,0,0],[.7,49,.7],false,'pipe');
+          this._part('cylinder8',m.rust,[side*(x+.72),13,0],[Math.PI/2,0,0],[.38,49,.38],false,'pipe');
+        }
+        for (const y of [9.8,10.3,11.5]) {
+          this._part('cube',m.rust,[0,y,side*13],null,[48,.21,.65],false,'gantry');
+        }
+        for(let i=-5;i<5;i++){
+          this._beam([i*4.4,10.3,side*13],[(i+.5)*4.4,11.5,side*13],.19,.25,m.steel,'gantry');
+          this._beam([(i+.5)*4.4,11.5,side*13],[(i+1)*4.4,10.3,side*13],.19,.25,m.steel,'gantry');
+        }
+        this.lamps.push({position:[side*4,8,z+2],color:0xe74632,power:3.4});
+        this.lamps.push({position:[side*21,4,2],color:0x7dcbda,power:2.2});
+      }
+      // Le cœur suspendu au-dessus de l'autel reste dégagé de la zone de maintien.
+      for(const sign of [-1,1]){
+        this._part('cone6',m.heart,[0,11+sign*1.22,z],[sign<0?Math.PI:0,0,0],[6.4,2.46,6.4],false,'polyhedron');
+      }
+      for(let i=0;i<6;i++) {
+        const a=i*Math.PI/3,b=(i+1)*Math.PI/3;
+        const x=Math.cos(a),r=Math.sin(a),joint=[3.22*x,11,z+3.22*r];
+        this._beam(joint,[3.22*Math.cos(b),11,z+3.22*Math.sin(b)],.21,.2,m.steel,'polyhedron');
+        for(const sign of [-1,1])this._beam(joint,[0,11+sign*2.5,z],.17,.23,m.rust,'polyhedron');
+        this._chain(new Vec3(...joint),new Vec3(x*10,19.5,z+r*10),.18,m.steel);
+        this._part('cylinder8',m.rust,[7*x,17.4,z+7*r],null,[1.4,4.8,1.4],false,'winch');
+      }
+    }
+
+    _suturedVault() {
+      const m=this.materials;
+      for(const s of [-1,1]) {
+        for(const y of [5,5.55,9.3]) {
+          this._part('cylinder8',m.rust,[s*17,y,0],[Math.PI/2,0,0],[.44,61,.44],false,'steam-line');
+          this._part('cylinder8',m.steel,[s*16.48,y,0],[Math.PI/2,0,0],[.35,61,.35],false,'steam-line');
+        }
+        this._part('cube',m.wallDark,[1.6*s,14.4,0],null,[1.6,1,61],false,'spine');
+        this._part('cube',m.steel,[1.6*s,13.83,0],null,[.6,.18,61],false,'spine');
+        this._part('cube',m.steel,[s*2,.013,0],null,[.12,.025,60],false,'track');
+        this._part('cube',m.wallDark,[s*2.35,.014,0],null,[.52,.027,60],false,'track');
+        for(let z=-27;z<30;z+=3) {
+          this._part('cube',m.rust,[s*2.34,.024,z],null,[.5,.018,.95],false,'track');
+          this._part('cube',m.amber,[s*2.21,.027,z],null,[.065,.017,.39],false,'track');
+        }
+        for(const z of [-24,-12,0,12,24]) {
+          const points=[[11,3.98],[11.3,6.6],[10.3,9],[7.1,11.8],[3.3,13.8],[0,14.3]];
+          for(let index=1;index<points.length;index++){
+            const [x0,y0]=points[index-1], [x1,y1]=points[index];
+            const base=[s*x0,y0,z], tip=[s*x1,y1,z];
+            this._beam(base,tip,1.08,1.3,m.bone,'rib');
+            this._beam([s*x0,y0,z+.64],[s*x1,y1,z+.64],.18,.13,m.fleshDark,'suture');
+            const angle=Math.atan2(y1-y0,s*(x1-x0));
+            for(const t of [.22,.5,.78]) {
+              this._part('cube',m.rust,[s*(x0+(x1-x0)*t),y0+(y1-y0)*t,z+.72],
+                [0,0,angle],[.085,.64,.12],false,'staple');
+            }
+          }
+          this._beam([s*11.3,6.6,z],[s*17,9.3,z],.65,1.1,m.steel,'rib');
+          this._part('cube',m.wallDark,[s*10.8,5.1,z],null,[1.5,.86,1.62],false,'sconce');
+          this._part('cube',m.lantern,[s*10.04,5,z],null,[.13,.37,1.14],false,'sconce');
+          this.lamps.push({position:[s*9.4,4.7,z+.5],color:0xffbb7f,power:2.55});
+          if (z<24) {
+            for (const [radius,height,drop] of [[.135,9.1,2.1],[.09,9.65,1.7]]) {
+              let last=new Vec3(s*10.25,height,z);
+              for(let i=1;i<=5;i++) {
+                const f=i/5, next=new Vec3(s*10.25,height-Math.sin(f*Math.PI)*drop,z+f*12);
+                this._chain(last,next,radius,m.fleshDark);
+                last=next;
+              }
+            }
+          }
+        }
+      }
+      for(let z=-30;z<31;z+=6) {
+        this._part('cube',m.louver,[0,14.5,z],null,[1.75,.25,5.6],false,'skylight');
+        this._part('cube',m.steel,[0,14.15,z+2.9],null,[2.6,.76,.38],false,'skylight');
+      }
+    }
+
+    _ossuary() {
+      const m=this.materials;
+      // Deux rails concentriques, portés par huit potences au-dessus de l'anneau jouable.
+      for(let i=0;i<24;i++) {
+        const a=i*Math.PI/12,b=a+Math.PI/12;
+        const x=Math.cos(a),z=Math.sin(a);
+        for(const [r,y,w,h,mat] of [[10.6,9.6,.65,.82,m.rust],[12.1,9.6,.65,.82,m.rust],[10.34,9.5,.08,.19,m.cyan],[11.3,11.2,.09,.08,m.steel]]) {
+          this._beam([r*x,y,r*z],[r*Math.cos(b),y,r*Math.sin(b)],h,w,mat,'rail');
+        }
+        const X=11.3*x,Z=11.3*z;
+        this._part('cube',m.steel,[X,10.6,Z],[0,-a,0],[.12,1.24,.12],false,'rail');
+        this._part('cube',m.wallDark,[X,9.5,Z],[0,-a,0],[2.5,1.3,1.12],false,'hoist');
+        if (i%3===0) {
+          this._beam([11*x,4,11*z],[X,9.5,Z],.96,.97,m.steel,'davit');
+          this._beam([X,9.5,Z],[21*x,16,21*z],1.2,.9,m.wallDark,'davit');
+          this._beam([21*x,16,21*z],[21*x,19.5,21*z],1,.9,m.steel,'davit');
+          this._part('cube',m.lantern,[X,7.1,Z],[0,-a,0],[1.3,.16,1.1],false,'davit');
+          this.lamps.push({position:[x*10,6.88,z*10],color:0x91caca,power:2.1});
+        } else {
+          const h=5.1+.36*(i%4);
+          this._part('cylinder6',m.steel,[X,(9+h)/2,Z],null,[.13,9-h,.13],false,'hoist');
+          this._part('cylinder8',m.rust,[X,h,Z],null,[.62,.65,.62],false,'hoist');
+          let last=[X,h,Z];
+          for (const [t,dy] of [[-.35,-.65],[-.18,-1.04],[.18,-1.1],[.49,-.86],[.48,-.4]]) {
+            const tip=[X-z*t,h+dy,Z+x*t];
+            this._beam(last,tip,.21,.23,m.rust,'meat-hook');
+            last=tip;
+          }
+          this._part('cone6',m.steel,[last[0],last[1]+.2,last[2]],null,[.26,.55,.26],false,'meat-hook');
+        }
+      }
+      for(const sx of [-1,1]) for(const sz of [-1,1]){
+        const x=18*sx,z=18*sz;
+        this._part('cylinder8',m.wallDark,[x,.87,z],null,[5,.28,5],false,'reliquary');
+        for(let i=0;i<6;i++) {
+          const a=i*Math.PI/3;
+          this._part('cube',m.bone,[x+1.6*Math.cos(a),.97,z+1.6*Math.sin(a)],[0,-a,0],[1.5,.11,.44],false,'reliquary');
+        }
+        this.lamps.push({position:[x,4,z],color:0xe67846,power:2.25});
+      }
     }
 
     _buildSectorFloor(sector) {
@@ -169,16 +384,16 @@
       const xLimit=Math.floor((floor.width-4)*.5);
       const zLimit=Math.floor((floor.depth-4)*.5);
       for(let x=-xLimit;x<=xLimit;x+=floor.grooveStep) {
-        this._part('cube',m.floorAlt,[x,-.025,0],[0,0,0],[.1,.035,floor.depth-4],false,'groove');
+        this._part('cube',m.steel,[x,-.012,0],[0,0,0],[.055,.035,floor.depth-4],false,'groove');
       }
       for(let z=-zLimit;z<=zLimit;z+=floor.grooveStep) {
-        this._part('cube',m.floorAlt,[0,-.02,z],[0,0,0],[floor.width-4,.04,.1],false,'groove');
+        this._part('cube',m.steel,[0,-.012,z],[0,0,0],[floor.width-4,.04,.055],false,'groove');
       }
       for(let x=-xLimit;x<=xLimit;x+=floor.sigilStep) {
-        this._part('cube',m.ritual,[x,.008,0],[0,0,0],[.045,.02,floor.depth-4],false,'sigil');
+        this._part('cube',m.rust,[x,.008,0],[0,0,0],[.045,.02,floor.depth-4],false,'sigil');
       }
       for(let z=-zLimit;z<=zLimit;z+=floor.sigilStep) {
-        this._part('cube',m.ritual,[0,.009,z],[0,0,0],[floor.width-4,.02,.045],false,'sigil');
+        this._part('cube',m.rust,[0,.009,z],[0,0,0],[floor.width-4,.02,.045],false,'sigil');
       }
     }
 
@@ -205,12 +420,21 @@
     _buildSectorGate(gate) {
       if(!gate) return;
       const [x,y,z]=gate.position;
-      this.gateRingA=this._dynamic('torus',this.materials.rust,[x,y,z],[Math.PI/2,0,0],[gate.outer,gate.outer,gate.outer],(part,time)=>{part.transform.rotation.z=time*.10;});
-      this.gateRingB=this._dynamic('torusLow',this.materials.ritual,[x,y,z+.08],[Math.PI/2,0,0],[gate.middle,gate.middle,gate.middle],(part,time)=>{part.transform.rotation.z=-time*.18;});
-      this.gateRingC=this._dynamic('torusLow',this.materials.ritualBright,[x,y,z+.16],[Math.PI/2,0,0],[gate.inner,gate.inner,gate.inner],(part,time)=>{part.transform.rotation.z=time*.27;});
-      this.portalDisc=this._dynamic('cylinder12',this.materials.portal,[x,y,z+.22],[Math.PI/2,0,0],[gate.disc,.035,gate.disc],(part,time)=>{
-        part.transform.rotation.y=time*.2;
-        const pulse=1+Math.sin(time*1.3)*.025+this.gatePulse*.08;
+      const m=this.materials,accent=m[this.sector.objectiveAccent] || m.ritual;
+      const spin=velocity=>(part,time)=>{part.transform.rotation.y=this.game.settings?.reducedMotion?0:time*velocity;};
+      this.gateRingA=this._dynamic('torus',m.wallDark,[x,y,z],[Math.PI/2,0,0],[gate.outer,1.3,gate.outer],spin(.1));
+      this.gateRingB=this._dynamic('torusLow',m.rust,[x,y,z+.08],[Math.PI/2,0,0],[gate.middle,1.15,gate.middle],spin(-.18));
+      this.gateRingC=this._dynamic('torusLow',accent,[x,y,z+.16],[Math.PI/2,0,0],[gate.inner,.9,gate.inner],spin(.27));
+      for(let index=0;index<24;index++) {
+        const a=index*Math.PI/12,radius=.395*gate.outer;
+        const major=index%3===0;
+        this._part('cube',major?accent:m.steel,[x+Math.cos(a)*radius,y+Math.sin(a)*radius,z+.28],
+          [0,0,a],[major?1.04:.48,.24,.31],false,'gate-tooth');
+      }
+      const veil=m.portal.clone({color:accent.color,emissive:accent.emissive,pattern:7,alpha:.82});
+      this.portalDisc=this._dynamic('cylinder12',veil,[x,y,z+.22],[Math.PI/2,0,0],[gate.disc,.035,gate.disc],(part,time)=>{
+        part.transform.rotation.y=this.game.settings?.reducedMotion?0:time*.2;
+        const pulse=1+(this.game.settings?.reducedMotion?0:Math.sin(time*1.3)*.025)+this.gatePulse*.08;
         part.transform.scale.set(gate.disc*pulse,.035,gate.disc*pulse);
       });
     }
@@ -218,10 +442,11 @@
     _buildSectorPillar(x,z,ringMaterial) {
       const m=this.materials;
       this._part('cylinder8',m.wallDark,[x,2,z],[0,0,0],[2.2,4,2.2],true,'pillar');
-      this._part('torusLow',m[ringMaterial] || m.rust,[x,3.4,z],[0,0,0],[2.6,2.6,2.6],false,'pillar-ring');
-      for(let spike=0;spike<4;spike++){
-        const angle=spike*Math.PI/2+.4;
-        this._part('cone6',m.bone,[x+Math.cos(angle)*1.15,4.3,z+Math.sin(angle)*1.15],[Math.PI,0,-angle],[.38,1.45,.38],false,'spike');
+      this._part('torusLow',m[ringMaterial] || m.rust,[x,3.4,z],[0,0,0],[2.6,.7,2.6],false,'pillar-ring');
+      this._part('cylinder8',m.rust,[x,.25,z],null,[2.35,.5,2.35],false,'collar');
+      for(let i=0;i<4;i++){
+        const a=i*Math.PI/2+.39;
+        this._part('cube',m.steel,[x+Math.cos(a)*1.02,1.9,z+Math.sin(a)*1.02],[0,-a,0],[.15,2.98,.16],false,'flute');
       }
     }
 
@@ -236,10 +461,19 @@
           unlockWave:type==='armory'?D.WEAPONS[weapon].unlockWave:1,
           cooldown:0,active:true
         };
-        station.transform=new Transform(station.position.clone().add(new Vec3(0,.52,0)),new Vec3(0,index*.9,0),new Vec3(1.4,1.05,1.4));
-        station.ringTransform=new Transform(station.position.clone().add(new Vec3(0,1.35,0)),new Vec3(0,0,0),new Vec3(1.75,1.75,1.75));
+        station.transform=new Transform(station.position.clone().add(new Vec3(0,.82,0)),new Vec3(0,index*.9,0),new Vec3(.64,.62,.64));
+        station.ringTransform=new Transform(station.position.clone().add(new Vec3(0,1.22,0)),new Vec3(0,0,0),new Vec3(1.75,.34,1.75));
         this.stations.push(station);
-        this._part('cylinder8',this.materials.wallDark,[x,.25,z],[0,0,0],[2.1,.5,2.1],true,'station');
+        const m=this.materials;
+        this._part('cylinder8',m.wallDark,[x,.25,z],[0,0,0],[2.1,.5,2.1],true,'station');
+        this._part('cylinder8',m.steel,[x,.5,z],null,[1.95,.09,1.95],false,'socket');
+        for (let k=0;k<4;k++) {
+          const a=k*Math.PI/2+.39;
+          const X=x+Math.cos(a)*.74,Z=z+Math.sin(a)*.74;
+          this._part('cube',m.wallDark,[X,.79,Z],[0,-a,0],[.31,.66,.54],false,'socket');
+          this._part('cube',m.rust,[X,1.07,Z],[0,-a,0],[.34,.1,.56],false,'socket');
+          this._part('cube',m.steel,[X,.77,Z],[0,-a,0],[.33,.4,.1],false,'socket');
+        }
       });
     }
 
@@ -466,13 +700,15 @@
       }
       for(const station of this.stations){
         station.cooldown=Math.max(0,station.cooldown-dt);
-        station.transform.rotation.y+=dt*(station.type === 'armory' ? .55 : .28);
-        station.transform.position.y=.55+Math.sin(time*1.8+station.position.x)*.05;
+        if (!this.game.settings?.reducedMotion) {
+          station.transform.rotation.y+=dt*(station.type === 'armory' ? .55 : .28);
+          station.transform.position.y=.82+Math.sin(time*1.8+station.position.x)*.05;
+          station.ringTransform.rotation.y-=dt*.7;
+          station.ringTransform.position.y=1.22+Math.sin(time*2.2+station.position.z)*.04;
+          const s=1.75+Math.sin(time*2.4+station.position.x)*.08;
+          station.ringTransform.scale.set(s,.34,s);
+        }
         station.transform.updateMatrix();
-        station.ringTransform.rotation.y-=dt*.7;
-        station.ringTransform.position.y=1.35+Math.sin(time*2.2+station.position.z)*.08;
-        const s=1.75+Math.sin(time*2.4+station.position.x)*.08;
-        station.ringTransform.scale.set(s,s,s);
         station.ringTransform.updateMatrix();
       }
       this._updateHazards(dt,time);

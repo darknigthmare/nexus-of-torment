@@ -1,6 +1,6 @@
 # Game Design Document — Nexus of Torment
 
-**Version 1.4.0 · Liturgie nerveuse**
+**Version 1.5.0 · Liturgie nerveuse**
 
 La [bible du jeu](BIBLE_DU_JEU.md) détaille les chapitres, les personnages, les choix et la direction artistique. Le [suivi des contenus](PROGRESSION.md) distingue les éléments jouables de la proposition de deuxième campagne.
 
@@ -287,6 +287,9 @@ Six améliorations persistent : santé, dégâts, armure, Essence de départ, r�
 - **Pluie de chaînes** : zones d’impact périodiques.
 - **Sacrement noir** : élites renforcées.
 - **Silence liturgique** : capacités et soins affaiblis.
+- **Veille** ralentit les poursuivants terrestres sous le regard et les accélère dans le dos.
+- **Répons** divise les tirs ordinaires en deux trajectoires divergentes.
+- **Pénitence** récompense une exécution précise et fait payer le tir fatal au corps en Souillure.
 
 Les vagues de boss utilisent Standard afin que le comportement du boss demeure lisible.
 
@@ -314,4 +317,4 @@ La tentative échoue lorsque la santé atteint zéro. En campagne, elle réussit
 
 Inclus : boucle solo complète, campagne de dix vagues, survie sans fin, trois secteurs, trois objectifs standards, six armes, onze castes, deux boss, progression locale, checkpoint/reprise, commandes tactiles, accessibilité, PWA hors ligne et tests automatisés.
 
-Non inclus : coopération réseau, support manette natif, sauvegarde cloud, matchmaking, backend ou boutique en ligne.
+Non inclus : coopération réseau, sauvegarde cloud, matchmaking, backend ou boutique en ligne.

@@ -261,6 +261,13 @@
       this.$('loadout-summary').textContent = doctrine.name + ' · ' + doctrine.health + ' santé / ' + doctrine.armor + ' armure. ' + doctrine.passive + ' ' + (descriptions[difficulty?.id] || '');
       const story = this.selectedMode === 'story';
       this.$('sector').disabled = story;
+      const sector = D.SECTORS?.[story ? 'sanctum' : this.selectedSector];
+      if (sector) {
+        this.$('sector').value = sector.id;
+        setLabel(this.$('sector-title'), sector.name);
+        this.$('sector-plate').innerHTML = art('chapters',sector.id);
+        setLabel(this.$('sector-intel'), sector.description);
+      }
       this.$('mission-summary').textContent = story
         ? 'Retrouvez la voix humaine enfouie dans le Nœud 07. Sanctuaire → Nef → Ossuaire · 10 offices · décisions irréversibles pour cette tentative.'
         : this.selectedMode === 'endless' ? 'Survivez aussi longtemps que possible dans le secteur choisi. Boss tous les cinq offices, sans extraction finale.' : 'Purgez dix offices dans le secteur choisi, abattez les deux boss puis rejoignez le sceau d’extraction.';
@@ -486,6 +493,7 @@
     }
 
     _bindingLabel(action, touch = false) {
+      if (!touch && this.game.input.pad?.active && this.game.input.pad.labels[action]) return this.game.input.pad.labels[action];
       return (touch ? this.defaultBindingLabels : this.bindingLabels)?.[action] || NT.Engine.Input.bindingLabel(action, touch ? NT.Engine.Input.defaultBindings() : this.game.settings.bindings);
     }
 
@@ -493,13 +501,15 @@
       const Input = NT.Engine.Input;
       this.bindingLabels = Object.fromEntries(Object.keys(Input.ACTIONS).map(action => [action, Input.bindingLabel(action, this.game.settings.bindings)]));
       this.defaultBindingLabels ||= Object.fromEntries(Object.keys(Input.ACTIONS).map(action => [action, Input.bindingLabel(action, Input.defaultBindings())]));
+      const pad = this.game.input.pad?.active;
+      setLabel(this.$('look-device'),pad ? 'STICK D' : 'SOURIS');
       const movement = ['moveForward','moveLeft','moveBack','moveRight'];
       document.querySelectorAll('[data-binding-directions]').forEach(element => {
-        element.textContent = movement.some(action => this.game.settings.bindings?.[action]) ? movement.map(action => this._bindingLabel(action)).join(' · ') : 'ZQSD / WASD';
+        element.textContent = pad ? 'STICK G' : movement.some(action => this.game.settings.bindings?.[action]) ? movement.map(action => this._bindingLabel(action)).join(' · ') : 'ZQSD / WASD';
       });
       const weapons = Array.from({ length:6 }, (_, index) => 'weapon' + (index + 1));
       document.querySelectorAll('[data-binding-weapons]').forEach(element => {
-        element.textContent = weapons.some(action => this.game.settings.bindings?.[action]) ? weapons.map(action => this._bindingLabel(action)).join(' · ') : '1–6';
+        element.textContent = pad ? '← / →' : weapons.some(action => this.game.settings.bindings?.[action]) ? weapons.map(action => this._bindingLabel(action)).join(' · ') : '1–6';
       });
       document.querySelectorAll('[data-binding]').forEach(element => {
         const touchHUD = this.game.input.touchMode && Boolean(element.closest?.('#hud'));
@@ -799,7 +809,7 @@
     }
 
     _showPointerPrompt() {
-      if (this.game.input.touchMode || !['playing', 'input-paused'].includes(this.game.state)) return;
+      if (this.game.input.touchMode || this.game.input.pad?.active || !['playing', 'input-paused'].includes(this.game.state)) return;
       if (this.game.state === 'playing') {
         this.inputPauseState = 'playing';
         this.game.state = 'input-paused';
@@ -846,6 +856,7 @@
 
     updateHUD() {
       const game = this.game, p = game.player, w = game.weapons.hud();
+      setLabel(this.$('sector-hud'), (D.SECTORS?.[game.sectorId]?.name || 'Nœud 07').toUpperCase());
       setLabel(this.$('wave-number'), game.wave);
       setLabel(this.$('wave-modifier'), game.currentModifier?.name || 'STANDARD');
       setLabel(this.$('objective'), game.objectiveText);
@@ -865,12 +876,26 @@
       setLabel(this.$('weapon-name'), w.name);
       setLabel(this.$('weapon-state'), w.subtitle);
       setLabel(this.$('ammo-mag'), w.mag);
+      const capacity = game.weapons.magazineSize?.(w.id) || 1;
+      const charge = w.reloading ? w.reloadProgress : w.mag / capacity;
+      if (charge !== this.lastCharge || this.loadingMagazine !== w.reloading) {
+        this.lastCharge = charge;
+        this.loadingMagazine = w.reloading;
+        const gauge = this.$('mag-fill');
+        gauge.style.width = clamp(charge*100,0,100)+'%';
+        gauge.classList.toggle('low', !w.reloading && charge <= .2);
+        gauge.classList.toggle('loading', !!w.reloading);
+      }
+      this.$('ammo-mag').classList.toggle('empty', !w.mag);
       setLabel(this.$('ammo-reserve'), w.reserve);
       setLabel(this.$('grenade-count'), p.grenades);
       this.$('reload-prompt').classList.toggle('hidden', !w.reloading);
       if (w.reloading) setLabel(this.$('reload-prompt'), `RECHARGEMENT ${Math.round(w.reloadProgress * 100)} %`);
       const spread = 7 + game.weapons.current().spread * 220 + (Math.hypot(p.velocity.x, p.velocity.z) > 1 ? 3 : 0) + game.weapons.weaponKick * 24;
-      this.$('crosshair').style.setProperty('--spread', `${spread}px`);
+      if (this.lastSpread !== spread) {
+        this.lastSpread = spread;
+        this.$('crosshair').style.setProperty('--spread', spread+'px');
+      }
       this._updateWeaponSlots();
       const boss = game.enemies.find(enemy => enemy.alive && enemy.boss);
       const bossWrap = this.$('boss-wrap');
@@ -915,7 +940,9 @@
       const guide = this.$('field-guide');
       const initial = enabled && game.wave === 1 && game.runTime < 25 && !game.intermissionActive;
       guide.classList.toggle('hidden', !initial);
-      if (initial) setLabel(guide, game.input.touchMode
+      if (initial) setLabel(guide, game.input.pad?.active
+        ? 'Stick G · déplacement — Stick D · visée — RT · feu — X · recharge — LB · capacité — B · station — Menu · pause'
+        : game.input.touchMode
         ? 'Stick gauche : bouger · Glissez à droite : regarder · FEU : tirer · R : recharger · C : capacité'
         : this._bindingLabel('moveForward') + ' : avancer · ' + this._bindingLabel('fire') + ' : tirer · ' + this._bindingLabel('reload') + ' : recharger · ' + this._bindingLabel('ability') + ' : capacité · ' + this._bindingLabel('interact') + ' : station · Échap : pause');
       const next = this.$('touch-next-wave');
@@ -926,15 +953,20 @@
 
     _updateWeaponSlots() {
       const game = this.game;
-      const signature = Object.values(D.WEAPONS).map(w => `${w.id}:${game.player.unlockedWeapons.has(w.id) ? 1 : 0}:${game.weapons.currentId === w.id ? 1 : 0}`).join('|');
-      if (signature === this.lastWeaponSlots) return;
-      this.lastWeaponSlots = signature;
+      const controls = game.input.pad?.active ? 'pad' : game.input.touchMode ? 'touch' : 'key';
+      const unlocked = game.player.unlockedWeapons;
+      let mask = 0;
+      for (const id of unlocked) mask |= 1 << D.WEAPONS[id].slot;
+      if (this.lastWeaponSlots === mask && this.slotWeapon === game.weapons.currentId && this.slotDevice === controls) return;
+      this.lastWeaponSlots = mask;
+      this.slotWeapon = game.weapons.currentId;
+      this.slotDevice = controls;
       const root = this.$('weapon-slots');
       root.innerHTML = '';
       Object.values(D.WEAPONS).sort((a, b) => a.slot - b.slot).forEach(weapon => {
         const div = document.createElement('div');
         div.className = 'weapon-slot';
-        div.textContent = this.game.input.touchMode ? weapon.slot : this._bindingLabel('weapon' + weapon.slot);
+        div.textContent = this.game.input.touchMode || game.input.pad?.active ? weapon.slot : this._bindingLabel('weapon' + weapon.slot);
         if (game.weapons.currentId === weapon.id) div.classList.add('active');
         if (!game.player.unlockedWeapons.has(weapon.id)) div.classList.add('locked');
         root.appendChild(div);
@@ -1020,7 +1052,15 @@
       callback(upgrade);
     }
 
-    refreshMetaCurrency() { this.$('meta-shards').textContent = `◆ ${this.game.save.data.shards || 0}`; }
+    refreshMetaCurrency() {
+      const save = this.game.save.data;
+      this.$('meta-shards').textContent = '◆ ' + (save.shards || 0);
+      const progress = NT.Progression?.summary(save.progression);
+      if (!progress) return;
+      setLabel(this.$('tally-offices'), progress.storyWave+' / '+NT.Story.MISSIONS.length);
+      setLabel(this.$('tally-archives'), progress.archives.completed+' / '+progress.archives.total);
+      setLabel(this.$('tally-endings'), progress.endings.completed+' / '+progress.endings.total);
+    }
 
     renderCodex(tab) {
       const root = this.$('codex-content'), save = this.game.save.data;

@@ -49,6 +49,15 @@
 - vingt accomplissements, journal en pause et reprise des décisions ;
 - migration v3, contrats narratifs/progression et parcours Chrome étendus.
 
+### 1.5.0 — Les veilleurs de fer
+
+Cette édition retravaille les trois arènes, les onze silhouettes ennemies et les six armes de la première campagne. Les tirs, les zones de collision et les choix de campagne restent gérés par la simulation.
+
+- Le dossier d’entrée montre le secteur choisi, ses lignes de fuite et vos découvertes. En mode Histoire, le point de départ est le Sanctuaire.
+- Une jauge segmentée suit le chargeur et la recharge. La visée horizontale à la souris et au doigt suit désormais le mouvement vers la droite.
+- Les anomalies Veille, Répons et Pénitence changent la façon de faire face à la horde, d’esquiver les salves et de choisir le coup fatal.
+- Les manettes standard sont prises en charge pour le combat, la navigation et la reprise. La déconnexion de la manette active suspend le combat.
+
 ### 1.4.0 — Les dossiers du Nœud
 
 - Six jauges de carrière et progression par accomplissement.
@@ -89,9 +98,9 @@ Les deux anciennes pistes « lance-chaînes » et « projecteur exorciste » son
 
 ## Axe 4 — Accessibilité et contrôles
 
-- support manette natif ;
+- essais de manettes physiques sur plusieurs navigateurs et écrans de jeu
 - personnalisation des commandes manette et des gestes ;
-- navigation intégrale des menus à la manette ;
+- navigation dans les dialogues système selon les limites du navigateur
 - presets daltonisme supplémentaires ;
 - sous-titrage directionnel des signaux audio ;
 - personnalisation de la taille et de la disposition des contrôles tactiles.

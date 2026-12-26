@@ -183,7 +183,10 @@
     { id:'hemorrhage', name:'HÉMORRAGIE', minWave:5, weight:1.8, description:'Les morts violentes peuvent provoquer une rupture organique.', enemySpeed:1, enemyDamage:1.08, corruption:1.1, volatileDeaths:.22 },
     { id:'chains', name:'PLUIE DE CHAÎNES', minWave:6, weight:1.5, description:'Le plafond du Nexus marque périodiquement une zone d’impact.', enemySpeed:1, enemyDamage:1, corruption:1.1, chainStorm:true },
     { id:'sacrament', name:'SACREMENT NOIR', minWave:7, weight:1.4, description:'Les castes d’élite reçoivent une onction supplémentaire.', enemySpeed:1.08, enemyDamage:1.18, corruption:1.22, eliteHealth:1.3 },
-    { id:'silence', name:'SILENCE LITURGIQUE', minWave:8, weight:1.2, description:'Les capacités se rechargent plus lentement et les soins sont réduits.', enemySpeed:1, enemyDamage:1.12, corruption:1.18, abilityRate:.65, healingRate:.65 }
+    { id:'silence', name:'SILENCE LITURGIQUE', minWave:8, weight:1.2, description:'Les capacités se rechargent plus lentement et les soins sont réduits.', enemySpeed:1, enemyDamage:1.12, corruption:1.18, abilityRate:.65, healingRate:.65 },
+    { id:'vigil', name:'VEILLE', minWave:4, weight:1.9, description:'Au sol, la meute accélère dans votre dos. Regardez-la pour la freiner.' },
+    { id:'responsory', name:'RÉPONS', minWave:6, weight:1.7, description:'Les tirs se séparent, sauf les crochets. À distance, passez entre les deux.' },
+    { id:'penance', name:'PÉNITENCE', minWave:8, weight:1.6, description:'Un tir mortel au corps souille. Achevez à la tête ou à la crosse pour purifier.' }
   ];
 
   const UPGRADES = [
@@ -233,7 +236,7 @@
     sanctum: {
       id:'sanctum', name:'Sanctuaire de Fer',
       description:'Le nœud originel, un autel mécanique encerclé de cages et de reliquaires industriels.',
-      objectiveAccent:'ritual', startPosition:[0,0,17],
+      objectiveAccent:'ritual', startPosition:[0,0,13],
       objectiveAnchors:{ hold:[0,0,-7], extraction:[0,0,18] },
       bounds:{ minX:-24.7,maxX:24.7,minZ:-24.7,maxZ:24.7 },
       floor:{ width:52,depth:52,grooveStep:5,sigilStep:10 },
@@ -306,7 +309,7 @@
     ossuary: {
       id:'ossuary', name:'Ossuaire des Crochets',
       description:'Un anneau funéraire lacéré par deux croisements, refermant les lignes de fuite autour d’un charnier conducteur.',
-      objectiveAccent:'cyan', startPosition:[0,0,20],
+      objectiveAccent:'cyan', startPosition:[-4.2,0,20], startFacing:[-4.2,0,0],
       objectiveAnchors:{ hold:[0,0,0], extraction:[0,0,20] },
       bounds:{ minX:-26.7,maxX:26.7,minZ:-26.7,maxZ:26.7 },
       floor:{ width:56,depth:56,grooveStep:7,sigilStep:14 },

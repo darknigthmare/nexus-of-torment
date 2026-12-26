@@ -1,5 +1,9 @@
 # Provenance des visuels originaux
 
+## Les veilleurs de fer · 1.5.0
+
+Les onze modèles de créatures, leurs mouvements, les six armes articulées, les arches et les potences sont des géométries procédurales originales du jeu. Les nouvelles ombres, la patine, les poussières et l’iris sont produits en temps réel à partir des données locales. La fiche de secteur réemploie les paysages de la planche `chapters.webp`. Cette édition conserve les huit planches et les quatre matières de la 1.4 sans ajout de ressources tierces. Aucun rendu de galerie n’est utilisé en remplacement du modèle en combat.
+
 ## Nœud 07 — illustration d’écran-titre
 
 - Fichier : `assets/nexus-keyart-v1.png`.

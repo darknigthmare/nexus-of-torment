@@ -12,8 +12,8 @@
   function visualPart(mesh, material, position, rotation, scale, tag='') {
     return {
       mesh, material,
-      position:new Vec3(...position), rotation:new Vec3(...rotation), scale:new Vec3(...scale),
-      local:new Transform(), world:mat4(), tag
+      matrix:mat4FromTransform(mat4(),new Vec3(...position),new Vec3(...rotation),new Vec3(...scale)),
+      world:mat4(), tag
     };
   }
 
@@ -59,108 +59,194 @@
         cyan:new Material({color:0x17464a,emissive:0x58dae2,pattern:3,metallic:.55,pulse:1}),
         violet:new Material({color:0x4a2344,emissive:0xb84b91,pattern:3,metallic:.4,pulse:.85}),
         amber:new Material({color:0x4e321f,emissive:0xe59645,pattern:3,metallic:.6,pulse:.8}),
-        flesh:new Material({color:0x72504a,emissive:0x090303,pattern:2,metallic:.05}),
-        glove:new Material({color:0x222326,emissive:0x020202,pattern:1,metallic:.35}),
+        brass:new Material({color:0xaa6233,emissive:0x160803,pattern:6,metallic:.83}),
+        teal:new Material({color:0x175659,emissive:0x051615,pattern:6,metallic:.66}),
+        oxblood:new Material({color:0x67131c,emissive:0x120304,pattern:6,metallic:.45}),
+        void:new Material({color:0x050506,metallic:.12}),
+        glove:new Material({color:0x241e1b,emissive:0x060504,pattern:6,metallic:.08}),
         muzzle:new Material({color:0xffa84d,emissive:0xff8d2d,pattern:3,metallic:0,alpha:.86,additive:true,depthWrite:false,pulse:1.4}),
         muzzleReduced:new Material({color:0xcf985f,emissive:0x25190f,pattern:0,metallic:0,alpha:.16,additive:true,depthWrite:false,pulse:0})
       };
     }
 
     _createVisuals(){
-      const mesh=this.game.renderer.meshes,m=this.materials;
-      const visuals={};
-      visuals.rifle={
-        muzzle:new Vec3(0,.01,-.84),
-        parts:[
-          visualPart(mesh.cylinder8,m.steel,[0,-.006,-.17],[Math.PI/2,Math.PI/8,0],[.22,.55,.205],'body'),
-          visualPart(mesh.cylinder8,m.dark,[0,-.035,.19],[Math.PI/2,Math.PI/8,0],[.158,.36,.15],'stock'),
-          visualPart(mesh.cylinder8,m.dark,[0,.01,-.54],[Math.PI/2,0,0],[.135,.24,.135],'shroud'),
-          visualPart(mesh.cylinder8,m.steel,[0,.01,-.705],[Math.PI/2,0,0],[.064,.19,.064],'barrel'),
-          visualPart(mesh.cylinder8,m.dark,[0,.01,-.81],[Math.PI/2,0,0],[.09,.06,.09],'muzzle'),
-          visualPart(mesh.cube,m.dark,[.015,-.17,.02],[-.15,0,.08],[.10,.24,.11],'grip'),
-          visualPart(mesh.cube,m.dark,[-.02,.09,-.17],[0,0,0],[.142,.035,.49],'rail'),
-          // La ligne de mire compense le déport latéral de .035 en visée.
-          ...[-1,1].map(side=>visualPart(mesh.cube,m.steel,[-.035+side*.046,.139,-.04],[0,0,-side*.1],[.019,.08,.047],'sight')),
-          visualPart(mesh.cube,m.red,[-.035,.121,-.392],[0,0,0],[.013,.044,.017],'frontSight'),
-          visualPart(mesh.cube,m.red,[-.035,.091,.077],[0,0,0],[.055,.009,.009],'indicator'),
-          visualPart(mesh.cylinder6,m.dark,[-.10,.004,-.109],[0,0,Math.PI/2],[.042,.016,.042],'pin'),
-          visualPart(mesh.cube,m.steel,[.017,-.153,-.164],[-.18,0,0],[.09,.216,.098],'mag')
-        ]
+      const renderer=this.game.renderer, mesh=renderer.meshes, m=this.materials;
+      const half=Math.PI/2, barrel=[half,0,0], axle=[0,0,half], flat=[0,0,0];
+      // Toutes les pièces d’un même mécanisme se déplacent dans le même repère.
+      const make=(id,length,height,light)=>{
+        const parts=[];
+        const add=(shape,material,p,s,tag='',r=flat,joint='frame')=>{
+          const part=visualPart(shape,material,p,r,s,tag);
+          part.joint=joint;
+          parts.push(part);
+        };
+        const box=(...args)=>add(mesh.cube,...args);
+        const tube=(material,x,y,z,d,l,tag='',joint='frame')=>
+          add(mesh.cylinder12,material,[x,y,z],[d,l,d],tag,barrel,joint);
+        const pin=(x,y,z,d,s,joint='frame')=>
+          add(mesh.cylinder8,s,[x,y,z],[d,.012,d],'pin',axle,joint);
+        const ribs=(s,x,y,from,n,step,w,h,d,joint='frame')=>{
+          for(let i=0;i<n;i++)box(s,[x,y,from-i*step],[w,h,d],'rib',flat,joint);
+        };
+        const compact=id==='smg', heavy=id==='chainlance'||id==='nailgun', pump=id==='shotgun';
+        const radius=heavy?.123:compact?.081:.098;
+        const stock=pump?m.brown:m.dark;
+        const support=compact?-.325:pump?-.515:-.465;
+
+        // Culasse à pans coupés, fenêtre d’éjection et clavettes latérales.
+        add(mesh.cylinder8, pump?m.brown:m.steel,[0,0,-.112],[radius*2.15,.49,radius*1.94],'body',[half,Math.PI/8,0]);
+        add(mesh.cylinder8,stock,[0,-.045,.19],[radius*1.6,.27,.15],'stock',[half,Math.PI/8,0]);
+        box(m.dark,[0,-.066,-.112],[radius*1.66,.089,.455],'lower');
+        box(m.dark,[.012,-.184,.005],[.104,.219,.116],'grip',[-.27,0,0]);
+        box(m.dark,[0,radius*.85,-.102],[radius*1.57,.039,.398],'rail');
+        ribs(m.steel,0,radius*.85+.023,.077,10,.039,radius*1.3,.014,.025);
+        for(const side of [-1,1]){
+          const x=radius*side;
+          box(stock,[x,.005,-.083],[.017,.087,.342],'side');
+          box(m.void,[x*1.09,.016,-.097],[.01,.04,.177],'chamber');
+          box(m.steel,[x*1.14,.017,-.094],[.009,.023,.146],'bolt',flat,'bolt');
+          pin(x*1.15,.009,.057,.032,m.brass);
+          pin(x*1.15,.009,-.228,.026,m.steel);
+          box(m.brass,[x*.88,.06,-.022],[.012,.013,.16],'trim');
+          box(m.dark,[side*.056,-.052,.152],[.026,.092,.102],'catch');
+        }
+        // La ligne de mire compense le déport latéral de .035 en visée.
+        const sightX=-.035;
+        const sightBase=radius*.85+.029;
+        box(m.steel,[sightX,sightBase+.009,.005],[.13,.027,.077],'sightBase');
+        for(const side of [-1,1]){
+          const x=sightX+side*.046;
+          box(m.dark,[x,(height+sightBase)/2,.005],[.022,height-sightBase+.016,.05],'sight',[0,0,side*.1]);
+          box(light,[x,height-.011,.031],[.012,.009,.006],'sightDot');
+          box(m.steel,[x,height+.002,.005],[.026,.008,.055],'sightLip');
+        }
+        box(m.dark,[sightX,(height+.043)/2,-length*.67],[.017,height-.043,.031],'post');
+        box(light,[sightX,height-.012,-length*.67],[.009,.022,.035],'frontSight');
+        // Plaque de série et témoin d’alimentation sur la face arrière.
+        box(m.dark,[0,.044,.124],[.124,.068,.036],'backplate');
+        box(m.void,[0,.046,.144],[.104,.044,.008],'display');
+        box(light,[0,.046,.149],[.09,.016,.004],'indicator',flat,'gauge');
+        for(let i=1;i<5;i++)box(m.void,[(i-2.5)*.018,.046,.152],[.004,.021,.005],'division');
+        tube(m.brass,-.08,.019,.125,.02,.023);
+        tube(m.brass,.08,.019,.125,.02,.023);
+
+        if(id==='rifle'||compact){
+          tube(m.dark,0,.01,-.436,.136,.303,'shroud');
+          tube(m.steel,0,.01,-length+.153,.073,.278,'barrel');
+          tube(m.dark,0,.01,-length+.058,.104,.116,'muzzle');
+          const accent=compact?m.teal:m.brass;
+          for(let k=0;k<4;k++)tube(k===0?accent:m.steel,0,.01,-length+.106-k*.028,.112,.011);
+          for(const side of [-1,1]){
+            box(m.steel,[.064*side,.004,-.435],[.026,.101,.26],'guard');
+            ribs(m.void,.078*side,.02,-.333,6,.037,.006,.022,.024);
+            ribs(accent,.08*side,-.043,-.313,3,.023,.007,.035,.01);
+          }
+          box(accent,[0,.076,-.294],[.166,.021,.036],'latch');
+          box(m.dark,[.006,-.221,-.166],[.087,.31,.123],'mag',[-.18,0,0],'feed');
+          box(accent,[.006,-.314,-.146],[.095,.04,.13],'band',[-.18,0,0],'feed');
+          if(compact){
+            ribs(m.teal,-.095,-.042,-.011,7,.029,.023,.044,.011);
+            tube(m.teal,0,.011,-length+.145,.116,.044);
+          }
+        } else if(pump){
+          tube(m.steel,0,.032,-.682,.098,.682,'barrel');
+          tube(m.dark,0,-.057,-.646,.087,.618,'tube');
+          tube(m.brass,0,.032,-.958,.113,.035);
+          box(m.dark,[0,.085,-.643],[.025,.014,.643],'rib');
+          tube(m.brown,0,-.049,-.528,.163,.325,'pump','support');
+          for(let i=0;i<9;i++)tube(m.dark,0,-.049,-.395-.034*i,.17,.011,'flute','support');
+          for(let i=0;i<4;i++){
+            const z=.018-.065*i;
+            add(mesh.cylinder8,m.oxblood,[-.126,-.035,z],[.056,.168,.056],'shell',[0,0,-.17],'feed');
+            add(mesh.cylinder8,m.brass,[-.114,.049,z],[.06,.023,.06],'rim',[0,0,-.17],'feed');
+          }
+          box(m.dark,[-.13,-.018,-.077],[.04,.04,.27],'keeper');
+        } else if(id==='nailgun'){
+          tube(m.dark,0,.023,-.631,.127,.65,'barrel');
+          tube(m.cyan,0,.023,-.745,.136,.209,'coil');
+          for(let i=0;i<7;i++)tube(m.brass,0,.023,-.643-i*.03,.177,.019);
+          tube(m.steel,0,.023,-.917,.164,.126,'muzzle');
+          tube(m.brass,0,.023,-.425,.212,.214,'tank');
+          for(const z of [-.361,-.523])tube(m.dark,0,.023,z,.226,.025);
+          add(mesh.cylinder12,m.steel,[0,-.177,-.201],[.247,.287,.247],'drum',axle,'feed');
+          pin(-.146,-.177,-.201,.196,m.dark,'feed');
+          pin(-.158,-.177,-.201,.074,m.brass,'feed');
+          tube(m.brass,-.137,.071,-.145,.068,.347,'line');
+          tube(m.cyan,-.137,.071,.034,.045,.009);
+        } else if(id==='chainlance'){
+          tube(m.dark,0,.023,-.639,.146,.724,'barrel');
+          tube(m.steel,0,.023,-.837,.113,.308,'shaft','bolt');
+          add(mesh.cone8,m.brass,[0,.023,-1.03],[.177,.252,.177],'harpoon',[-half,0,0],'bolt');
+          for(const side of [-1,1]){
+            box(m.steel,[side*.074,.022,-.942],[.042,.05,.22],'barb',[0,side*.49,0],'bolt');
+            box(m.brass,[side*.089,.033,-.444],[.037,.057,.32],'guide');
+          }
+          add(mesh.cylinder12,m.dark,[0,-.025,-.265],[.317,.394,.317],'chainDrum',axle,'feed');
+          for(const x of [-.205,.205]){
+            pin(x,-.025,-.265,.332,m.brass,'feed');
+            pin(x*1.05,-.025,-.265,.292,m.steel,'feed');
+            pin(x*1.104,-.025,-.265,.125,m.violet,'feed');
+          }
+          for(let i=0;i<10;i++){
+            const z=-.083-.062*i;
+            add(mesh.torusLow,i%3===0?m.brass:m.steel,[-.16,.116,z],[.065,.048,.101],'link',[0,0,i%2?half:0]);
+          }
+          tube(m.violet,0,.023,-.737,.17,.08);
+        } else {
+          tube(m.steel,0,.02,-.583,.11,.496,'barrel');
+          tube(m.cyan,0,.02,-.7,.164,.264,'coil');
+          for(const side of [-1,1]){
+            tube(m.cyan,.127*side,.006,-.17,.102,.341,'vial','feed');
+            for(const z of [-.325,-.234,-.107,-.015])tube(m.steel,.127*side,.006,z,.115,.029,'cap','feed');
+            tube(m.dark,.127*side,.006,.012,.09,.024,'cap','feed');
+            tube(m.cyan,.127*side,.006,.029,.054,.018,'cell','feed');
+            box(m.steel,[side*.104,.018,-.778],[.066,.084,.359],'prong',[0,side*-.095,0]);
+            box(m.teal,[side*.1,.062,-.79],[.026,.015,.303],'guide');
+            box(m.cyan,[side*.097,.017,-.928],[.069,.093,.027],'contact');
+          }
+          for(let i=0;i<6;i++)tube(m.dark,0,.02,-.568-i*.036,.18,.012);
+        }
+
+        // Poignets, renforts, phalanges et pouce sur le fût et la poignée.
+        const palmX=-.096, palmY=pump?-.133:-.096;
+        // Les anneaux restent centrés sur l’axe du bras même pendant le pompage.
+        const sleeve=[half+.691,0,.56];
+        const cuff=(s,t,d,h,tag)=>add(mesh.cylinder12,s,[
+          -.208-.531*t,palmY-.18-.54*t,support+.169+.652*t
+        ],[d,h,d],tag,sleeve,'support');
+        cuff(m.glove,0,.155,.58,'armL');
+        cuff(m.dark,-.139,.173,.082,'cuff');
+        for(let i=0;i<4;i++)cuff(m.dark,-.059+i*.064,.17,.021,'seam');
+        cuff(m.brass,-.139,.18,.009,'buckle');
+        add(mesh.sphere8,m.glove,[palmX,palmY,support],[.143,.151,.208],'handL',[.1,0,-.51],'support');
+        add(mesh.sphere6,m.glove,[-.119,palmY+.08,support-.032],[.074,.159,.079],'thumb',[-.59,.18,-.21],'support');
+        for(let i=0;i<4;i++){
+          const z=support-.075+.046*i;
+          add(mesh.sphere6,m.glove,[-.02,palmY-.032,z],[.169,.067,.051],'finger',flat,'support');
+          add(mesh.sphere6,m.glove,[.052,palmY-.017,z],[.046,.072,.052],'tip',flat,'support');
+          add(mesh.sphere6,m.dark,[-.129,palmY+.026,z],[.064,.068,.048],'knuckle',flat,'support');
+        }
+        box(m.brass,[-.202,palmY-.06,support+.046],[.039,.021,.062],'clasp',[-.21,0,.22],'support');
+        add(mesh.cylinder12,m.glove,[.171,-.257,.152],[.162,.45,.151],'armR',[half+.45,0,-.593]);
+        add(mesh.sphere8,m.glove,[.06,-.17,.002],[.171,.161,.172],'handR',[.05,0,.22]);
+        for(let i=0;i<3;i++)add(mesh.sphere6,m.glove,[.002,-.224+.042*i,-.041],[.133,.044,.081],'finger');
+
+        const groups=[];
+        for(const name of ['frame','support','feed','bolt','gauge']){
+          const members=parts.filter(p=>p.joint===name);
+          // La géométrie reste en mémoire pendant toute la durée de la partie.
+          groups.push({name,draws:renderer.batchStatic?.(members)??members,transform:new Transform(),world:mat4()});
+        }
+        return {parts,groups,height,muzzle:new Vec3(0,.023,-length)};
       };
-      visuals.shotgun={
-        muzzle:new Vec3(0,.03,-1.02),
-        parts:[
-          visualPart(mesh.cube,m.brown,[0,0,-.05],[0,0,0],[.26,.22,.72],'body'),
-          visualPart(mesh.cube,m.brown,[0,-.01,.38],[0,0,0],[.23,.21,.42],'stock'),
-          visualPart(mesh.cylinder8,m.steel,[-.065,.04,-.66],[Math.PI/2,0,0],[.072,.76,.072],'barrel'),
-          visualPart(mesh.cylinder8,m.steel,[.065,.04,-.66],[Math.PI/2,0,0],[.072,.76,.072],'barrel'),
-          visualPart(mesh.cube,m.dark,[0,-.11,-.46],[0,0,0],[.27,.16,.38],'pump'),
-          visualPart(mesh.cube,m.amber,[0,.17,-.20],[0,0,0],[.06,.07,.28],'sight'),
-          visualPart(mesh.cube,m.dark,[0,-.21,.02],[-.12,0,0],[.11,.30,.14],'grip')
-        ]
+      return {
+        rifle:make('rifle',.84,.184,m.red),
+        shotgun:make('shotgun',1.025,.161,m.amber),
+        smg:make('smg',.701,.152,m.cyan),
+        nailgun:make('nailgun',.982,.192,m.amber),
+        chainlance:make('chainlance',1.158,.204,m.violet),
+        exorcist:make('exorcist',.965,.167,m.cyan)
       };
-      visuals.smg={
-        muzzle:new Vec3(0,.02,-.68),
-        parts:[
-          visualPart(mesh.cube,m.dark,[0,0,-.10],[0,0,0],[.28,.24,.46],'body'),
-          visualPart(mesh.cube,m.steel,[0,.02,-.41],[0,0,0],[.19,.17,.36],'shroud'),
-          visualPart(mesh.cylinder8,m.violet,[0,.02,-.68],[Math.PI/2,0,0],[.09,.22,.09],'muzzle'),
-          visualPart(mesh.cube,m.dark,[0,-.20,-.02],[-.18,0,0],[.12,.33,.15],'grip'),
-          visualPart(mesh.cube,m.violet,[.15,-.08,-.05],[0,0,-.08],[.10,.34,.16],'mag'),
-          visualPart(mesh.cube,m.steel,[0,.16,-.08],[0,0,0],[.10,.08,.28],'rail'),
-          visualPart(mesh.cube,m.dark,[0,.21,-.16],[0,0,0],[.09,.10,.10],'sight')
-        ]
-      };
-      visuals.nailgun={
-        muzzle:new Vec3(0,.04,-.96),
-        parts:[
-          visualPart(mesh.cube,m.steel,[0,0,-.18],[0,0,0],[.34,.28,.64],'body'),
-          visualPart(mesh.cylinder8,m.cyan,[0,.04,-.64],[Math.PI/2,0,0],[.11,.66,.11],'barrel'),
-          visualPart(mesh.cylinder8,m.dark,[0,.04,-.98],[Math.PI/2,0,0],[.15,.18,.15],'muzzle'),
-          visualPart(mesh.torusLow,m.cyan,[0,.04,-.83],[Math.PI/2,0,0],[.42,.42,.42],'coil'),
-          visualPart(mesh.cube,m.dark,[0,-.22,-.03],[-.16,0,0],[.13,.36,.17],'grip'),
-          visualPart(mesh.cube,m.cyan,[.20,-.05,-.15],[0,0,0],[.12,.18,.38],'cell'),
-          visualPart(mesh.cube,m.dark,[0,.20,-.12],[0,0,0],[.12,.11,.30],'sight'),
-          visualPart(mesh.cone6,m.steel,[-.23,.08,-.46],[0,0,.65],[.08,.36,.08],'spike'),
-          visualPart(mesh.cone6,m.steel,[.23,.08,-.46],[0,0,-.65],[.08,.36,.08],'spike')
-        ]
-      };
-      visuals.chainlance={
-        muzzle:new Vec3(0,.04,-1.08),
-        parts:[
-          visualPart(mesh.cube,m.dark,[0,0,-.12],[0,0,0],[.33,.27,.68],'body'),
-          visualPart(mesh.cylinder8,m.steel,[0,.04,-.72],[Math.PI/2,0,0],[.12,.78,.12],'barrel'),
-          visualPart(mesh.cone8,m.steel,[0,.04,-1.12],[Math.PI/2,0,0],[.14,.42,.14],'harpoon'),
-          visualPart(mesh.torusLow,m.violet,[0,.04,-.48],[Math.PI/2,0,0],[.58,.58,.58],'chainDrum'),
-          visualPart(mesh.cylinder6,m.steel,[.22,.03,-.49],[0,0,0],[.055,.42,.055],'chainPin'),
-          visualPart(mesh.cylinder6,m.steel,[-.22,.03,-.49],[0,0,0],[.055,.42,.055],'chainPin'),
-          visualPart(mesh.cube,m.dark,[0,-.23,-.03],[-.16,0,0],[.14,.38,.18],'grip'),
-          visualPart(mesh.cube,m.violet,[.22,-.07,-.12],[0,0,0],[.12,.20,.42],'cell'),
-          visualPart(mesh.cube,m.steel,[0,.21,-.16],[0,0,0],[.12,.10,.32],'sight')
-        ]
-      };
-      visuals.exorcist={
-        muzzle:new Vec3(0,.04,-.91),
-        parts:[
-          visualPart(mesh.cube,m.steel,[0,0,-.12],[0,0,0],[.30,.25,.58],'body'),
-          visualPart(mesh.cylinder8,m.cyan,[0,.04,-.58],[Math.PI/2,0,0],[.13,.58,.13],'barrel'),
-          visualPart(mesh.cylinder8,m.dark,[0,.04,-.91],[Math.PI/2,0,0],[.18,.20,.18],'muzzle'),
-          visualPart(mesh.torusLow,m.cyan,[0,.04,-.69],[Math.PI/2,0,0],[.46,.46,.46],'coil'),
-          visualPart(mesh.sphere8,m.cyan,[.20,-.05,-.08],[0,0,0],[.17,.34,.17],'vial'),
-          visualPart(mesh.sphere8,m.cyan,[-.20,-.05,-.08],[0,0,0],[.17,.34,.17],'vial'),
-          visualPart(mesh.cube,m.dark,[0,-.22,.02],[-.17,0,0],[.13,.36,.17],'grip'),
-          visualPart(mesh.cube,m.cyan,[0,.18,-.12],[0,0,0],[.08,.08,.30],'rail'),
-          visualPart(mesh.cube,m.dark,[0,.23,-.18],[0,0,0],[.09,.10,.10],'sight')
-        ]
-      };
-      const arms=[
-        visualPart(mesh.cylinder8,m.glove,[-.16,-.237,-.113],[Math.PI/2+.49,0,.29],[.152,.49,.15],'armL'),
-        visualPart(mesh.sphere8,m.glove,[-.088,-.099,-.328],[.18,0,-.48],[.137,.16,.213],'handL'),
-        visualPart(mesh.cylinder8,m.glove,[.173,-.261,.167],[Math.PI/2+.38,0,-.52],[.158,.39,.158],'armR'),
-        visualPart(mesh.sphere8,m.glove,[.05,-.178,.002],[.05,0,.22],[.168,.16,.18],'handR')
-      ];
-      for(const visual of Object.values(visuals)) visual.parts=visual.parts.concat(arms.map(a=>visualPart(a.mesh,a.material,[a.position.x,a.position.y,a.position.z],[a.rotation.x,a.rotation.y,a.rotation.z],[a.scale.x,a.scale.y,a.scale.z],a.tag)));
-      return visuals;
     }
 
     reset(metaLevels={}){
@@ -168,6 +254,7 @@
       this.metaReserveMul=1+(metaLevels.munitions||0)*.06;
       this.currentId='rifle';
       this.cooldown=0;this.reloading=false;this.reloadTimer=0;this.ads=0;this.weaponKick=0;this.switchTimer=0;this.muzzleFlash=0;this.meleeCooldown=0;this.meleeTimer=0;
+      this.weaponKickSide=0;this.swayX=0;this.swayY=0;
       this.ensureWeapon('rifle');this.ensureWeapon('shotgun');
       this.shotsFired=0;this.shotsHit=0;
     }
@@ -400,50 +487,94 @@
     }
 
     getMuzzleWorldPosition(){
-      cameraBasis(this.game.camera.yaw,this.game.camera.pitch,this.aimForward,this.aimRight,this.aimUp);
-      const local=this.visuals[this.currentId].muzzle;
-      return this.game.camera.position.clone().addScaled(this.aimRight,local.x+.31*(1-this.ads)).addScaled(this.aimUp,local.y-.25*(1-this.ads)).addScaled(this.aimForward,-local.z+.12);
+      this._buildViewRoot();
+      return M.transformPointMat4(new Vec3(),this.visuals[this.currentId].muzzle,this.rootMatrix);
     }
 
     _buildViewRoot(){
-      cameraBasis(this.game.camera.yaw,this.game.camera.pitch,this.aimForward,this.aimRight,this.aimUp);
-      const bob=Math.sin(this.player.bobTime)*.012*this.player.bobAmount;
-      const bobY=Math.abs(Math.cos(this.player.bobTime))*.016*this.player.bobAmount;
-      const hide=this.switchTimer>0?Math.sin(clamp(this.switchTimer/.42,0,1)*Math.PI)*.32:0;
+      const camera=this.game.camera, visual=this.visuals[this.currentId];
+      const motion=this.game.settings?.reducedMotion?0:1;
+      const bob=(this.player.bobAmount||0)*motion*(1-this.ads*.85);
+      const phase=this.player.bobTime||0;
+      const swap=clamp(this.switchTimer/.42,0,1);
+      const hide=swap*swap*(3-2*swap);
       const reload=this.reloading?Math.sin((1-this.reloadTimer/this.reloadDuration)*Math.PI):0;
       const melee=this.meleeTimer>0?Math.sin((1-this.meleeTimer/.34)*Math.PI):0;
-      const rightOffset=lerp(.32,.035,this.ads)+this.swayX+this.weaponKickSide-melee*.34;
-      const upOffset=lerp(-.27,-.16,this.ads)-this.swayY-bobY-hide-reload*.15+melee*.12;
-      const forwardOffset=.50-this.weaponKick*.45+bob+melee*.28;
-      const origin=this.game.camera.position.clone().addScaled(this.aimRight,rightOffset).addScaled(this.aimUp,upOffset).addScaled(this.aimForward,forwardOffset);
+      const ads=this.ads*(1-reload)*(1-hide)*(1-melee);
+      const scale=motion*(1-ads*.68);
+      const kick=this.weaponKick*(.17+.83*motion);
+      const canvas=this.game.renderer.canvas;
+      const narrow=canvas?.height?clamp((1.05-canvas.width/canvas.height)*1.7,0,1):0;
+      // Sur téléphone vertical, recentrer et éloigner la crosse pour garder le canon visible.
+      const offsetX=lerp(.313-.163*narrow,.035,ads)+(this.swayX+this.weaponKickSide)*scale+Math.sin(phase)*.011*bob-(melee*.306+reload*.087)*motion;
+      const offsetY=lerp(-.298-.061*narrow,-visual.height,ads)-this.swayY*scale-Math.abs(Math.cos(phase))*.012*bob
+        +(-hide*.37+reload*.033+melee*.077)*motion;
+      const offsetZ=.519+.106*narrow-kick*.286+Math.sin(phase)*.013*bob+melee*.288*motion;
       const r=this.aimRight,u=this.aimUp,f=this.aimForward;
-      this.rootMatrix[0]=r.x;this.rootMatrix[1]=r.y;this.rootMatrix[2]=r.z;this.rootMatrix[3]=0;
-      this.rootMatrix[4]=u.x;this.rootMatrix[5]=u.y;this.rootMatrix[6]=u.z;this.rootMatrix[7]=0;
-      this.rootMatrix[8]=-f.x;this.rootMatrix[9]=-f.y;this.rootMatrix[10]=-f.z;this.rootMatrix[11]=0;
-      this.rootMatrix[12]=origin.x;this.rootMatrix[13]=origin.y;this.rootMatrix[14]=origin.z;this.rootMatrix[15]=1;
-      if(reload>0||hide>0||melee>0){
-        const local=new Transform(new Vec3(),new Vec3(reload*.42+melee*.22,melee*.58,reload*.48+hide*.35-melee*.35),new Vec3(1,1,1));local.updateMatrix();
-        mat4Multiply(this.rootMatrix,this.rootMatrix,local.matrix);
-      }
+      cameraBasis(camera.yaw,camera.pitch,f,r,u);
+      const origin=this.muzzlePosition.copy(camera.position).addScaled(r,offsetX).addScaled(u,offsetY).addScaled(f,offsetZ);
+      if(camera.shake)origin.add(camera.shake);
+      const root=this.rootMatrix;
+      root[0]=r.x;root[1]=r.y;root[2]=r.z;root[3]=0;
+      root[4]=u.x;root[5]=u.y;root[6]=u.z;root[7]=0;
+      root[8]=-f.x;root[9]=-f.y;root[10]=-f.z;root[11]=0;
+      root[12]=origin.x;root[13]=origin.y;root[14]=origin.z;root[15]=1;
+      const rx=kick*.38+motion*(reload*.16+melee*.27-hide*.23);
+      const ry=.074*(1-ads)+motion*(melee*.52-reload*.18);
+      const rz=.039*(1-ads)+scale*(this.swayX*.88+this.weaponKickSide*1.1)+motion*(-reload*.92+hide*.31-melee*.43);
+      this.tempTransform.set(0,0,0,rx,ry,rz);
+      mat4Multiply(root,root,this.tempTransform.updateMatrix());
     }
 
     drawViewmodel(renderer,time){
       this._buildViewRoot();
       const visual=this.visuals[this.currentId];
-      for(const part of visual.parts){
-        part.local.position.copy(part.position);part.local.rotation.copy(part.rotation);part.local.scale.copy(part.scale);
-        if(part.tag==='pump'&&this.weaponKick>.02)part.local.position.z+=this.weaponKick*.7;
-        if(part.tag==='coil')part.local.rotation.z+=time*2.5;
-        if(part.tag==='chainDrum')part.local.rotation.z+=time*(this.muzzleFlash>0?8:1.4);
-        if(part.tag==='vial')part.local.scale.y*=1+Math.sin(time*4+part.position.x*7)*.06;
-        if(part.tag==='mag'&&this.reloading)part.local.position.y-=Math.sin((1-this.reloadTimer/this.reloadDuration)*Math.PI)*.25;
-        part.local.updateMatrix();mat4Multiply(part.world,this.rootMatrix,part.local.matrix);renderer.draw(part.mesh,part.world,part.material);
+      const reducedMotion=this.game.settings?.reducedMotion;
+      const motion=reducedMotion?.22:1;
+      const reload=this.reloading?clamp(1-this.reloadTimer/this.reloadDuration,0,1):0;
+      const feed=Math.sin(Math.PI*clamp((reload-.16)/.59,0,1))*motion;
+      const reach=Math.sin(Math.PI*clamp((reload-.07)/.83,0,1))*motion;
+      const pump=this.currentId==='shotgun'&&this.cooldown>0?
+        Math.sin(Math.PI*clamp((1-this.cooldown*this.current().fireRate-.11)/.51,0,1))*motion:0;
+      for(const group of visual.groups){
+        if(!group.draws.length)continue;
+        let parent=this.rootMatrix;
+        if(group.name!=='frame'){
+          const local=group.transform;
+          if(group.name==='support'){
+            const lowFeed=this.currentId==='rifle'||this.currentId==='smg'||this.currentId==='nailgun';
+            local.set(-.031*reach,-(lowFeed?.239:.105)*feed,.274*reach+.118*pump,-.061*reach,0,-.165*reach);
+          } else if(group.name==='gauge'){
+            // Une seule barre derrière quatre caches fixes suit le chargeur réel.
+            const state=this.state();
+            if(state?.mag===0)continue;
+            const ratio=state?clamp(state.mag/this.magazineSize(this.currentId),0,1):1;
+            local.set(-.045*(1-ratio),0,0,0,0,0,ratio,1,1);
+          } else if(group.name==='bolt'){
+            local.set(0,0,this.muzzleFlash*.068*motion,0,0,0);
+          } else {
+            const sideFeed=this.currentId==='shotgun'||this.currentId==='exorcist';
+            local.set(-feed*(sideFeed?.163:.037),-feed*(sideFeed?.043:.283),.018*feed,0,0,-.094*feed);
+          }
+          mat4Multiply(group.world,parent,local.updateMatrix());
+          parent=group.world;
+        }
+        for(const draw of group.draws){
+          if(draw.batched)renderer.draw(draw.mesh,parent,draw.material);
+          else {
+            mat4Multiply(draw.world,parent,draw.matrix);
+            renderer.draw(draw.mesh,draw.world,draw.material);
+          }
+        }
       }
       if(this.muzzleFlash>0){
         const local=visual.muzzle;
         const reduced=Boolean(this.game.settings?.reducedFlashes);
-        this.tempTransform.position.copy(local);this.tempTransform.rotation.set(Math.PI/2,0,reduced?0:time*8);const s=(.22+this.muzzleFlash*.18)*(reduced?.4:1);this.tempTransform.scale.set(s,s*1.6,s);this.tempTransform.updateMatrix();
-        mat4Multiply(this.tempTransform.matrix,this.rootMatrix,this.tempTransform.matrix);renderer.draw(renderer.meshes.cone8,this.tempTransform.matrix,reduced?this.materials.muzzleReduced:this.materials.muzzle);
+        const size=(.081+this.muzzleFlash*.184)*(reduced?.4:1);
+        this.tempTransform.set(local.x,local.y,local.z-.05,-Math.PI/2,0,reduced||reducedMotion?0:time*8,size,size*1.6,size);
+        this.tempTransform.updateMatrix();
+        mat4Multiply(this.tempTransform.matrix,this.rootMatrix,this.tempTransform.matrix);
+        renderer.draw(renderer.meshes.cone8,this.tempTransform.matrix,reduced?this.materials.muzzleReduced:this.materials.muzzle);
       }
     }
 

@@ -132,6 +132,11 @@
     dispose() {
       const gl = this.gl;
       gl.deleteBuffer(this.vbo); gl.deleteBuffer(this.ibo); gl.deleteVertexArray(this.vao);
+      if (this.actorBatch) {
+        gl.deleteBuffer(this.actorBatch.buffer);
+        gl.deleteVertexArray(this.actorBatch.vao);
+        this.actorBatch = null;
+      }
     }
   }
 
@@ -163,7 +168,7 @@
          .5,0, .5, 0,1,0, 1,1,
         -.5,0, .5, 0,1,0, 0,1,
       ]);
-      return { vertices: v, indices: new Uint16Array([0,1,2,0,2,3]) };
+      return { vertices: v, indices: new Uint16Array([0,2,1,0,3,2]) };
     },
     cylinder(segments = 10, topRadius = .5, bottomRadius = .5, cap = true) {
       const v = [], i = [];
@@ -178,7 +183,7 @@
       }
       for (let s = 0; s < segments; s++) {
         const base = s * 2;
-        i.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+        i.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
       }
       if (cap) {
         let center = v.length / 8;
@@ -187,14 +192,14 @@
           const a = s / segments * Math.PI * 2;
           v.push(Math.cos(a)*bottomRadius,-.5,Math.sin(a)*bottomRadius, 0,-1,0, (Math.cos(a)+1)/2,(Math.sin(a)+1)/2);
         }
-        for (let s = 0; s < segments; s++) i.push(center, center+s+2, center+s+1);
+        for (let s = 0; s < segments; s++) i.push(center, center+s+1, center+s+2);
         center = v.length / 8;
         v.push(0,.5,0, 0,1,0, .5,.5);
         for (let s = 0; s <= segments; s++) {
           const a = s / segments * Math.PI * 2;
           v.push(Math.cos(a)*topRadius,.5,Math.sin(a)*topRadius, 0,1,0, (Math.cos(a)+1)/2,(Math.sin(a)+1)/2);
         }
-        for (let s = 0; s < segments; s++) i.push(center, center+s+1, center+s+2);
+        for (let s = 0; s < segments; s++) i.push(center, center+s+2, center+s+1);
       }
       const Index = v.length / 8 > 65535 ? Uint32Array : Uint16Array;
       return { vertices: new Float32Array(v), indices: new Index(i) };
@@ -214,7 +219,7 @@
         for (let lon = 0; lon < longitudes; lon++) {
           const a = lat * (longitudes + 1) + lon;
           const b = a + longitudes + 1;
-          i.push(a,b,a+1,b,b+1,a+1);
+          i.push(a,a+1,b,b,a+1,b+1);
         }
       }
       return { vertices: new Float32Array(v), indices: new Uint16Array(i) };
@@ -237,7 +242,7 @@
       for (let a = 0; a < majorSegments; a++) {
         for (let b = 0; b < minorSegments; b++) {
           const p = a * row + b, q = (a + 1) * row + b;
-          i.push(p,q,p+1,q,q+1,p+1);
+          i.push(p,p+1,q,q,p+1,q+1);
         }
       }
       return { vertices: new Float32Array(v), indices: new Uint16Array(i) };
@@ -267,16 +272,35 @@
     layout(location=0) in vec3 aPosition;
     layout(location=1) in vec3 aNormal;
     layout(location=2) in vec2 aUv;
+    layout(location=3) in mat4 iModel;
+    layout(location=7) in vec4 iColor;
+    layout(location=8) in vec4 iGlow;
+    layout(location=9) in vec2 iSurface;
     uniform mat4 uViewProj;
     uniform mat4 uModel;
     uniform mat3 uNormalMatrix;
+    uniform bool uInstanced;
+    uniform vec4 uColor;
+    uniform vec3 uEmissive;
+    uniform float uPattern, uMetallic, uPulse;
+    flat out vec4 vColor, vGlow;
+    flat out vec2 vSurface;
     out vec3 vWorldPosition;
     out vec3 vNormal;
     out vec2 vUv;
     void main() {
-      vec4 world = uModel * vec4(aPosition, 1.0);
+      mat4 model = uInstanced ? iModel : uModel;
+      vColor = uInstanced ? iColor : uColor;
+      vGlow = uInstanced ? iGlow : vec4(uEmissive,uPattern);
+      vSurface = uInstanced ? iSurface : vec2(uMetallic,uPulse);
+      vec4 world = model * vec4(aPosition, 1.0);
       vWorldPosition = world.xyz;
-      vNormal = normalize(uNormalMatrix * aNormal);
+      mat3 normal = uNormalMatrix;
+      if (uInstanced) {
+        mat3 m = mat3(model);
+        normal = mat3(cross(m[1],m[2]),cross(m[2],m[0]),cross(m[0],m[1]));
+      }
+      vNormal = normalize(normal * aNormal);
       vUv = aUv;
       gl_Position = uViewProj * world;
     }
@@ -287,13 +311,17 @@
     in vec3 vWorldPosition;
     in vec3 vNormal;
     in vec2 vUv;
-    uniform vec4 uColor;
-    uniform vec3 uEmissive;
+    flat in vec4 vColor, vGlow;
+    flat in vec2 vSurface;
+    #define uColor vColor
+    #define uEmissive vGlow.rgb
+    #define uPattern vGlow.a
+    #define uMetallic vSurface.x
+    #define uPulse vSurface.y
     uniform sampler2D uIron;
     uniform sampler2D uReceiver;
-    uniform float uPattern;
-    uniform float uMetallic;
-    uniform float uPulse;
+    uniform sampler2D uField;
+    uniform sampler2D uContact;
     uniform float uTime;
     uniform vec3 uCameraPosition;
     uniform vec3 uFogColor;
@@ -305,7 +333,7 @@
     out vec4 outColor;
 
     float gridPattern(vec3 p) {
-      vec3 g = abs(fract(p * 0.45) - 0.5) / fwidth(p * 0.45);
+      vec3 g = abs(fract(p * 0.45) - 0.5) / max(vec3(.0001),fwidth(p * 0.45));
       return 1.0 - min(min(g.x, g.y), g.z);
     }
     float fleshPattern(vec3 p) {
@@ -316,6 +344,23 @@
     void main() {
       vec3 normal = normalize(vNormal);
       vec3 viewDir = normalize(uCameraPosition - vWorldPosition);
+      // L’iris vit dans le plan du disque et reste visible depuis les deux faces.
+      if (uPattern == 7.0) {
+        vec2 p = (vUv-.5)*2.;
+        float radius = length(p);
+        float angle = atan(p.y,p.x+.00001);
+        float distortion = texture(uReceiver, vUv*1.6 + vec2(0.,uTime*.023)).g-.5;
+        float filament = sin(17.*angle + 12.*radius + 7.*distortion - uTime*.6);
+        float lens = radius + .035*filament + .09*distortion;
+        float slit = length(p*vec2(4.6,1.35));
+        float corona = .15/(.15+abs(lens-.54)*3.);
+        float rays = .5+.5*filament;
+        vec3 light = normalize(uEmissive+.001)*(.5+corona*1.75+rays*.65);
+        light += vec3(.96,.65,.42)*pow(rays,6.)*corona;
+        float intensity = (1.-.86*smoothstep(.72,.96,lens)) * (.44+rays*.37);
+        outColor = vec4(light/(1.+light),uColor.a*intensity*smoothstep(.39,.91,slit));
+        return;
+      }
       vec3 base = uColor.rgb;
       float polish = 1.0;
       if (uPattern == 1.0 || uPattern == 5.0) {
@@ -328,7 +373,11 @@
                     abs(normal.x) > .5 ? vWorldPosition.zy : vWorldPosition.xy;
           vec3 wear = texture(uIron, uv * .125).rgb - vec3(128.0 / 255.0);
           base = max(vec3(.015), base * (1.35 + wear * 2.4));
-          polish += wear.g * .9;
+          polish += wear.g * 1.45;
+          vec2 chip = vec2(dFdx(wear.g),dFdy(wear.g));
+          vec3 relief = abs(normal.y) > .5 ? vec3(chip.x,0.,chip.y) :
+                        abs(normal.x) > .5 ? vec3(0.,chip.y,chip.x) : vec3(chip,0.);
+          normal = normalize(normal + relief*.75);
         }
       } else if (uPattern == 6.0) {
         vec3 wear = texture(uReceiver, vUv).rgb;
@@ -337,15 +386,34 @@
       } else if (uPattern > 1.5 && uPattern < 2.5) {
         float vein = fleshPattern(vWorldPosition);
         base = mix(base, base * vec3(.35,.12,.16), vein * .72);
+        float scar = texture(uReceiver,vUv*2.).g;
+        base *= .58+scar*.96;
+        polish = .65+vein*.95;
       } else if (uPattern > 2.5 && uPattern < 3.5) {
         float rune = smoothstep(.78, .98, abs(sin(vWorldPosition.x * 5.0) * sin(vWorldPosition.z * 5.0)));
         base += rune * uEmissive * (.25 + .25 * sin(uTime * 2.4));
+      } else if (uPattern == 8.0) {
+        vec2 uv = vec2(vWorldPosition.x+vWorldPosition.z,vWorldPosition.y);
+        vec3 patina = texture(uReceiver,uv*.23).rgb;
+        base *= .3 + patina*1.35;
+        polish = .35 + patina.g;
       } else if (uPattern > 3.5) {
         float band = .65 + .35 * sin((vWorldPosition.y + vWorldPosition.x) * 13.0 + uTime * 4.0);
         base *= band;
       }
-      vec3 lighting = uAmbient;
-      float specular = 0.0;
+      // Champ indirect du secteur. Les contacts suivent les créatures au sol.
+      vec2 uvField = vWorldPosition.xz / 72.0 + .5;
+      vec4 field = texture(uField,uvField);
+      float ground = 1.0-smoothstep(.04,1.35,vWorldPosition.y);
+      float contact = 1.0;
+      if (uPattern == 5.0 && vWorldPosition.y < .05 && normal.y > .7)
+        contact -= .78 * texture(uContact,uvField).r;
+      float occlusion = mix(1.0,field.a,ground)*contact;
+      vec3 bounce = field.rgb * smoothstep(.015,.09,uAmbient.r);
+      vec3 sky = vec3(.12,.17,.22) * (.5+.5*normal.y);
+      vec3 lighting = uAmbient + sky + bounce * (.65+.28*normal.y);
+      vec3 specular = vec3(0.0);
+      float wet = clamp(uMetallic*.74+polish*.23,0.,1.);
       for (int index = 0; index < 4; index++) {
         if (uLightPowers[index] <= 0.0) continue;
         vec3 toLight = uLightPositions[index] - vWorldPosition;
@@ -355,17 +423,24 @@
         float attenuation = uLightPowers[index] / (1.0 + distanceSq * .075);
         lighting += uLightColors[index] * diffuse * attenuation;
         vec3 halfDir = normalize(lightDir + viewDir);
-        specular += pow(max(dot(normal, halfDir), 0.0), mix(8.0, 38.0, uMetallic)) * attenuation;
+        specular += uLightColors[index] * pow(max(dot(normal,halfDir),0.0),mix(14.,72.,wet)) * attenuation;
       }
       float rim = pow(1.0 - max(dot(normal, viewDir), 0.0), 3.0);
       float pulse = 1.0 + uPulse * (.35 + .25 * sin(uTime * 3.0 + vWorldPosition.y * 2.0));
-      vec3 color = base * lighting + vec3(specular * polish) * mix(.08, .32, uMetallic) + uEmissive * pulse + base * rim * .12;
+      vec3 edge = vec3(.18,.29,.36) + bounce * .7;
+      vec3 color = (base * lighting + specular * polish * mix(.05,.29,wet) + edge * rim * (.18+.52*wet)) * occlusion;
+      color += uEmissive * pulse;
       if (uPattern == 6.0) color += base * .33;
       float distanceToCamera = distance(uCameraPosition, vWorldPosition);
       float fog = smoothstep(uFogRange.x, uFogRange.y, distanceToCamera);
-      color = mix(color, uFogColor, fog);
+      float mist = ground * smoothstep(4.,25.,distanceToCamera);
+      vec3 gate = uLightPositions[1]-uCameraPosition;
+      vec3 delta = gate + viewDir*clamp(-dot(viewDir,gate),0.,distanceToCamera);
+      float halo = uLightPowers[1] * .036 / (1.0+.12*dot(delta,delta));
+      color = mix(color, uFogColor + .13*bounce, fog);
+      color += (mist*(.09*bounce+.034*sky) + uLightColors[1]*halo) * smoothstep(1.,9.,distanceToCamera);
       color = color / (color + vec3(1.0));
-      color = pow(color, vec3(.92));
+      color = smoothstep(vec3(.002),vec3(.99),color)*.36 + color*.76;
       outColor = vec4(color, uColor.a);
     }
   `;
@@ -441,6 +516,57 @@
     }
   }
 
+  // Geometry is immutable. A separate VAO keeps instance divisors out of single draws.
+  class ActorBatch {
+    constructor(gl, mesh) {
+      this.mesh = mesh;
+      this.count = this.capacity = 0;
+      this.data = new Float32Array(26 * 16);
+      this.vao = gl.createVertexArray();
+      this.buffer = gl.createBuffer();
+      gl.bindVertexArray(this.vao);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.ibo);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vbo);
+      for (const [location,size,offset] of [[0,3,0],[1,3,3],[2,2,6]]) {
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(location,size,gl.FLOAT,false,32,offset*4);
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+      for (let i=0; i<7; i++) {
+        gl.enableVertexAttribArray(i+3);
+        gl.vertexAttribPointer(i+3,i===6 ? 2 : 4,gl.FLOAT,false,104,i*16);
+        gl.vertexAttribDivisor(i+3,1);
+      }
+    }
+    append(model, material) {
+      const i = this.count++ * 26;
+      if (i >= this.data.length) {
+        const larger = new Float32Array(i*2);
+        larger.set(this.data);
+        this.data = larger;
+      }
+      const d = this.data;
+      d.set(model,i);
+      d.set(material.color,i+16);
+      d[i+19] = material.alpha;
+      d.set(material.emissive,i+20);
+      d[i+23] = material.pattern;
+      d[i+24] = material.metallic;
+      d[i+25] = material.pulse;
+    }
+    flush(gl) {
+      gl.bindVertexArray(this.vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);
+      if (this.data.byteLength !== this.capacity) {
+        this.capacity = this.data.byteLength;
+        gl.bufferData(gl.ARRAY_BUFFER,this.capacity,gl.STREAM_DRAW);
+      }
+      gl.bufferSubData(gl.ARRAY_BUFFER,0,this.data,0,this.count*26);
+      gl.drawElementsInstanced(gl.TRIANGLES,this.mesh.count,this.mesh.indexType,0,this.count);
+      this.count = 0;
+    }
+  }
+
   class Renderer {
     constructor(canvas) {
       this.canvas = canvas;
@@ -453,7 +579,7 @@
       this.program = createProgram(gl, MAIN_VERTEX, MAIN_FRAGMENT);
       this.particleProgram = createProgram(gl, PARTICLE_VERTEX, PARTICLE_FRAGMENT);
       this.uniforms = {};
-      for (const name of ['uViewProj','uModel','uNormalMatrix','uColor','uEmissive','uPattern','uMetallic','uPulse','uTime','uCameraPosition','uFogColor','uFogRange','uAmbient','uLightPositions','uLightColors','uLightPowers']) {
+      for (const name of ['uInstanced','uViewProj','uModel','uNormalMatrix','uColor','uEmissive','uPattern','uMetallic','uPulse','uTime','uCameraPosition','uFogColor','uFogRange','uAmbient','uLightPositions','uLightColors','uLightPowers']) {
         this.uniforms[name] = gl.getUniformLocation(this.program, name);
       }
       this.particleUniforms = {
@@ -477,6 +603,18 @@
       this.camera = null;
       this._initState();
       this._initIron();
+      this._initFields();
+      // Mesurer le canevas après la mise en page, sans la forcer à chaque tir.
+      if (typeof ResizeObserver === 'function') {
+        this.viewportObserver = new ResizeObserver(entries => {
+          const box = entries[0].contentRect;
+          this.cssWidth = box.width;
+          this.cssHeight = box.height;
+        });
+        this.viewportObserver.observe(canvas);
+      }
+      this.batches = [];
+      this.overlays = [];
       this.meshes = this._createMeshes();
       this.defaultMaterial = new Material({ color: 0xffffff });
     }
@@ -579,15 +717,105 @@
     }
     resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, this.maxPixelRatio) * this.renderScale;
-      const width = Math.max(1, Math.floor(this.canvas.clientWidth * dpr));
-      const height = Math.max(1, Math.floor(this.canvas.clientHeight * dpr));
+      const width = Math.max(1, Math.floor((this.cssWidth || this.canvas.clientWidth) * dpr));
+      const height = Math.max(1, Math.floor((this.cssHeight || this.canvas.clientHeight) * dpr));
       if (this.canvas.width !== width || this.canvas.height !== height) {
         this.canvas.width = width; this.canvas.height = height;
       }
       this.gl.viewport(0, 0, width, height);
       return width / height;
     }
-    begin(camera, time) {
+    _initFields() {
+      const gl = this.gl;
+      this.fields = new Map();
+      this.contacts = new Uint8Array(144*144);
+      for (const [unit,name] of [[2,'uField'],[3,'uContact']]) {
+        gl.uniform1i(gl.getUniformLocation(this.program,name),unit);
+        gl.activeTexture(gl.TEXTURE0+unit);
+        gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        if (unit === 2) gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));
+        else gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,144,144,0,gl.RED,gl.UNSIGNED_BYTE,this.contacts);
+      }
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    _bakeField(arena) {
+      // RGB = lumière indirecte, A = ombrage au pied des solides. 4 texels par mètre.
+      const bytes = new Uint8ClampedArray(288*288*4);
+      for (let i=3;i<bytes.length;i+=4) bytes[i] = 255;
+      for (const {position:[x,y,z],color,power} of arena.lamps) {
+        const rgb = colorHex(color);
+        for (let row=0; row<288; row++) {
+          const dz = (row+.5)/4-36-z;
+          for (let column=0; column<288; column++) {
+            const dx = (column+.5)/4-36-x;
+            const falloff = Math.max(0,1/(1+.075*(dx*dx+dz*dz+y*y*.2))-.04);
+            const intensity = power*148*falloff;
+            const offset = (row*288+column)*4;
+            for (let c=0;c<3;c++) bytes[offset+c] += rgb[c]*intensity;
+          }
+        }
+      }
+      for (const {min,max} of arena.colliders) {
+        if (max.y < .4 || min.y > .3) continue;
+        // Les pieds portent une pénombre étirée à l’opposé de la porte.
+        const origin = arena.sector?.gate?.position || [0,4,-7];
+        const awayX = (min.x+max.x)*.5-origin[0], awayZ = (min.z+max.z)*.5-origin[2];
+        const factor = Math.min(4.5,max.y*1.35)/Math.max(1,Math.hypot(awayX,awayZ));
+        const sx=awayX*factor, sz=awayZ*factor;
+        for (let row=Math.max(0,Math.floor((min.z+34+Math.min(sz,0))*4));row<Math.min(288,(max.z+38+Math.max(sz,0))*4);row++) {
+          const z = (row+.5)/4-36;
+          for (let col=Math.max(0,Math.floor((min.x+34+Math.min(sx,0))*4));col<Math.min(288,(max.x+38+Math.max(sx,0))*4);col++) {
+            const x = (col+.5)/4-36;
+            const i = (row*288+col)*4+3;
+            for (let k=0;k<=8;k++) {
+              const u=x-sx*k/8, v=z-sz*k/8;
+              const dx = Math.max(0,min.x-u,u-max.x), dz = Math.max(0,min.z-v,v-max.z);
+              const shadow = (k===0?173:130-k*9)*Math.exp(-(dx*dx+dz*dz)*(k===0?2:24/(1+k)));
+              bytes[i] = Math.min(bytes[i],255-shadow);
+            }
+          }
+        }
+      }
+      return new Uint8Array(bytes.buffer);
+    }
+    _updateFields(arena,actors) {
+      const gl = this.gl;
+      const sector = arena.sector.id;
+      if (sector !== this.litSector) {
+        if (!this.fields.has(sector)) this.fields.set(sector,this._bakeField(arena));
+        gl.activeTexture(gl.TEXTURE2);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,288,288,0,gl.RGBA,gl.UNSIGNED_BYTE,this.fields.get(sector));
+        this.litSector = sector;
+      }
+      const data = this.contacts;
+      if (this.contactIdle && !actors.length) {
+        gl.activeTexture(gl.TEXTURE0);
+        return;
+      }
+      this.contactIdle = !actors.length;
+      data.fill(0);
+      for (const actor of actors) {
+        if (!actor.alive || actor.spawnTimer > 0) continue;
+        const x = (actor.position.x+36)*2-.5, z = (actor.position.z+36)*2-.5;
+        const size = 1.4+actor.radius*2.7;
+        const strength = actor.config.flying ? 95 : 250;
+        for (let v=Math.max(0,Math.ceil(z-size)); v<=Math.min(143,z+size); v++) {
+          for (let u=Math.max(0,Math.ceil(x-size)); u<=Math.min(143,x+size); u++) {
+            const shade = Math.max(0,1-((u-x)**2+(v-z)**2)/(size*size));
+            data[v*144+u] = Math.max(data[v*144+u],strength*shade*shade);
+          }
+        }
+      }
+      gl.activeTexture(gl.TEXTURE3);
+      gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,144,144,gl.RED,gl.UNSIGNED_BYTE,data);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    begin(camera, time, arena, actors) {
+      if (arena) this._updateFields(arena,actors);
       const gl = this.gl;
       this.time = time;
       this.camera = camera;
@@ -629,7 +857,47 @@
       if (fogFar !== undefined) this.fogRange[1] = fogFar;
       if (ambient) this.ambient.set(ambient.length > 3 ? ambient.subarray(0,3) : ambient);
     }
+    beginActors() {
+      this.collecting = true;
+      this.instanceDraws = this.instanceCount = this.overlayCount = 0;
+    }
+    _queueActor(mesh, model, material) {
+      if (material.alpha < .995 || material.additive || !material.depthWrite || material.doubleSided) {
+        const item = this.overlays[this.overlayCount++] ??= { matrix:new Float32Array(16) };
+        item.matrix.set(model);
+        item.mesh = mesh;
+        item.material = material;
+        return;
+      }
+      const batch = mesh.actorBatch ??= new ActorBatch(this.gl,mesh);
+      if (!batch.count) this.batches.push(batch);
+      batch.append(model,material);
+    }
+    endActors() {
+      const gl = this.gl;
+      this.collecting = false;
+      gl.uniform1i(this.uniforms.uInstanced,1);
+      gl.depthMask(true);
+      gl.enable(gl.CULL_FACE);
+      gl.disable(gl.BLEND);
+      for (const batch of this.batches) {
+        this.triangles += batch.mesh.triangles * batch.count;
+        this.instanceCount += batch.count;
+        this.instanceDraws++;
+        this.drawCalls++;
+        batch.flush(gl);
+      }
+      this.batches.length = 0;
+      gl.uniform1i(this.uniforms.uInstanced,0);
+      this.currentMesh = null;
+      for (let i=0; i<this.overlayCount; i++) {
+        const item = this.overlays[i];
+        this.draw(item.mesh,item.matrix,item.material);
+        item.mesh = item.material = null;
+      }
+    }
     draw(mesh, modelMatrix, material = this.defaultMaterial) {
+      if (this.collecting) return this._queueActor(mesh,modelMatrix,material);
       const gl = this.gl;
       if (this.currentMesh !== mesh) {
         gl.bindVertexArray(mesh.vao);
@@ -685,9 +953,9 @@
     let xz = refx * yy - refy * yx;
     const xl = Math.hypot(xx,xy,xz) || 1;
     xx/=xl; xy/=xl; xz/=xl;
-    const zx = yy*xz - yz*xy;
-    const zy = yz*xx - yx*xz;
-    const zz = yx*xy - yy*xx;
+    const zx = xy*yz - xz*yy;
+    const zy = xz*yx - xx*yz;
+    const zz = xx*yy - xy*yx;
     out[0]=xx*radius; out[1]=xy*radius; out[2]=xz*radius; out[3]=0;
     out[4]=yx*length; out[5]=yy*length; out[6]=yz*length; out[7]=0;
     out[8]=zx*radius; out[9]=zy*radius; out[10]=zz*radius; out[11]=0;
@@ -767,9 +1035,8 @@
         }
       }
     }
-    draw() {
-      const count = Math.min(this.particles.length, this.maxParticles);
-      if (!count) return;
+    draw(arena, calm) {
+      let count = Math.min(this.particles.length, this.maxParticles);
       for (let index = 0; index < count; index++) {
         const p = this.particles[index], offset = index * 8;
         const t = clamp(p.life / p.maxLife, 0, 1);
@@ -778,6 +1045,34 @@
         this.data[offset+6] = p.fade ? p.color[3] * Math.min(1, t * 2) : p.color[3];
         this.data[offset+7] = p.size * (p.shrink + (1-p.shrink)*t);
       }
+      // Poussière et diffusion des lampes dans le tampon des impacts, sans tirage aléatoire.
+      if (arena) {
+        const cold = arena.sector.id === 'ossuary';
+        const clock = calm ? 0 : this.renderer.time;
+        for (const {position,color,power} of arena.lamps) {
+          if (count === this.maxParticles) break;
+          const i = count++*8;
+          this.data.set(position,i);
+          this.data[i+3] = (color>>16)/255;
+          this.data[i+4] = ((color>>8)&255)/255;
+          this.data[i+5] = (color&255)/255;
+          this.data[i+6] = .045*power;
+          this.data[i+7] = 8.5;
+        }
+        if (!calm) for (let k=1; k<=240 && count<this.maxParticles; k++) {
+          const y = 9-(k*13.71+clock*(.25+.04*(k%6)))%9;
+          const i = count++*8;
+          this.data[i] = (k*27.441)%48-24+.42*Math.cos(k+clock*.45);
+          this.data[i+1] = y;
+          this.data[i+2] = (k*31.583)%54-27+.46*Math.sin(k*2+clock*.35);
+          this.data[i+3] = cold ? .46:1;
+          this.data[i+4] = cold ? .88:.61;
+          this.data[i+5] = cold ? 1:.36;
+          this.data[i+6] = .32*Math.min(1,y,9-y);
+          this.data[i+7] = .14+.033*(k%4);
+        }
+      }
+      if (!count) return;
       const gl = this.gl;
       this.renderer.beginParticlePass();
       gl.bindVertexArray(this.vao);
@@ -1139,7 +1434,7 @@
     }
 
     requestLock() {
-      if (this.touchMode) return Promise.resolve(true);
+      if (this.touchMode || this.pad?.active) return Promise.resolve(true);
       if (!this.canvas.requestPointerLock) {
         document.dispatchEvent(new CustomEvent('nt-pointer-lock-error'));
         return Promise.resolve(false);
@@ -1176,7 +1471,7 @@
       if (document.exitPointerLock && document.pointerLockElement) document.exitPointerLock();
     }
 
-    combatReady() { return this.touchMode || this.pointerLocked; }
+    combatReady() { return this.touchMode || this.pointerLocked || !!this.pad?.active; }
     key(code) { return this._physicalHeld(code) || this.virtualKeys.has(code); }
     keyAny(...codes) { return codes.some(code => this.key(code)); }
     consume(code) {

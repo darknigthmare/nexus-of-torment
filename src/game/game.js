@@ -183,7 +183,7 @@
 
     _bindLifecycle() {
       this.input.onLockChange = locked => {
-        if (!locked && !this.input.touchMode && this.state === 'playing' && !this.pendingUpgrade && !this.player.dead) {
+        if (!locked && !this.input.touchMode && !this.input.pad?.active && this.state === 'playing' && !this.pendingUpgrade && !this.player.dead) {
           this.pause();
         }
       };
@@ -453,8 +453,9 @@
       this.lastFrame = now;
       this.time += dt;
       try {
+        this.input.pad?.poll(dt);
         this.update(dt);
-        const animatedState = this.state === 'playing' || this.state === 'dying' || this.state === 'menu';
+        const animatedState = this.state === 'playing' || this.state === 'dying';
         if (animatedState || now - this.lastRender >= 100) {
           this.render();
           this.lastRender = now;
@@ -876,6 +877,7 @@
       if (this.modeId === 'story' && this.currentStoryMission) {
         this._progressEvent({type:'mission',wave:this.wave},true);
         this.ui.announce(this.currentStoryChapter?.title || 'LITURGIE NERVEUSE', this.currentStoryMission.title, this.currentStoryMission.text, 4);
+        if (this.currentModifier.id !== 'standard') this.ui.toast(this.currentModifier.name, this.currentModifier.description);
         this.ui.subtitle(this.currentStoryMission.speaker + ' — ' + this.currentStoryMission.text, 6);
       }
       return true;
@@ -1024,9 +1026,15 @@
       this.intermissionReadyDelay = .65;
       this.waveObjective = { type:'intermission', phase:'active' };
       this.arena.setObjectiveZone?.(null);
-      this.objectiveText = 'PRÉPARATION · ' + Math.ceil(this.intermissionTimer) + ' S · ENTRÉE/F POUR CONTINUER';
+      this.objectiveText = 'PRÉPARATION · ' + Math.ceil(this.intermissionTimer) + ' S · ' + this._nextWaveControl() + ' POUR CONTINUER';
       this._checkpointActiveRun(this.wave + 1);
-      this.ui.announce('INTERMISSION', 'PRÉPAREZ LE PROCHAIN OFFICE', 'Stations actives · Entrée ou F pour continuer.', 2.4);
+      this.ui.announce('INTERMISSION', 'PRÉPAREZ LE PROCHAIN OFFICE', 'Stations actives · ' + this._nextWaveControl() + ' pour continuer.', 2.4);
+    }
+
+    _nextWaveControl() {
+      if (this.input.pad?.active) return '↑';
+      if (this.input.touchMode) return 'LANCER L’OFFICE';
+      return this.ui._bindingLabel?.('nextWave') || 'ENTRÉE/F';
     }
 
     _combatReady() {
@@ -1036,7 +1044,7 @@
     _updateIntermission(dt) {
       this.intermissionTimer = Math.max(0, this.intermissionTimer - dt);
       this.intermissionReadyDelay = Math.max(0, this.intermissionReadyDelay - dt);
-      this.objectiveText = 'PRÉPARATION · ' + Math.ceil(this.intermissionTimer) + ' S · ENTRÉE/F POUR CONTINUER';
+      this.objectiveText = 'PRÉPARATION · ' + Math.ceil(this.intermissionTimer) + ' S · ' + this._nextWaveControl() + ' POUR CONTINUER';
       const manual = this.intermissionReadyDelay <= 0 && (this.input.consume('Enter') || this.input.consume('KeyF'));
       if (manual && !this._combatReady()) {
         this.input.requestLock();
@@ -1580,18 +1588,21 @@
       }
       const colors = { hook:0xbec2c4, bone:0xe0c8b6, sentence:0xe23b49, bolt:0xc94b78, corruption:0xd659a0 };
       const corruption = type === 'corruption' ? .08 : type === 'sentence' ? .035 : type === 'bone' ? .018 : .012;
-      this.projectiles.push(new Projectile(this, {
-        type,
-        owner,
-        position:origin,
-        velocity:direction.scale(speed),
-        damage,
-        radius:type === 'hook' ? .22 : .18,
-        life:type === 'hook' ? 2.1 : 4,
-        gravity:type === 'bone' ? 1.2 : 0,
-        corruption,
-        color:colors[type] || 0xd33a44
-      }));
+      const split = this.currentModifier?.id === 'responsory' && type !== 'hook' && !owner.boss;
+      for (const side of split ? [-1, 1] : [0]) {
+        const velocity = split
+          ? new Vec3(direction.x - side*.14*direction.z, direction.y, direction.z + side*.14*direction.x).normalize().scale(speed*.82)
+          : direction.scale(speed);
+        this.projectiles.push(new Projectile(this, {
+          type, owner, position:origin, velocity,
+          damage:split ? damage*.75 : damage,
+          radius:type === 'hook' ? .22 : .18,
+          life:type === 'hook' ? 2.1 : 4,
+          gravity:type === 'bone' ? 1.2 : 0,
+          corruption:split ? corruption*.75 : corruption,
+          color:colors[type] || 0xd33a44
+        }));
+      }
       this.audio.enemy(type === 'hook' ? 'hook' : 'cast', owner.position, this.player.position, this.camera.yaw);
     }
 
@@ -1685,6 +1696,11 @@
         this._refreshObjectiveText();
       }
       if (this.player.classId === 'executioner' && close) this.player.addArmor(3);
+      if (this.currentModifier?.id === 'penance' && !enemy.boss) {
+        if (hit.source === 'melee' || (hit.source === 'weapon' && hit.zone === 'head')) {
+          this.player.corruption = Math.max(0, this.player.corruption - .06);
+        } else if (hit.source === 'weapon') this.player.addCorruption(.015);
+      }
       const codexKills = this.save.data.codex.enemyKills;
       codexKills[enemy.type] = (codexKills[enemy.type] || 0) + 1;
       this.arena.addBloodDecal(enemy.position, enemy.boss ? 4.8 : enemy.radius * 2.2, enemy.elite ? 0x713413 : 0x4d0710);
@@ -1842,13 +1858,14 @@
 
     render() {
       this._configureAtmosphereAndLights();
-      this.renderer.begin(this.camera, this.time);
+      this.renderer.begin(this.camera, this.settings.reducedMotion ? 0 : this.time, this.arena, this.state === 'menu' ? this.menuEntities : this.enemies);
       this.arena.draw(this.time);
 
       if (this.state === 'menu') {
         for (const enemy of this.menuEntities) enemy.draw(this.renderer, this.time);
       } else {
         for (const pickup of this.pickups) pickup.draw(this.renderer, this.time);
+        this.renderer.beginActors?.();
         for (const enemy of this.enemies) {
           // Marge pour les membres animés, les ailes et la sortie du sol.
           // L’IA, les indicateurs de cible et les attaques restent actifs hors champ.
@@ -1856,12 +1873,13 @@
             enemy.draw(this.renderer, this.time);
           }
         }
+        this.renderer.endActors?.();
         for (const projectile of this.projectiles) projectile.draw(this.renderer, this.time);
       }
 
       this._drawEffects();
       this._drawBossTelegraphs();
-      this.particles.draw();
+      this.particles.draw(this.arena, this.settings.reducedMotion);
       if (this.state === 'playing' && !this.player.dead) {
         this.renderer.clearDepth();
         this.weapons.drawViewmodel(this.renderer, this.time);
@@ -1883,7 +1901,8 @@
         ambient
       });
       const cameraLight = this.lightA.copy(this.camera.position).addScaled(this.camera.forward, 1.5);
-      this.renderer.setLight(0, cameraLight, blackout ? 0xb7d0d8 : 0xffe4d2, blackout ? 7.5 : 5.2);
+      const flash = this.settings.reducedFlashes || this.state !== 'playing' ? 0 : this.weapons?.muzzleFlash || 0;
+      this.renderer.setLight(0, cameraLight, flash ? 0xffb278 : blackout ? 0xb7d0d8 : 0xffe4d2, (blackout ? 7.5 : 5.2) + flash*3.4);
       // Three authored sector lights share the existing four-light shader budget
       // with the player light. The third becomes a readable boss accent in combat.
       const lights = (this.arena.sector || D.SECTORS[this.sectorId] || D.SECTORS.sanctum).lighting;

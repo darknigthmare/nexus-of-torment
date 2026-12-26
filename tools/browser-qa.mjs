@@ -9,6 +9,7 @@ import { auditBindingsMenu, auditBindingsGameplay, auditBindingsMobile } from '.
 import { auditStorageTabs, auditFutureSave } from './browser-storage-audit.mjs';
 import { auditShellRepair } from './browser-shell-audit.mjs';
 import { auditStory } from './browser-story-audit.mjs';
+import { auditGamepad } from './browser-gamepad.mjs';
 import { auditUpgradeConflict } from './browser-upgrade-storage-audit.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -274,6 +275,9 @@ try {
   await page.locator('#difficulty').selectOption('red');
   await page.locator('#mode').selectOption('campaign');
   await page.locator('#sector').selectOption('nave');
+  verify('Le panneau de secteur suit la sélection avant le déploiement',
+    await page.locator('#sector-title').textContent() === 'Nef des Sutures' &&
+    await page.locator('#sector-plate .art-chapters.row-1').count() === 1);
   await page.locator('#start-button').click();
   await page.waitForTimeout(1050);
   const pointer = await page.evaluate(() => ({
@@ -317,6 +321,27 @@ try {
   await page.screenshot({ path:path.join(shots, 'v1.2-desktop-gameplay.png') });
   await auditBindingsGameplay(page, verify);
   await auditPause(page, verify);
+
+  const horde = await page.evaluate(() => {
+    const g = window.nexusGame, r = g.renderer;
+    g.startRun('bulwark','nexus','endless','nave');
+    g.input.touchMode = true;
+    g.wave = 99;
+    g.enemies.length = 0;
+    g.startNextWave();
+    for(let i=0; i<60; i++) {
+      g.spawnTimer = 0;
+      g._updateWaveDirector(.016);
+    }
+    g.render();
+    return { sector:r.litSector, wave:g.wave, alive:g.enemies.length, boss:g.enemies.find(e=>e.boss)?.type,
+      lamps:g.arena.lamps.length, instances:r.instanceCount, batches:r.instanceDraws, draws:r.drawCalls,
+      error:r.gl.getError(), pad:typeof g.input.pad?.poll };
+  });
+  verify('Horde au plafond avec Archidiacre, éclairage de la Nef et instances GPU',
+    horde.sector === 'nave' && horde.wave === 100 && horde.alive === 46 && horde.boss === 'archdeacon' &&
+    horde.lamps === 10 && horde.instances > horde.batches && horde.batches > 0 && horde.error === 0,horde);
+
 
   const difficulties = await page.evaluate(() => {
     const g = window.nexusGame;
@@ -558,6 +583,7 @@ try {
   observePage(recoveryPage, 'recovery', ['Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.']);
   await auditRecovery(recoveryPage, verify, url);
   await recoveryContext.close();
+  await auditGamepad(browser, url, verify);
   await auditStorageTabs(browser, verify, url, shots, observePage);
   await auditFutureSave(browser, verify, url, shots, observePage);
   await auditShellRepair(browser, verify, url, observePage);

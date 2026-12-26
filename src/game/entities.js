@@ -118,12 +118,12 @@
 
       const sensitivity = settings.sensitivity * .00185;
       const invert = settings.invertY ? -1 : 1;
-      this.camera.yaw -= input.mouseDX * sensitivity;
+      this.camera.yaw += input.mouseDX * sensitivity;
       this.camera.pitch -= input.mouseDY * sensitivity * invert;
       this.camera.pitch = clamp(this.camera.pitch, -1.43, 1.43);
 
-      const forwardInput = (input.keyAny('KeyW','KeyZ','ArrowUp') ? 1 : 0) - (input.keyAny('KeyS','ArrowDown') ? 1 : 0);
-      const rightInput = (input.keyAny('KeyD','ArrowRight') ? 1 : 0) - (input.keyAny('KeyA','KeyQ','ArrowLeft') ? 1 : 0);
+      const forwardInput = (input.keyAny('KeyW','KeyZ','ArrowUp') ? 1 : 0) - (input.keyAny('KeyS','ArrowDown') ? 1 : 0) || input.pad?.forward || 0;
+      const rightInput = (input.keyAny('KeyD','ArrowRight') ? 1 : 0) - (input.keyAny('KeyA','KeyQ','ArrowLeft') ? 1 : 0) || input.pad?.right || 0;
       const moving = forwardInput !== 0 || rightInput !== 0;
       const sprinting = input.keyAny('ShiftLeft','ShiftRight') && forwardInput > 0 && this.slowTimer <= 0;
       const baseSpeed = this.classData.speed * this.modifiers.speedMul * (sprinting ? 1.48 : 1) * (game.storyMoveSpeedMultiplier?.() ?? 1);
@@ -295,19 +295,23 @@
 
   function enemyMaterials(config, elite = false, boss = false) {
     const baseColor = elite ? 0x704129 : config.color;
+    const light=({archdeacon:0x84e7ee,twin:0xec69cc,confessor:0xff9f3c,hookbearer:0xff8d28,flayed:0xffb656})[config.id]||0xd31f35;
+    const metal=({bell:0xad8555,flayed:0xb99155,archdeacon:0xc79559,grinder:0x9d7763})[config.id]||0x818082;
     return {
-      flesh:new Material({color:baseColor,emissive:elite?0xd27735:config.emissive,pattern:config.pattern,metallic:.08,pulse:elite ? .5 : .15}),
-      fleshDark:new Material({color:0x3e171b,emissive:elite?0x8d3d18:0x2d0008,pattern:2,metallic:.04}),
-      iron:new Material({color:boss?0x2c2c30:0x3d4144,emissive:elite?0xb55b24:0x25030a,pattern:1,metallic:.9,pulse:elite ? .35 : 0}),
-      ironLight:new Material({color:0x6a7275,emissive:elite?0xca7634:0x1b080b,pattern:1,metallic:.95}),
-      bone:new Material({color:0xd0b8a8,emissive:0x1d0806,pattern:0,metallic:.1}),
-      ritual:new Material({color:elite?0x753813:0x5c1019,emissive:elite?0xf2943e:0xd31f35,pattern:3,metallic:.4,pulse:1}),
-      veil:new Material({color:0x5d3153,emissive:0xc84f98,pattern:4,metallic:0,alpha:.56,doubleSided:true,additive:true,depthWrite:false,pulse:1}),
+      flesh:new Material({color:baseColor,emissive:elite?0x994720:config.emissive,pattern:config.pattern,metallic:.08,pulse:elite ? .5 : .15}),
+      fleshDark:new Material({color:0x512029,emissive:elite?0x8d3d18:0x220008,pattern:2,metallic:.04}),
+      iron:new Material({color:boss?0x39383a:0x3e3735,emissive:elite?0x9d5420:0x090507,pattern:6,metallic:.9,pulse:elite ? .35 : 0}),
+      ironLight:new Material({color:metal,emissive:elite?0xb96230:0x11080b,pattern:6,metallic:.95}),
+      bone:new Material({color:0xd0b8a8,emissive:0x251712,pattern:0,metallic:.1}),
+      ritual:new Material({color:elite?0x753813:0x5c1019,emissive:elite?0xf2943e:light,pattern:3,metallic:.4,pulse:1}),
+      veil:new Material({color:0x5d3153,emissive:0x742658,pattern:4,metallic:0,alpha:.56,doubleSided:true,additive:true,depthWrite:false,pulse:1}),
       flash:new Material({color:0xffffff,emissive:0xffffff,pattern:0,metallic:.1,pulse:1.4})
     };
   }
 
+  const contrastPalettes=new WeakMap();
   function highContrastEnemyMaterials(source,elite=false,boss=false){
+    if(contrastPalettes.has(source))return contrastPalettes.get(source);
     // Palette ciblée, stable et mise en cache : seuls les ennemis changent,
     // sans contour en double passe, lumière ni géométrie supplémentaires.
     const colors={
@@ -324,125 +328,428 @@
       }));
     }
     const head=source.bone.clone({color:0xf1d79e,emissive:0x605135,pattern:0,metallic:.08,pulse:0,alpha:1,additive:false,depthWrite:true});
-    return {byMaterial,head,ritual:byMaterial.get(source.ritual)};
+    const result={byMaterial,head,ritual:byMaterial.get(source.ritual)};
+    contrastPalettes.set(source,result);
+    return result;
+  }
+
+  // Un moule par pièce et par contexte WebGL, partagé par toute la horde.
+  // Les coiffes ont leur propre repère, pour suivre exactement la tête visée.
+  const enemyMoulds = new WeakMap();
+  const enemyPalettes = new Map();
+  function palette(config, elite, boss) {
+    const key = config.id + (elite ? ':elite' : '');
+    if (!enemyPalettes.has(key)) enemyPalettes.set(key, enemyMaterials(config,elite,boss));
+    return enemyPalettes.get(key);
+  }
+
+  // Anneaux elliptiques de bas en haut. Les arêtes des brides restent nettes.
+  function sculpt(gl, name, build) {
+    const vertices=[], indices=[];
+    function loft(rows, count=8) {
+      for (let j=1;j<rows.length;j++) {
+        const [y0,r0,d0=r0,x0=0,z0=0]=rows[j-1];
+        const [y1,r1,d1=r1,x1=0,z1=0]=rows[j];
+        const offset=vertices.length/8;
+        for(let i=0;i<=count;i++){
+          const a=i*Math.PI*2/count, s=Math.sin(a), c=Math.cos(a);
+          const nx=(d0+d1)*s*(y1-y0), nz=(r0+r1)*c*(y1-y0);
+          const ny=-(d0+d1)*s*(x1-x0+(r1-r0)*s)-(r0+r1)*c*(z1-z0+(d1-d0)*c);
+          const l=Math.hypot(nx,ny,nz)||1;
+          vertices.push(x0+r0*s,y0,z0+d0*c,nx/l,ny/l,nz/l,i/count,(j-1)/(rows.length-1),
+                        x1+r1*s,y1,z1+d1*c,nx/l,ny/l,nz/l,i/count,j/(rows.length-1));
+          if(i===count)continue;
+          const b=offset+i*2, n=b+2;
+          if(r0)indices.push(b,n,b+1);
+          if(r1)indices.push(b+1,n,n+1);
+        }
+      }
+    }
+    // Câbles facettés, crochets et crans. Le rayon peut varier à chaque point.
+    function wire(path, radius, sides=5) {
+      const first=vertices.length/8;
+      let ux=0,uy=0,uz=1;
+      for(let j=0;j<path.length;j++){
+        const [x,y,z,r=radius]=path[j];
+        const a=path[Math.max(0,j-1)], b=path[Math.min(path.length-1,j+1)];
+        const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
+        const length=Math.hypot(dx,dy,dz);
+        let vx=dy*uz-dz*uy,vy=dz*ux-dx*uz,vz=dx*uy-dy*ux;
+        if(Math.hypot(vx,vy,vz)<.00001){
+          if(Math.abs(dy)>Math.abs(dz)){vx=dy;vy=-dx;vz=0;}
+          else {vx=dz;vy=0;vz=-dx;}
+        }
+        const scale=Math.hypot(vx,vy,vz);
+        vx/=scale;vy/=scale;vz/=scale;
+        ux=(vy*dz-vz*dy)/length;uy=(vz*dx-vx*dz)/length;uz=(vx*dy-vy*dx)/length;
+        for(let i=0;i<sides;i++){
+          const angle=i*Math.PI*2/sides,c=Math.cos(angle),s=Math.sin(angle);
+          const nx=ux*c+vx*s,ny=uy*c+vy*s,nz=uz*c+vz*s;
+          vertices.push(x+r*nx,y+r*ny,z+r*nz,nx,ny,nz,i/sides,j);
+          if(j){
+            const base=first+(j-1)*sides,p=base+i,q=base+(i+1)%sides;
+            if(path[j-1][3]!==0)indices.push(p,q,p+sides);
+            if(r)indices.push(p+sides,q,q+sides);
+          }
+        }
+      }
+    }
+    function ring(x,y,z,rx,ry,r,steps=16) {
+      const path=[];
+      for(let i=0;i<=steps;i++){
+        const a=2*Math.PI*i/steps;
+        path.push([x+rx*Math.cos(a),y+ry*Math.sin(a),z]);
+      }
+      wire(path,r,5);
+    }
+    build(loft,wire,ring);
+    const v=new Float32Array(vertices), i=new Uint16Array(indices);
+    return gl?.createVertexArray ? new E.Mesh(gl,v,i,name) : {name,vertices:v,indices:i,triangles:i.length/3};
   }
 
   function buildEnemyVisual(enemy) {
-    const mesh=enemy.game.renderer.meshes, mat=enemy.materials, p=[];
-    switch(enemy.type){
+    const {renderer}=enemy.game, mesh=renderer.meshes, mat=enemy.materials, p=[];
+    let moulds=enemyMoulds.get(mesh);
+    if(!moulds){moulds=new Map();enemyMoulds.set(mesh,moulds);}
+    const type=enemy.type, sides=[-1,1], unit=[1,1,1], zero=[0,0,0];
+    const add=(shape,material,tag,pos=zero,scale=unit,phase=0)=>{
+      p.push(part(shape,material,pos,zero,scale,tag,phase));
+    };
+    function form(id, build){
+      if(!moulds.has(id)){
+        moulds.set(id,sculpt(renderer.gl,id,build));
+        if(renderer.gl)renderer.currentMesh=null;
+      }
+      return moulds.get(id);
+    }
+    function detail(id,material,build,tag=id,pos=zero,scale=unit,phase=0){
+      add(form(type+'-'+id,build),material,tag,pos,scale,phase);
+    }
+    const mask=()=>form('porcelain-mask',loft=>loft([
+      [-.51,0,0,0,.2],[-.37,.32,.32,0,.08],[-.03,.49,.5],[.23,.46,.45],
+      [.43,.33,.32],[.5,0]
+    ],10));
+    function face(pos,scale,material,features,light){
+      add(mask(),material,'head',pos,scale);
+      if(features)detail('face',mat.iron,features,'face',pos,scale);
+      if(light)detail('iris',mat.ritual,light,'face',pos,scale);
+    }
+    function stitches(loft,wire){
+      wire([[0,-.44,.37],[0,-.18,.48],[0,.08,.51],[0,.3,.43],[0,.46,.2]],.025);
+      for(let i=-2;i<=2;i++){
+        const y=i*.14,z=.507-Math.abs(y)*.29;
+        wire([[-.13,y-.045,z-.05],[0,y,z+.016],[.13,y+.045,z-.05]],.023,4);
+      }
+    }
+    function grille(loft,wire){
+      for(let i=-2;i<=2;i++){
+        const x=i*.14,z=.52-x*x;
+        wire([[x,-.4,z-.14],[x,-.15,z],[x,.21,z],[x*.75,.42,z-.16]],.042);
+      }
+      for(const y of [-.29,.21])wire([[-.46,y,.1],[-.32,y,.43],[0,y,.56],[.32,y,.43],[.46,y,.1]],.052);
+    }
+    function eyes(loft,wire) {
+      for(const s of sides)wire([[s*.08,.05,.534,0],[s*.17,.06,.52,.045],[s*.33,.12,.43,0]]);
+    }
+    function chest(pos,scale,material){
+      add(form('thorax',loft=>loft([[-.5,0],[-.47,.36,.44],[-.24,.29,.35],
+        [.1,.45,.53,0,.04],[.32,.52,.46],[.42,.4,.35],[.5,.21,.23],[.5,0]],10)),material,'torso',pos,scale);
+    }
+    function limbs(arm,leg,material) {
+      for(const s of sides){
+        const [x,y,w,h]=arm;
+        const upper=form('forearm-'+s,loft=>{
+          loft([[-.56,0,0,0,.48],[-.45,.31,.32,0,.41],[-.36,.26,.26,0,.34],[-.21,.43,.42,0,.16],
+            [-.04,.34,.34],[.17,.49,.45],[.36,.5,.5],[.47,.56,.58,-s*.1],[.54,0,0,-s*.12]],7);
+          for(let i=-1;i<=1;i++)loft([[-.63,0,0,i*.19,.73],[-.56,.09,.11,i*.19,.61],[-.47,.12,.13,i*.19,.52]],4);
+        });
+        add(upper,material,s<0?'armL':'armR',[x*s,y,0],[w,h,w]);
+        if(leg){
+          const [lx,ly,lw,lh]=leg;
+          const lower=form('greave',loft=>loft([
+            [-.5,0],[-.5,.42,.73,0,.22],[-.4,.42,.73,0,.22],[-.29,.31,.31],
+            [-.07,.41,.42],[.04,.45,.48,0,.07],[.28,.51,.51],[.5,.48,.45],[.5,0]
+          ],7));
+          add(lower,mat.iron,s<0?'legL':'legR',[lx*s,ly,0],[lw,lh,lw]);
+        }
+      }
+    }
+    switch(type){
       case 'sutured':
-        p.push(part(mesh.cube,mat.flesh,[0,1.05,0],[0,0,0],[.78,1.05,.46],'torso'));
-        p.push(part(mesh.sphere8,mat.flesh,[0,1.83,0],[0,0,0],[.62,.7,.58],'head'));
-        p.push(part(mesh.cylinder6,mat.flesh,[-.55,1.08,0],[0,0,.08],[.28,.95,.28],'armL'));
-        p.push(part(mesh.cylinder6,mat.flesh,[.55,1.08,0],[0,0,-.08],[.28,.95,.28],'armR',Math.PI));
-        p.push(part(mesh.cylinder6,mat.flesh,[-.24,.42,0],[0,0,0],[.3,.86,.3],'legL'));
-        p.push(part(mesh.cylinder6,mat.flesh,[.24,.42,0],[0,0,0],[.3,.86,.3],'legR',Math.PI));
-        for(let s=-1;s<=1;s++) p.push(part(mesh.cube,mat.ironLight,[s*.18,1.2,.25],[0,0,s*.25],[.04,.32,.05],'stitch'));
+        chest([0,1.05,0],[.83,1.08,.54],mat.flesh);
+        face([0,1.83,0],[.62,.7,.58],mat.bone,stitches);
+        limbs([.48,1.07,.29,.96],[.2,.42,.31,.84],mat.fleshDark);
+        detail('straps',mat.ironLight,(loft,wire)=>{
+          for(const s of sides){
+            wire([[s*.26,.78,.08],[s*.29,1.22,.25],[s*.31,1.5,.15],[s*.28,1.51,-.14],[s*.24,.86,-.16]],.045);
+            wire([[s*.27,.88,.17],[0,.94,.22],[s*.32,1.29,.21],[s*.37,1.47,.1]],.033,4);
+            wire([[s*.15,1.43,.22],[s*.33,1.61,.12],[s*.28,1.75,0]],.031,5);
+            loft([[1.35,.2,.2,s*.47],[1.49,.18,.2,s*.46],[1.59,0,0,s*.39]],7);
+          }
+        });
+        detail('throat',mat.ritual,(loft,wire)=>wire([[0,.95,.18],[0,1.2,.3],[0,1.46,.17]],.028));
         break;
       case 'hookbearer':
-        p.push(part(mesh.cylinder8,mat.flesh,[0,1.28,0],[0,0,0],[.78,1.6,.58],'torso'));
-        p.push(part(mesh.sphere8,mat.flesh,[0,2.18,0],[0,0,0],[.55,.65,.52],'head'));
-        p.push(part(mesh.cube,mat.iron,[0,2.18,.08],[0,0,0],[.72,.78,.63],'cage'));
-        p.push(part(mesh.cylinder6,mat.flesh,[-.57,1.25,0],[0,0,.14],[.22,1.4,.22],'armL'));
-        p.push(part(mesh.cylinder6,mat.flesh,[.57,1.25,0],[0,0,-.14],[.22,1.4,.22],'armR',Math.PI));
-        p.push(part(mesh.cone8,mat.iron,[-.7,.42,.02],[0,0,.25],[.35,1.25,.35],'hookL'));
-        p.push(part(mesh.cone8,mat.iron,[.7,.42,.02],[0,0,-.25],[.35,1.25,.35],'hookR'));
-        p.push(part(mesh.cylinder6,mat.flesh,[-.24,.45,0],[0,0,0],[.25,.95,.25],'legL'));
-        p.push(part(mesh.cylinder6,mat.flesh,[.24,.45,0],[0,0,0],[.25,.95,.25],'legR',Math.PI));
+        chest([0,1.28,0],[.85,1.55,.65],mat.fleshDark);
+        face([0,2.18,0],[.55,.65,.52],mat.ironLight,grille,eyes);
+        limbs([.56,1.26,.24,1.42],[.21,.45,.27,.9],mat.flesh);
+        detail('hook',mat.ironLight,(loft,wire)=>{
+          wire([[-.33,1.68,-.1],[-.6,2.56,-.1],[-1.17,2.87,.12],[-1.24,2.53,.1]],.082);
+          wire([[-1.24,2.55,.1,.049],[-1.32,2.32,.09,.08],[-1.28,2.1,.08,.102],
+            [-1.12,2.02,.08,.08],[-.98,2.13,.09,.045],[-.96,2.32,.1,0]]);
+          for(const s of sides){
+            wire([[s*.16,.67,.2],[s*.33,1.35,.2],[s*.44,1.83,.07],[s*.3,1.98,-.28]],.062);
+            wire([[s*.36,1.64,.18],[s*.19,1.5,.35],[0,1.47,.39]],.046);
+            loft([[1.67,.26,.27,s*.54],[1.89,.2,.24,s*.53],[2,0,0,s*.43]],6);
+          }
+        });
+        detail('chain',mat.iron,(loft,wire,ring)=>{
+          for(let i=0;i<5;i++)ring(.58,.62-i*.1,.14,.065,.09,.018,8);
+          wire([[.58,.22,.14],[.7,.09,.23],[.83,.16,.28],[.85,.36,.3,0]],.064);
+        });
         break;
       case 'cherub':
-        p.push(part(mesh.sphere8,mat.flesh,[0,0,0],[0,0,0],[.7,.65,.62],'body'));
-        p.push(part(mesh.sphere8,mat.flesh,[0,.48,.08],[0,0,0],[.52,.52,.5],'head'));
-        p.push(part(mesh.prism,mat.fleshDark,[-.62,.08,0],[0,.2,.4],[.95,.65,.18],'wingL'));
-        p.push(part(mesh.prism,mat.fleshDark,[.62,.08,0],[0,-.2,-.4],[.95,.65,.18],'wingR',Math.PI));
-        p.push(part(mesh.cone6,mat.bone,[-.2,-.52,.04],[0,0,.1],[.18,.65,.18],'legL'));
-        p.push(part(mesh.cone6,mat.bone,[.2,-.52,.04],[0,0,-.1],[.18,.65,.18],'legR'));
-        p.push(part(mesh.cone6,mat.bone,[0,.48,-.4],[Math.PI/2,0,0],[.14,.55,.14],'spine'));
+        add(mesh.sphere6,mat.flesh,'body',zero,[.7,.65,.62]);
+        face([0,.48,.08],[.52,.52,.5],mat.bone,(loft,wire)=>{
+          for(const s of sides)loft([[-.1,0,0,s*.2,.45],[.08,.16,.08,s*.2,.44],[.21,0,0,s*.2,.43]],7);
+          wire([[0,-.43,.34],[0,-.23,.46]],.095);
+        });
+        for(const s of sides){
+          detail('wing'+s,mat.fleshDark,loft=>{
+            for(let i=0;i<3;i++){
+              const x=s*(.24+i*.32), y=[.33,.68,.76][i];
+              loft([[-.3-i*.1,0,0,x+s*.16],[0,.22,.05,x],[y*.75,.2,.033,x],[y,0,0,x+s*.06]],5);
+            }
+          },s<0?'wingL':'wingR',[s*.19,.08,0]);
+        }
+        detail('relic',mat.ironLight,(loft,wire,ring)=>{
+          ring(0,.41,-.14,.51,.5,.05);
+          for(const s of sides)wire([[s*.17,-.21,.19],[s*.3,.02,.15],[s*.38,.24,.14],[s*.2,.36,.1]],.036);
+          for(let i=0;i<8;i++){
+            const a=i*Math.PI/4;
+            wire([[0,.41,-.15],[.51*Math.sin(a),.41+.5*Math.cos(a),-.15]],.023,4);
+          }
+          loft([[-.74,0],[-.35,.14],[-.29,.24],[-.22,.24],[0,.27]]);
+        });
         break;
       case 'confessor':
-        p.push(part(mesh.cone8,mat.iron,[0,.82,0],[0,0,Math.PI],[1.05,1.7,.8],'robe'));
-        p.push(part(mesh.cylinder8,mat.iron,[0,1.72,0],[0,0,0],[.72,.85,.62],'torso'));
-        p.push(part(mesh.sphere8,mat.flesh,[0,2.28,0],[0,0,0],[.5,.6,.46],'head'));
-        p.push(part(mesh.cube,mat.ironLight,[0,2.28,.16],[0,0,0],[.62,.72,.36],'mask'));
-        for(let s=-2;s<=2;s++) p.push(part(mesh.cylinder6,mat.ritual,[s*.11,2.28,.38],[Math.PI/2,0,0],[.035,.28,.035],'grille'));
-        p.push(part(mesh.cone6,mat.bone,[-.68,1.78,0],[0,0,.8],[.26,.8,.26],'shoulderL'));
-        p.push(part(mesh.cone6,mat.bone,[.68,1.78,0],[0,0,-.8],[.26,.8,.26],'shoulderR'));
+        detail('robe',mat.fleshDark,loft=>{
+          loft([[.02,.62,.47],[.16,.6,.44],[1.15,.33,.28],[1.82,.38,.34]],12);
+          for(const s of sides)loft([[.03,0,0,s*.37,.42],[.65,.18,.1,s*.31,.33],[1.98,.12,.11,s*.25,.24]],5);
+        });
+        chest([0,1.72,0],[.91,.85,.66],mat.iron);
+        face([0,2.28,0],[.5,.6,.46],mat.fleshDark,
+          (loft,wire)=>wire([[-.42,.06,.3],[0,.08,.47],[.42,.06,.3]],.08),
+          (loft,wire)=>wire([[-.28,.075,.49,0],[0,.082,.55,.055],[.28,.075,.49,0]]));
+        detail('mitre',mat.flesh,loft=>loft([[1.97,.34,.3],[2.21,.28,.24],[2.4,.25,.23],[3.1,0]],7));
+        detail('oblation',mat.bone,(loft,wire)=>{
+          for(const s of sides){
+            wire([[s*.28,.14,.47],[s*.29,1.33,.42],[s*.22,1.97,.35]],.044);
+            wire([[s*.56,1.02,.08],[s*.54,1.44,.17],[s*.44,1.94,.18]],.085);
+            wire([[s*.64,1.92,.1],[s*.28,1.73,.34],[0,1.44,.39]],.027);
+            loft([[1.59,0,0,s*.72],[1.88,.29,.29,s*.52],[2.17,0,0,s*.4]],6);
+          }
+        });
         break;
+
       case 'grinder':
-        p.push(part(mesh.cube,mat.iron,[0,1.45,0],[0,0,0],[1.65,1.65,1.2],'torso'));
-        p.push(part(mesh.sphere8,mat.flesh,[0,2.45,.05],[0,0,0],[.72,.7,.66],'head'));
-        p.push(part(mesh.cube,mat.ironLight,[0,2.42,.28],[0,0,0],[.86,.48,.58],'mask'));
-        p.push(part(mesh.cylinder8,mat.iron,[-1.05,1.35,0],[0,0,.18],[.62,1.65,.62],'armL'));
-        p.push(part(mesh.cylinder8,mat.iron,[1.05,1.35,0],[0,0,-.18],[.62,1.65,.62],'armR',Math.PI));
-        p.push(part(mesh.cylinder8,mat.flesh,[-.48,.5,0],[0,0,0],[.55,1,.55],'legL'));
-        p.push(part(mesh.cylinder8,mat.flesh,[.48,.5,0],[0,0,0],[.55,1,.55],'legR',Math.PI));
-        p.push(part(mesh.torusLow,mat.ritual,[0,1.42,.72],[Math.PI/2,0,0],[1.45,1.45,1.45],'wheel'));
-        for(let s=0;s<6;s++){const a=s/6*Math.PI*2;p.push(part(mesh.cone6,mat.bone,[Math.cos(a)*.72,1.42+Math.sin(a)*.72,.82],[0,0,-a+Math.PI/2],[.15,.62,.15],'wheelSpike',a));}
+        chest([0,1.45,0],[1.65,1.65,1.2],mat.fleshDark);
+        limbs([.99,1.35,.67,1.65],[.42,.5,.56,1],mat.flesh);
+        face([0,2.45,.05],[.72,.7,.66],mat.ironLight,grille,eyes);
+        detail('saw',mat.ironLight,(loft,wire,ring)=>{
+          ring(0,0,0,.49,.49,.126,24);
+          for(let i=0;i<18;i++){
+            const a=i*Math.PI/9;
+            wire([[.5*Math.cos(a),.5*Math.sin(a),0,.1],
+              [.62*Math.cos(a+.06),.62*Math.sin(a+.06),0,.076],
+              [.71*Math.cos(a+.21),.71*Math.sin(a+.21),0,0]],.05,4);
+          }
+        },'wheel',[0,2.45,.05]);
+        detail('harness',mat.iron,(loft,wire)=>{
+          for(const s of sides){
+            wire([[s*.54,.76,.14],[s*.52,1.7,.54],[s*.83,2.22,.21],[s*.76,2.16,-.3],[s*.46,.87,-.33]],.122,6);
+            loft([[1.83,.41,.42,s*1.03],[2.12,.41,.42,s*1.01],[2.26,0,0,s*.92]]);
+          }
+          loft([[.79,.65,.56],[1.15,.84,.63],[1.23,.84,.63],[1.24,.62,.44]],12);
+        });
+        detail('grind',mat.ritual,(loft,wire,ring)=>ring(0,1.48,.67,.29,.29,.055));
         break;
       case 'flayed':
-        p.push(part(mesh.cylinder8,mat.flesh,[0,1.25,0],[0,0,0],[.96,1.5,.72],'torso'));
-        p.push(part(mesh.sphere8,mat.flesh,[0,2.18,0],[0,0,0],[.58,.64,.54],'head'));
-        p.push(part(mesh.cube,mat.iron,[0,1.42,.47],[0,0,0],[1.15,1.55,.28],'reliquary'));
-        p.push(part(mesh.torusLow,mat.ritual,[0,1.46,.66],[Math.PI/2,0,0],[1.15,1.15,1.15],'core'));
-        p.push(part(mesh.cylinder6,mat.flesh,[-.7,1.2,0],[0,0,.16],[.28,1.35,.28],'armL'));
-        p.push(part(mesh.cylinder6,mat.flesh,[.7,1.2,0],[0,0,-.16],[.28,1.35,.28],'armR',Math.PI));
-        p.push(part(mesh.prism,mat.bone,[-.82,.62,.12],[0,0,.26],[.24,1.35,.16],'bladeL'));
-        p.push(part(mesh.prism,mat.bone,[.82,.62,.12],[0,0,-.26],[.24,1.35,.16],'bladeR'));
-        p.push(part(mesh.cylinder6,mat.flesh,[-.3,.45,0],[0,0,0],[.34,.92,.34],'legL'));
-        p.push(part(mesh.cylinder6,mat.flesh,[.3,.45,0],[0,0,0],[.34,.92,.34],'legR',Math.PI));
+        chest([0,1.25,0],[.96,1.5,.72],mat.flesh);
+        face([0,2.18,0],[.58,.64,.54],mat.bone,stitches);
+        limbs([.7,1.2,.3,1.35],[.26,.45,.34,.9],mat.fleshDark);
+        detail('reliquary',mat.iron,(loft,wire)=>{
+          loft([[.47,0,0,0,.47],[.72,.71,.18,0,.47],[1.88,.74,.18,0,.47],[1.94,0,0,0,.47]],6);
+          for(const s of sides)loft([[1.5,.33,.31,.74*s],[1.8,.29,.32,.71*s],[2,0,0,.57*s]]);
+        });
+        detail('lancets',mat.ironLight,(loft,wire)=>{
+          for(let i=-1;i<=1;i++){
+            const x=i*.34,y=i===0?1.83:1.62;
+            wire([[x-.16,.73,.664],[x-.16,y-.2,.664],[x,y,.664],[x+.16,y-.2,.664],[x+.16,.73,.664]],.033);
+          }
+          for(const y of [.72,1.88])wire([[-.59,y,.61],[0,y,.7],[.59,y,.61]],.036);
+        });
+        detail('seal',mat.ritual,(loft,wire)=>wire([[0,.71,.69,0],[0,1.4,.69,.058],[0,1.79,.69,0]]));
         break;
       case 'bell':
-        p.push(part(mesh.cone8,mat.iron,[0,1.15,0],[0,0,Math.PI],[1.55,2.25,1.55],'bell'));
-        p.push(part(mesh.torusLow,mat.ritual,[0,.12,0],[0,0,0],[2.3,2.3,2.3],'bellRim'));
-        p.push(part(mesh.sphere8,mat.flesh,[0,2.32,0],[0,0,0],[.66,.74,.62],'head'));
-        p.push(part(mesh.cylinder6,mat.bone,[0,.35,0],[0,0,0],[.32,.9,.32],'clapper'));
-        for(let s=0;s<4;s++){const a=s/4*Math.PI*2;p.push(part(mesh.cone6,mat.bone,[Math.cos(a)*.7,2.45,Math.sin(a)*.7],[0,0,a],[.22,.9,.22],'crown',a));}
+        face([0,2.32,0],[.66,.74,.62],mat.ironLight);
+        detail('bell',mat.iron,loft=>loft([
+          [.28,.69,.51],[.64,.52,.45],[1.13,.45,.37],[1.25,.84,.81],
+          [1.32,.82,.8],[1.58,.58,.56],[2.04,.49,.48],[2.2,.35,.34],[2.22,0]
+        ],16));
+        detail('rim',mat.ironLight,(loft,wire,ring)=>{
+          for(const [y,r] of [[1.24,.86],[1.58,.61],[2.04,.52]])loft([[y-.05,r-.07],[y,r],[y+.06,r-.04]],16);
+          for(const s of sides){
+            wire([[s*.58,.35,0],[s*.87,1.54,0],[s*.69,2.34,0],[s*.22,2.23,0]],.058);
+            ring(s*.74,1.83,0,.15,.25,.032,10);
+          }
+          for(let i=0;i<8;i++){
+            const path=[];
+            for(const [da,r,y] of [[-.36,.59,1.58],[-.36,.55,1.85],[0,.52,2],[.36,.55,1.85],[.36,.59,1.58]]){
+              const a=i*Math.PI/4+da;
+              path.push([Math.sin(a)*r,y,Math.cos(a)*r]);
+            }
+            wire(path,.024,4);
+          }
+        },'bell');
+        detail('fangs',mat.bone,loft=>{
+          for(let i=-3;i<=3;i++){
+            const x=i*.098,z=.55-i*i*.011;
+            loft([[.91+Math.abs(x)*.33,0,0,x,z],[1.17,.056,.06,x,z],[1.24,.05,.08,x,z]],5);
+            loft([[.62,.052,.045,x,z],[.83+Math.abs(x)*.33,0,0,x,z+.032]],5);
+          }
+        },'bell');
+        detail('maw',mat.flesh,(loft,wire,ring)=>{
+          ring(0,.91,.445,.37,.31,.051);
+          loft([[.18,0],[.32,.11],[.94,.04,.05,0,.5],[1.2,.025,.02,0,.5]]);
+        },'clapper');
         break;
       case 'twin':
-        p.push(part(mesh.cylinder8,mat.flesh,[0,1.12,0],[0,0,0],[.58,1.35,.46],'torso'));
-        p.push(part(mesh.sphere8,mat.flesh,[0,1.92,0],[0,0,0],[.48,.55,.43],'head'));
-        p.push(part(mesh.prism,mat.veil,[0,1.7,-.22],[0,0,Math.PI],[1.15,1.8,.16],'veil'));
-        p.push(part(mesh.cylinder6,mat.flesh,[-.42,1.05,0],[0,0,.18],[.17,1.1,.17],'armL'));
-        p.push(part(mesh.cylinder6,mat.flesh,[.42,1.05,0],[0,0,-.18],[.17,1.1,.17],'armR',Math.PI));
-        p.push(part(mesh.prism,mat.ritual,[-.62,.72,.08],[0,0,.35],[.18,1.35,.13],'bladeL'));
-        p.push(part(mesh.prism,mat.ritual,[.62,.72,.08],[0,0,-.35],[.18,1.35,.13],'bladeR'));
-        p.push(part(mesh.cylinder6,mat.flesh,[-.2,.42,0],[0,0,0],[.21,.86,.21],'legL'));
-        p.push(part(mesh.cylinder6,mat.flesh,[.2,.42,0],[0,0,0],[.21,.86,.21],'legR',Math.PI));
+        chest([0,1.12,0],[.58,1.35,.46],mat.fleshDark);
+        face([0,1.92,0],[.48,.55,.43],mat.bone,(loft,wire)=>{
+          wire([[0,-.46,.36,0],[0,.05,.5,.054],[0,.38,.35,.12],[0,.49,.12,0]]);
+          eyes(loft,wire);
+        });
+        limbs([.4,1.05,.17,1.1],[.18,.42,.21,.84],mat.flesh);
+        for(const s of sides){
+          detail('dagger'+s,mat.ritual,loft=>loft([
+            [-.89,0,0,s*.45,1.3],[-.73,.4,.18,s*.74,1.18],[-.49,.28,.21,0,.53],[-.38,0,0,0,.32]
+          ],4),s<0?'armL':'armR',[s*.4,1.05,0],[.17,1.1,.17]);
+        }
+        detail('veil',mat.flesh,loft=>{
+          for(const s of sides)for(let i=0;i<3;i++){
+            const x=s*(.38+i*.12);
+            loft([[.3+i*.14,0,0,x*1.3,-.56],[1.36,.17,.1,x,-.38+i*.14],
+              [1.86,.11,.14,s*.29,i*.1-.18],[2.13,.16,.14,s*.13],[2.24,0]],5);
+          }
+        });
         break;
       case 'choir':
-        p.push(part(mesh.sphere12,mat.veil,[0,0,0],[0,0,0],[1.45,1.7,1.35],'core'));
-        for(let s=0;s<6;s++){const a=s/6*Math.PI*2;p.push(part(mesh.sphere8,s%2?mat.flesh:mat.bone,[Math.cos(a)*.78,Math.sin(a*2)*.35,Math.sin(a)*.78],[0,a,0],[.42,.5,.38],'choirHead',a));}
-        p.push(part(mesh.torus,mat.ritual,[0,0,0],[0,0,0],[2.1,2.1,2.1],'halo'));
+        for(let i=0;i<6;i++){
+          const a=i*Math.PI/3;
+          // Masque évidé au niveau de la bouche, sans passe supplémentaire par voix.
+          const voice=form('choir-voice',loft=>{
+            loft([[-.5,0],[-.41,.29,.26],[-.23,.38,.28],[-.09,.45,.45],
+              [.04,.49,.5],[.13,.45,.42],[.22,.46,.48],[.42,.3,.28],[.52,0]],10);
+            loft([[-.18,0,0,0,.49],[.01,.094,.1,0,.51],[.23,0,0,0,.43]],5);
+          });
+          add(voice,i%2?mat.flesh:mat.bone,'choirHead',[Math.cos(a)*.78,Math.sin(a*2)*.35,Math.sin(a)*.78],[.42,.5,.38],a);
+        }
+        detail('choir-nerve',mat.ironLight,(loft,wire,ring)=>{
+          for(let i=0;i<10;i++){
+            const a=i*Math.PI/5,x=Math.sin(a),z=Math.cos(a);
+            wire([[x*.52,-1.23,z*.44,0],[z*.35,-.73,x*.35],[x*.45,-.3,z*.45],[x*.78,.24,z*.66],[x*.27,.59,z*.28]],.049);
+          }
+          ring(0,.04,0,1.03,1.04,.045,24);
+        },'halo');
+        detail('choir-heart',mat.ritual,(loft,wire,ring)=>ring(0,0,0,.41,.52,.07));
+        add(mesh.sphere12,mat.veil,'core',zero,[1.45,1.7,1.35]);
         break;
       case 'gatekeeper':
-        p.push(part(mesh.cube,mat.iron,[0,2.05,0],[0,0,0],[2.35,2.6,1.55],'torso'));
-        p.push(part(mesh.sphere12,mat.flesh,[0,3.62,.08],[0,0,0],[1.05,1.08,.92],'head'));
-        p.push(part(mesh.cube,mat.ironLight,[0,3.58,.39],[0,0,0],[1.22,.72,.7],'mask'));
-        p.push(part(mesh.cylinder8,mat.iron,[-1.65,1.95,0],[0,0,.15],[.82,2.7,.82],'armL'));
-        p.push(part(mesh.cylinder8,mat.iron,[1.65,1.95,0],[0,0,-.15],[.82,2.7,.82],'armR',Math.PI));
-        p.push(part(mesh.cylinder8,mat.iron,[-.7,.62,0],[0,0,0],[.78,1.25,.78],'legL'));
-        p.push(part(mesh.cylinder8,mat.iron,[.7,.62,0],[0,0,0],[.78,1.25,.78],'legR',Math.PI));
-        p.push(part(mesh.torus,mat.ritual,[0,2.08,.9],[Math.PI/2,0,0],[2.15,2.15,2.15],'core'));
-        for(let s=0;s<9;s++){const a=(s/8-.5)*Math.PI*1.25;p.push(part(mesh.cone6,mat.bone,[Math.sin(a)*1.05,4.45-Math.abs(a)*.18,Math.cos(a)*.35],[0,0,-a],[.23,1.35,.23],'crown',a));}
-        p.push(part(mesh.cube,mat.iron,[-1.62,3.02,0],[0,0,.38],[1.25,.52,1.5],'shoulderL'));
-        p.push(part(mesh.cube,mat.iron,[1.62,3.02,0],[0,0,-.38],[1.25,.52,1.5],'shoulderR'));
+        chest([0,2.05,0],[2.35,2.6,1.55],mat.iron);
+        limbs([1.54,1.95,.87,2.7],[.61,.62,.78,1.24],mat.ironLight);
+        face([0,3.62,.08],[1.05,1.08,.92],mat.iron,(loft,wire,ring)=>{
+          grille(loft,wire);
+          ring(0,.1,.54,.24,.21,.062);
+        },(loft,wire,ring)=>{
+          ring(0,.1,.57,.135,.117,.05);
+          wire([[0,-.02,.58,0],[0,.12,.58,.103],[0,.23,.58,0]]);
+        });
+        detail('crown',mat.ironLight,(loft,wire)=>{
+          for(const s of sides){
+            wire([[s*.25,3.9,.05,.22],[s*.86,3.98,.02,.2],[s*1.24,4.14,.06,.24],
+              [s*1.29,4.41,.14,.21],[s*.87,4.98,.35,0]],.12,6);
+            wire([[s*.53,3.06,0],[s*.54,3.6,.01],[s*.4,4.19,.08,0]],.09);
+          }
+          loft([[3.08,.033,.062,0,.62],[4.02,.055,.084,0,.57],[4.38,0,0,0,.49]],4);
+        });
+        detail('pauldrons',mat.iron,(loft,wire)=>{
+          for(const s of sides){
+            for(let i=0;i<3;i++){
+              const x=s*(1.25+i*.23),y=3.63-.15*i;
+              loft([[y-.63,.46,.74,x],[y-.4,.47,.74,x],[y-.2,.4,.6,x],[y,0,0,x-.12*s]],10);
+              wire([[x,y-.27,.3,.14],[x+s*.21,y+.3,.31,0]]);
+            }
+          }
+        });
+        detail('breastplate',mat.ironLight,(loft,wire,ring)=>{
+          for(const s of sides){
+            wire([[s*.82,1.01,.34],[s*.75,2.04,.74],[s*1.13,2.95,.49],[s*.56,3.25,.25]],.114);
+            wire([[s*.75,1.61,.62],[s*.58,2.56,.74],[s*.41,2.94,.76],[0,2.71,.89]],.088);
+          }
+          ring(0,1.83,.85,.58,.54,.105,18);
+        });
+        detail('bars',mat.ritual,(loft,wire,ring)=>{
+          for(let i=-2;i<=2;i++){
+            const x=i*.164;
+            wire([[x,1.66,.94,0],[x,2.4,.91,.047],[x,2.69,.88,0]]);
+          }
+          ring(0,1.81,.94,.33,.31,.043);
+        });
+        for(const s of sides){
+          detail('gauntlet'+s,mat.iron,(loft,wire)=>{
+            loft([[-.48,.5,.75,0,.4],[-.37,.68,.77,0,.42],[-.21,.57,.66,0,.31],[-.18,.43,.43,0,.18]]);
+            for(let i=-1;i<=1;i++)wire([[s*.57,-.3,i*.42+.39,.15],[s*1.34,-.6,i*.42+.65,0]]);
+          },s<0?'armL':'armR',[1.54*s,1.95,0],[.87,2.7,.87]);
+        }
         break;
       case 'archdeacon':
-        p.push(part(mesh.sphere12,mat.veil,[0,.1,0],[0,0,0],[1.35,1.55,1.15],'core'));
-        p.push(part(mesh.cylinder8,mat.flesh,[0,.55,0],[0,0,0],[.82,1.5,.66],'torso'));
-        p.push(part(mesh.sphere8,mat.flesh,[0,1.55,.04],[0,0,0],[.7,.76,.62],'head'));
-        p.push(part(mesh.cube,mat.ironLight,[0,1.52,.33],[0,0,0],[.88,.7,.42],'mask'));
-        p.push(part(mesh.torus,mat.ritual,[0,.35,.78],[Math.PI/2,0,0],[1.85,1.85,1.85],'halo'));
-        for(let s=0;s<8;s++){
-          const a=s/8*Math.PI*2;
-          p.push(part(mesh.cylinder6,s%2?mat.fleshDark:mat.ritual,[Math.cos(a)*1.12,.15+Math.sin(a*2)*.38,Math.sin(a)*.82],[a*.22,0,a],[.13,1.45,.13],'nerve',a));
+        chest([0,.55,0],[.82,1.5,.66],mat.fleshDark);
+        limbs([.62,.63,.24,1.45],null,mat.flesh);
+        face([0,1.55,.04],[.7,.76,.62],mat.bone,(loft,wire)=>{
+          for(const s of sides)wire([[s*.04,.12,.53,0],[s*.19,.07,.49,.09],[s*.38,.01,.34,0]]);
+          wire([[-.21,-.3,.34],[0,-.23,.47],[.21,-.3,.34]],.034);
+        },eyes);
+        detail('cope',mat.bone,loft=>{
+          for(const s of sides)for(let i=0;i<4;i++){
+            const x=s*(.25+i*.18);
+            loft([[-1.42+Math.sin(i*4)*.5,0,0,x*2,-.44],[.32,.19,.09,x*1.34,-.08+i*.1],
+              [.92,.19,.138,x,.11+i*.07],[1.26,.14,.11,s*.25,.15],[1.44,0,0,s*.14]],6);
+          }
+        });
+        detail('diadem',mat.ironLight,(loft,wire,ring)=>{
+          ring(0,1.55,-.18,.58,.59,.071,20);
+          ring(0,1.55,-.19,1.17,1.21,.033,24);
+          for(let i=-4;i<=4;i++){
+            const x=Math.sin(i*.48),y=Math.cos(i*.48);
+            wire([[x*.52,1.55+y*.52,-.14,.06],[x*1.18,1.55+y*1.18,-.21,.041],[x*1.5,1.55+y*1.5,-.3,0]]);
+          }
+          ring(0,1.11,.36,.15,.19,.039);
+          wire([[0,-1.05,.48,0],[0,.61,.41,.071],[0,1,.41,.042]]);
+        });
+        for(const s of sides){
+          for(let i=0;i<3;i++){
+            detail('tendon'+s+'-'+i,i===1?mat.flesh:mat.ironLight,(loft,wire)=>{
+              for(let j=0;j<3;j++){
+                const y=i*.65+j*.25,z=(j-1)*.39;
+                wire([[0,0,0],[s*.56,-.44+y*.24,z],[s*1.23,-.88+y*.64,z+.16],
+                  [s*1.71,-.63+y,z],[s*1.83,.17+y*.85,z-.15],[s*(1.89+j*.21),.55+y,z*.65,0]],j===1?.049:.028);
+                wire([[0,-.48,0],[s*.34,-.93,z],[s*.47,-1.67,z-.1],[s*(.22+i*.18),-2.27+y*.27,z],[s*.82,-2.62+y*.3,z+.41,0]],.029);
+              }
+            },'nerve',[s*.24,1.34,-.22],unit,s*(i+1));
+          }
         }
-        p.push(part(mesh.cylinder6,mat.flesh,[-.72,.72,0],[0,0,.36],[.22,1.45,.22],'armL'));
-        p.push(part(mesh.cylinder6,mat.flesh,[.72,.72,0],[0,0,-.36],[.22,1.45,.22],'armR',Math.PI));
-        for(let s=0;s<7;s++){
-          const a=(s/6-.5)*Math.PI*1.15;
-          p.push(part(mesh.cone6,mat.bone,[Math.sin(a)*.78,2.35-Math.abs(a)*.1,Math.cos(a)*.24],[0,0,-a],[.16,.9,.16],'crown',a));
-        }
+        add(mesh.sphere12,mat.veil,'core',[0,.1,0],[1.35,1.55,1.15]);
         break;
     }
     return p;
@@ -485,7 +792,7 @@
       this.speed=this.config.speed*game.difficulty.speed*(game.currentModifier?.enemySpeed||1)*(this.elite?1.1:1);
       this.radius=this.config.radius*(this.elite?1.08:1);
       this.height=this.config.height*(this.elite?1.08:1);
-      this.materials=enemyMaterials(this.config,this.elite,this.boss);
+      this.materials=palette(this.config,this.elite,this.boss);
       this.contrastMaterials=null;
       this.parts=buildEnemyVisual(this);
       this.headParts=this.parts.filter(part=>part.tag==='head'||part.tag==='choirHead');
@@ -543,7 +850,12 @@
       const dir=distanceXZ>.001?toPlayer.clone().normalizeXZ():new Vec3(0,0,1);
       const slow=this.slowTimer>0?1-this.slowAmount:1;
       const buff=this.buffTimer>0?1.25:1;
-      const moveSpeed=this.speed*slow*buff*(this.boss&&this.health/this.maxHealth<.33?1.28:1);
+      let moveSpeed=this.speed*slow*buff*(this.boss&&this.health/this.maxHealth<.33?1.28:1);
+      if(this.game.currentModifier?.id==='vigil' && !this.boss && !this.config.flying && this.state==='seek'){
+        // Le regard agit sur la poursuite, jamais sur une charge déjà annoncée.
+        const facing=-dir.dot(this.game.camera.forward);
+        moveSpeed*=facing>.86 ? .65 : facing<-.5 ? 1.24 : 1;
+      }
 
       if(this.soundTimer<=0 && distanceXZ<18){
         this.soundTimer=randRange(4,9);
@@ -902,32 +1214,60 @@
       this.rootTransform.rotation.set(0,this.yaw,0);
       this.rootTransform.scale.set(scale,scale,scale);
       this.rootTransform.updateMatrix();
-      const walk=Math.sin(this.age*(this.type==='grinder'?4:7)+this.position.x*.2);
+      const secondary=settings.reducedMotion ? .25 : 1;
+      const stride=clamp(Math.hypot(this.velocity.x,this.velocity.z)/this.speed,0,1);
+      const walk=Math.sin(this.age*(this.type==='grinder'||this.boss?4:7))*stride;
+      const slam=this.state==='slamWindup'?clamp(1-this.stateTimer/.9,0,1):0;
+      const rush=this.state==='windup'?clamp(1-this.stateTimer/.85,0,1):
+        this.state==='lungeWindup'?clamp(1-this.stateTimer/.48,0,1):
+        this.state==='charge'||this.state==='lunge'?1:0;
+      const cast=this.type==='archdeacon'?clamp(1-this.abilityTimer/.95,0,1):0;
+      const strike=slam?slam*2.35:rush?rush*1.35:this.attackPulse*.93+cast*1.14;
       for(const p of this.parts){
         // Rebuild the pose from its authored proportions: drawing must not
         // accumulate breathing scale or depend on frame rate / paused frames.
         p.position.copy(p.basePosition);p.rotation.copy(p.baseRotation);p.scale.copy(p.baseScale);
-        if(p.tag==='legL')p.rotation.x+=walk*.48;
-        else if(p.tag==='legR')p.rotation.x-=walk*.48;
-        else if(p.tag==='armL')p.rotation.x-=walk*.38+this.attackPulse*.65;
-        else if(p.tag==='armR')p.rotation.x+=walk*.38+this.attackPulse*.65;
-        else if(p.tag==='head')p.rotation.y+=Math.sin(this.age*1.4+p.phase)*.12;
-        else if(p.tag==='wingL')p.rotation.z+=Math.sin(this.age*11)*.55;
-        else if(p.tag==='wingR')p.rotation.z-=Math.sin(this.age*11)*.55;
-        else if(p.tag==='wheel'||p.tag==='core')p.rotation.z+=time*(this.type==='gatekeeper'?1.2:2.4);
-        else if(p.tag==='wheelSpike'){const a=p.phase+time*2.4;p.position.x=Math.cos(a)*.72;p.position.y=1.42+Math.sin(a)*.72;p.rotation.z=-a+Math.PI/2;}
-        else if(p.tag==='bell')p.rotation.z+=Math.sin(this.age*4)*.06*this.attackPulse;
-        else if(p.tag==='clapper')p.rotation.z+=Math.sin(this.age*5)*.35*this.attackPulse;
+        if(p.tag==='legL'||p.tag==='legR'||p.tag==='armL'||p.tag==='armR'){
+          // Axe à la hanche ou à l’épaule, y compris les lames et les brassards.
+          const leg=p.tag==='legL'||p.tag==='legR';
+          const side=p.tag==='legL'||p.tag==='armL'?-1:1;
+          const angle=leg?-side*walk*.48:side*walk*.38-strike;
+          const pivot=p.baseScale.y*(leg ? .48 : .45);
+          p.rotation.x=angle;
+          p.position.y+=pivot*(1-Math.cos(angle));
+          p.position.z-=pivot*Math.sin(angle);
+        }
+        else if(p.tag==='chain'){
+          // La chaîne reste pendue au poing, y compris pendant la traction.
+          const angle=walk*.38-strike;
+          p.position.z+=.14*(Math.cos(angle)-1)-1.279*Math.sin(angle);
+          p.position.y+=1.279*(1-Math.cos(angle))-.14*Math.sin(angle);
+        }
+        else if(p.tag==='head'||p.tag==='face')p.rotation.y+=Math.sin(this.age*1.4+p.phase)*.12;
+        else if(p.tag==='wingL'||p.tag==='wingR')p.rotation.z+=(p.tag==='wingL'?1:-1)*Math.sin(this.age*11)*.55*secondary;
+        else if(p.tag==='wheel')p.rotation.z+=time*2.4*secondary-rush*4;
+        else if(p.tag==='bell')p.rotation.z+=Math.sin(this.age*4)*.06*this.attackPulse*secondary;
+        else if(p.tag==='clapper')p.rotation.z+=Math.sin(this.age*5)*.16*this.attackPulse*secondary;
         else if(p.tag==='choirHead'){const a=p.phase+time*.55;p.position.x=Math.cos(a)*.78;p.position.z=Math.sin(a)*.78;p.position.y=Math.sin(a*2+time)*.35;p.rotation.y=-a;}
-        else if(p.tag==='halo')p.rotation.y+=time*.9;
-        else if(p.tag==='crown')p.rotation.y+=Math.sin(this.age*.8+p.phase)*.05;
+        else if(p.tag==='halo')p.rotation.y+=time*.55*secondary;
+        else if(p.tag==='nerve'){
+          const side=Math.sign(p.phase);
+          p.rotation.z=side*((this.bossPhase-1)*.12+cast*.4+secondary*Math.sin(this.age*2+p.phase)*.09);
+          p.rotation.y=secondary*Math.sin(this.age*1.55+p.phase)*.21;
+        }
+        else if(p.tag==='crown')p.rotation.y+=Math.sin(this.age*.8+p.phase)*.05*secondary;
         if(p.tag==='torso'||p.tag==='body'||p.tag==='core')p.scale.y*=1+Math.sin(this.age*2.2+p.phase)*.025;
         this.localTransform.position.copy(p.position);this.localTransform.rotation.copy(p.rotation);this.localTransform.scale.copy(p.scale);this.localTransform.updateMatrix();
         mat4Multiply(p.worldMatrix,this.rootTransform.matrix,this.localTransform.matrix);
         const baseMaterial=contrast
           ? (p.tag==='head'||p.tag==='choirHead'?contrast.head:contrast.byMaterial.get(p.material)||p.material)
           : p.material;
-        renderer.draw(p.mesh,p.worldMatrix,hitMaterial||baseMaterial);
+        const aglow=!contrast&&!settings.reducedFlashes&&(
+          (p.tag==='breastplate'&&(this.bossPhase===3||slam>.1))||
+          (p.tag==='lancets'&&rush>.08)||(p.tag==='wheel'&&rush>.08)||
+          (p.tag==='diadem'&&cast>.15)||(p.tag==='clapper'&&this.attackPulse>.1)
+        );
+        renderer.draw(p.mesh,p.worldMatrix,hitMaterial||(aglow?this.materials.ritual:baseMaterial));
       }
       if(this.elite){
         const ring=new Transform(new Vec3(this.position.x,(this.config.flying?this.position.y:0)+.05,this.position.z),new Vec3(0,time*.8,0),new Vec3(this.radius*3.4,1,this.radius*3.4));

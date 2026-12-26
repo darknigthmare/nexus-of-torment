@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nexus-of-torment-v1.4.0-r1';
+const CACHE_VERSION = 'nexus-of-torment-v1.5.0-r1';
 const CACHE_PREFIX = 'nexus-of-torment-';
 // Le build remplace null par les SHA-256 des octets publiés (textes LF, binaires intacts).
 const SHELL_INTEGRITY = null;
@@ -33,7 +33,8 @@ const APP_SHELL = [
   './src/game/weapons.js',
   './src/game/ui.js',
   './src/game/game.js',
-  './src/main.js'
+  './src/main.js',
+  './src/core/gamepad.js'
 ];
 
 function integrityRequests(signal) {

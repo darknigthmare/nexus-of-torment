@@ -1,4 +1,4 @@
-# Rapport QA — 1.4.0 « Les dossiers du Nœud »
+# Rapport QA — 1.5.0 « Les veilleurs de fer »
 
 26 décembre 2026 · Jeu solo WebGL 2 · Chrome sur ordinateur et tactile émulé.
 
@@ -8,8 +8,8 @@ La commande de publication est `npm run qa:release`. Les preuves actives se trou
 
 | Suite | Résultat |
 |---|---:|
-| Scripts de jeu : syntaxe | 12/12 |
-| Audit statique | 118/118 |
+| Scripts de jeu : syntaxe | 13/13 |
+| Audit statique | 127/127 |
 | Gameplay historique, inchangé | 72/72 |
 | Combat, accessibilité ennemie et progression | 41/41 |
 | Animation sans dérive | 33/33 |
@@ -24,14 +24,25 @@ La commande de publication est `npm run qa:release`. Les preuves actives se trou
 | Histoire jouable, décisions et complétion intégrale | 31/31 |
 | Chargement des matières et changements de secteur | 6/6 |
 | Géométrie, regroupement des décors, libération GPU et champ de vision | 6/6 |
+| Arènes et réseaux de lampes | 3 secteurs |
+| Modèles, corps articulés et armes | 11 castes et 6 armes |
+| Orientation, ombres, données d’instance et libération | 8 groupes |
+| Manette avec entrées simulées | 3 groupes |
+| Éligibilité et effets des nouvelles anomalies | 4 groupes |
 | Serveur HTTP local | 5/5 |
 | Build et intégrité de révision | 9/9 |
-| Chrome réel, parcours desktop/mobile/PWA/histoire | 175/175 |
-| Audit final de la preuve navigateur | 128/128 |
+| Chrome réel, parcours desktop/mobile/PWA/histoire | 182/182 |
+| Audit final de la preuve navigateur | 137/137 |
 
-Les quatorze suites comportementales totalisent **624 contrôles**. Un contrôle peut couvrir plusieurs variantes. Les audits statiques et de publication se recoupent et sont comptabilisés séparément.
+Chaque groupe peut couvrir plusieurs variantes. Les suites sont indiquées séparément pour éviter de cumuler les mêmes vérifications dans les tests unitaires, le navigateur et les audits.
 
 ## Ce qui est réellement testé
+
+### Rendu et contrôles 1.5
+
+La Nef est sélectionnée par son menu illustré. Le scénario de charge crée 46 ennemis dont l’Archidiacre à la vague 100. Le rendu a soumis 299 pièces en 53 appels instanciés, pour 135 appels au total sur cette image. Les 10 points de lumière de la Nef sont présents et WebGL ne signale aucune erreur.
+
+Le navigateur utilise une manette standard simulée. La sélection de difficulté, le déplacement, la rotation vers la droite, le tir, la pause, le journal, le relais tactile puis la déconnexion sont exercés sur le jeu chargé. Le contrôle de déconnexion impose la pause et la fin du tir.
 
 ### Édition autonome et reprise après mise à jour
 
@@ -97,15 +108,15 @@ Pour une URL de production, Playwright 1.55 nécessite l’activation de son ins
 
 ### Build
 
-Le build comprend 32 fichiers statiques pour 5 823 299 octets. Sa révision est `1e90e5d20f8815c6a4eab12daea55c1ddcc6f755593c6336f23cf993d89292f1`. Les textes sont normalisés en LF et les binaires restent intacts. Le contrôle compare deux builds et teste le changement du nom de cache après modification de la source.
+Le build comprend 33 fichiers statiques. Sa révision est `2249e364451222dd53dd7d057825099f970e546c0119a10ffe2a83baffc4fdb5`. Les textes sont normalisés en LF et les binaires restent intacts. Le contrôle compare deux builds et teste le changement du nom de cache après modification de la source.
 
 ## Console et performances
 
 Aucune erreur inattendue n’est admise. Les signaux explicitement provoqués sont archivés à part : 503 hors ligne, refus SRI dans le profil de réparation et message exact de perte WebGL volontaire. Les erreurs d’audio ou de pointeur ne sont pas ignorées par une expression générale.
 
-À 1 280 × 720 natif sur Radeon RX 6800 XT, les trois échantillons donnent 40,2 / 40,7 / 39,8 images par seconde, avec une médiane de **40,2**. Seuils locaux de 24 par échantillon et de 30 en médiane. Le relevé de combat dans la Nef indique 86 appels et 9 148 triangles. Les mesures portent sur le début de la vague, sans présumer de la cadence des hordes tardives ni d’autres appareils. Le rendu utilise le regroupement des décors, le retrait des ennemis ordinaires hors champ du rendu, le rafraîchissement conditionnel du texte et un tampon sans anticrénelage multisample.
+À 1 280 × 720 natif sur Radeon RX 6800 XT, les trois échantillons donnent 33,7 / 31,6 / 31 images par seconde, avec une médiane de 31,6. L’image de contrôle initiale compte 58 appels et 27662 triangles. Les mesures fluctuent. Deux passes de développement antérieures ont échoué avec des médianes de 22,7 et 26,8 avant les dernières optimisations. La première passe suivante est montée à 30,5 mais un échantillon à 14,4 a déclenché le rejet. La suite exige toujours 30 de médiane et 24 au minimum.
 
-**Charge extrême, relevé complémentaire.** Dans le HTML autonome, Chrome a exécuté directement la vague 100 en difficulté Nexus avec invulnérabilité, file accélérée et rotation de caméra. Sur chaque secteur, 46 adversaires dont l’Archidiacre étaient actifs. Sur 150 images consécutives par secteur, le Sanctuaire a donné 24,4 images/s, la Nef 41,6 et l’Ossuaire 21,7. Le contexte WebGL n’a signalé aucune erreur. L’écart horizontal minimal entre le centre du joueur et le rayon des ennemis terrestres actifs était supérieur à 0,46 unité sur ces trois échantillons. Le rayon du joueur vaut 0,42. Les résultats varient selon les castes tirées, leur position et la charge du système. La cadence des vagues extrêmes reste à améliorer.
+**Charge extrême, relevé complémentaire.** Dans le HTML autonome, Chrome a exécuté directement la vague 100 en difficulté Nexus avec invulnérabilité, file accélérée et rotation de caméra. Sur chaque secteur, 46 adversaires dont l’Archidiacre étaient actifs. Sur 150 images consécutives par secteur, le Sanctuaire, la Nef et l’Ossuaire ont donné respectivement **34,4 / 20,2 / 27,8 images/s**. Le contexte WebGL n’a signalé aucune erreur. Les résultats varient selon les castes tirées, leur position et la charge du système. Ces mesures ponctuelles ne garantissent pas une cadence minimale sur une partie entière.
 
 La CI Linux utilise explicitement SwANGLE logiciel pour les parcours fonctionnels. Son seuil de cadence adapté ne remplace pas la preuve GPU locale.
 
@@ -127,7 +138,7 @@ La passe 1.3 ajoute sept captures : journal neuf, relais, décision desktop, ép
 
 L’inspection du paysage a révélé une fausse alerte « dossier réparé ». Le parcours Chrome complet a isolé un seul champ : un yaw de 0,00022822839394567797 devenait 0,00022822839394567794. La normalisation conserve désormais les angles canoniques exactement et intervient dès la création du snapshot. Le contrôle navigateur exige une sauvegarde valide sans réparation ; la capture finale confirme la disparition de l’alerte.
 
-Le navigateur intégré Codex était indisponible par restriction ACL. Les parcours ont été exécutés par le SDK de la suite du dépôt dans Google Chrome réel headless, puis les captures locales ont été inspectées. Aucun playtest humain n’est sous-entendu.
+Les parcours ont été exécutés avec Playwright dans Google Chrome headless. Les captures locales sont issues des scénarios, avec une mise en place assistée des combats.
 
 ## Équilibrage : preuve distincte
 
@@ -139,8 +150,8 @@ Ce modèle n’est pas un playtest : il exclut notamment les dégâts reçus en 
 
 ## Limites et publication
 
-Le périmètre livré est un jeu solo d’arènes : histoire traversante à dix offices, intervention sectorielle à dix vagues et extraction, mode sans fin, trois secteurs, six armes, onze castes dont deux boss, progression persistante, journal et sauvegarde locale. Il ne comprend pas réseau multijoueur, manette native, cloud save ni backend de boutique. [L’audit de contenu](CONTENT_AUDIT_1.3.md) distingue les nouveautés des systèmes préexistants.
+Le périmètre livré est un jeu solo d’arènes : histoire traversante à dix offices, intervention sectorielle à dix vagues et extraction, mode sans fin, trois secteurs, six armes, onze castes dont deux boss, progression persistante, journal et sauvegarde locale. Il ne comprend pas de multijoueur réseau, de sauvegarde en ligne ni backend de boutique. [L’audit de contenu](CONTENT_AUDIT_1.3.md) distingue les nouveautés des systèmes préexistants.
 
-Les parcours utilisent des combats assistés et une émulation tactile. Les tests sur téléphone physique, Safari, les parties humaines complètes sans assistance et les certifications de plateforme ou d’accessibilité restent à réaliser. Les illustrations du Codex et les matières sont documentées dans [la provenance des visuels](ASSET_PROVENANCE.md).
+Les parcours utilisent des combats assistés et une émulation tactile. Les tests sur manette physique, téléphone physique, Safari, les parties humaines complètes sans assistance et les certifications de plateforme ou d’accessibilité restent à réaliser. Les illustrations du Codex et les matières sont documentées dans [la provenance des visuels](ASSET_PROVENANCE.md).
 
-Après déploiement, `npm run qa:production` compare les octets des 32 fichiers avec `dist`, contrôle le type MIME, les en-têtes HTTP et les réponses 404, puis rejoue les parcours Chrome. Les résultats se trouvent dans `.qa/production/`. Le présent rapport couvre la vérification locale.
+Après déploiement, `npm run qa:production` compare les octets des 33 fichiers avec `dist`, contrôle le type MIME, les en-têtes HTTP et les réponses 404, puis rejoue les parcours Chrome. Les résultats se trouvent dans `.qa/production/`. Le présent rapport couvre la vérification locale.

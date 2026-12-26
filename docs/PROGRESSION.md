@@ -1,4 +1,4 @@
-# État de production · Nexus of Torment 1.4.0
+# État de production · Nexus of Torment 1.5.0
 
 [Lire la bible du jeu](BIBLE_DU_JEU.md) · [Voir la QA](QA_REPORT.md) · [Consulter les créations originales](ASSET_PROVENANCE.md)
 
@@ -17,9 +17,15 @@
 
 Les 2 boss font partie des 11 castes. Les mêmes offices rejoués en 4 difficultés restent dix offices. Le mode sectoriel et la survie prolongent la boucle sans créer de chapitre narratif.
 
-## De la version 1.3 à la version 1.4.0
+## Réalisation de la 1.5
 
-La 1.3 avait déjà les trois modes, 2 décisions et 3 fins. Les deux variantes mixtes partagent une entrée. Cette édition complète la représentation du contenu existant. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
+Les 11 silhouettes de combat et les 6 armes de vue ont été reconstruites en 3D. Les 3 secteurs disposent chacun d’une architecture et d’une implantation lumineuse propres. Ces refontes conservent les mêmes identifiants de sauvegarde. Le directeur dispose de 9 anomalies en plus de Standard, dont Veille, Répons et Pénitence. La navigation à la manette couvre l’entrée, les menus et le combat. Le contrôle automatisé utilise une manette simulée.
+
+Le détail des essais se trouve dans [le rapport](QA_REPORT.md). La validation sur appareil mobile, avec une manette physique et par des joueurs découvrant la campagne reste ouverte.
+
+## De la version 1.3 à la version 1.5.0
+
+La 1.3 avait déjà les trois modes, 2 décisions et 3 fins. Les deux variantes mixtes partagent une entrée. La 1.4 a ajouté les planches et les matières suivantes. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
 
 | Nouveaux supports | Cases ou matières | Octets WebP |
 |---|---:|---:|

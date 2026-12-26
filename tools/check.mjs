@@ -16,7 +16,8 @@ const files = [
   'src/game/weapons.js',
   'src/game/ui.js',
   'src/game/game.js',
-  'src/main.js'
+  'src/main.js',
+  'src/core/gamepad.js'
 ];
 let failed = false;
 for (const relative of files) {

@@ -1,8 +1,8 @@
 # NEXUS OF TORMENT
 
-**Survival-horror d’action 3D — édition autonome 1.4.0 « Liturgie nerveuse »**
+**Survival-horror d’action 3D — édition autonome 1.5.0 « Liturgie nerveuse »**
 
-*Nexus of Torment* est un survival-horror d’action original jouable en solo au clavier-souris ou avec ses commandes tactiles. Le projet embarque son moteur WebGL 2, ses modèles 3D procéduraux, ses shaders, son audio synthétisé, son interface, sa progression roguelite et sa sauvegarde locale. La PWA installable reste jouable hors ligne après sa première mise en cache ; aucune API ni ressource distante n’est nécessaire pendant la partie.
+*Nexus of Torment* est un survival-horror d’action original jouable en solo au clavier et à la souris, à la manette ou au tactile. Le projet embarque son moteur WebGL 2, ses modèles 3D procéduraux, ses shaders, son audio synthétisé, son interface, sa progression roguelite et sa sauvegarde locale. La PWA installable reste jouable hors ligne après sa première mise en cache ; aucune API ni ressource distante n’est nécessaire pendant la partie.
 
 **[Bible du jeu](docs/BIBLE_DU_JEU.md) · [État de production](docs/PROGRESSION.md) · [Rapport de vérification](docs/QA_REPORT.md)**
 
@@ -10,7 +10,7 @@
 
 ## Lancer le jeu
 
-Pour obtenir un **fichier HTML autonome**, lancer `npm ci`, puis `npm run build` et `npm run portable` avec Chrome installé. Ouvrir `.qa/portable/Nexus-of-Torment-1.4.0.html`. Il embarque les images et les textures de combat, même sans connexion.
+Pour obtenir un **fichier HTML autonome**, lancer `npm ci`, puis `npm run build` et `npm run portable` avec Chrome installé. Ouvrir `.qa/portable/Nexus-of-Torment-1.5.0.html`. Il embarque les images et les textures de combat, même sans connexion.
 
 L’ouverture directe du dossier brut via `index.html` conserve le rendu procédural avec des matières neutres lorsque le navigateur interdit les images locales dans WebGL. Lancer le serveur local pour la PWA. La sauvegarde dépend de l’origine et du navigateur. Pour changer de support, exporter le dossier depuis les réglages et l’importer dans la destination.
 
@@ -71,7 +71,11 @@ Sur desktop, le jeu utilise le verrouillage du pointeur : cliquez dans la scène
 
 Le **Briefing** du menu, aussi accessible depuis la pause, explique objectifs, économie, sauvegarde et commandes. Le guidage de sceau/cible et l’aide initiale peuvent être désactivés dans les réglages. Pendant l’intermission, `Entrée` / `F` ou le bouton tactile « Lancer l’office » permettent d’avancer après le délai de sécurité.
 
-## Contenu de la build 1.4.0
+### Manette standard
+
+Relâcher les commandes au branchement. Une première pression active la navigation. Croix ou stick gauche pour le focus, A pour valider, B pour revenir et stick droit pour faire défiler. En combat, utiliser les deux sticks, LT pour viser, RT pour tirer, L3 pour sprinter, R3 pour frapper, A pour sauter, B pour interagir, X pour recharger et Y pour changer d’arme. LB active la doctrine et RB lance une grenade. Gauche et droite parcourent les armes, haut lance l’office pendant la préparation. Menu suspend la partie.
+
+## Contenu de la build 1.5.0
 
 - **3 doctrines jouables** : Rempart, Exécuteur et Occultiste.
 - **3 modes** : Histoire — Les voix du Nœud ; intervention sectorielle en dix vagues ; survie sans fin.
@@ -83,7 +87,7 @@ Le **Briefing** du menu, aussi accessible depuis la pause, explique objectifs, �
 - **11 castes au total** : 9 castes standards et 2 boss distincts.
 - **Boss alternés** : Gardien du Seuil aux vagues 5, 15, 25… et Archidiacre des Nerfs aux vagues 10, 20, 30…
 - **4 niveaux de difficulté** avec multiplicateurs de santé, vitesse, pression, Souillure et récompenses.
-- **7 modificateurs de vagues** : Extinction, Frénésie, Hémorragie, Pluie de chaînes, Sacrement noir, Silence liturgique et Standard.
+- **10 configurations de vagues** incluant Standard, Extinction, Frénésie, Hémorragie, Pluie de chaînes, Sacrement noir, Silence liturgique, Veille, Répons et Pénitence.
 - **20 greffes de run** cumulables avec rangs et synergies.
 - **6 améliorations persistantes** achetées avec les fragments gagnés.
 - **20 accomplissements** : objectifs, boss, extractions sectorielles, doctrines, difficultés, six archives, trois fins et vingtième office sans fin. Récompenses uniques totalisant 41 fragments, sans bonus de puissance cachés.
@@ -99,6 +103,17 @@ Le **Briefing** du menu, aussi accessible depuis la pause, explique objectifs, �
 ![Combat desktop](docs/screenshots/v1.2-desktop-gameplay.png)
 
 ![Combat tactile](docs/screenshots/v1.2-mobile-gameplay.png)
+
+## Les veilleurs de fer — 1.5
+
+Cette édition retravaille les trois arènes, les onze silhouettes ennemies et les six armes de la première campagne. Les tirs, les zones de collision et les choix de campagne restent gérés par la simulation.
+
+- Le dossier d’entrée montre le secteur choisi, ses lignes de fuite et vos découvertes. En mode Histoire, le point de départ est le Sanctuaire.
+- Une jauge segmentée suit le chargeur et la recharge. La visée horizontale à la souris et au doigt suit désormais le mouvement vers la droite.
+- Les anomalies Veille, Répons et Pénitence changent la façon de faire face à la horde, d’esquiver les salves et de choisir le coup fatal.
+- Les manettes standard sont prises en charge pour le combat, la navigation et la reprise. La déconnexion de la manette active suspend le combat.
+
+![Vue de la Nef dans Chrome](docs/screenshots/v1.2-desktop-gameplay.png)
 
 ## Les dossiers du Nœud — 1.4
 
@@ -206,6 +221,7 @@ Nexus-of-Torment/
 │   ├── core/
 │   │   ├── math.js            Vecteurs, matrices, collisions et utilitaires
 │   │   ├── engine.js          WebGL 2, géométries, rendu, particules, entrées, save
+│   │   ├── gamepad.js         Manette standard et navigation des menus
 │   │   └── audio.js           Synthèse Web Audio
 │   └── game/
 │       ├── data.js            Arsenal, classes, castes, vagues et greffes
@@ -257,7 +273,7 @@ L’installation PWA nécessite HTTPS ou le serveur local ; l’ouverture direct
 
 ## Périmètre
 
-Cette édition est un **survival-horror WebGL 2 autonome** pour navigateur desktop et mobile. Elle comprend trois secteurs, une campagne complète et un mode infini. Le multijoueur réseau, la manette native, la sauvegarde cloud, le matchmaking, un backend et une boutique en ligne restent hors de cette build.
+Cette édition est un **survival-horror WebGL 2 autonome** pour navigateur desktop et mobile. Elle comprend trois secteurs, une campagne complète et un mode infini. Le multijoueur réseau, la sauvegarde cloud, le matchmaking, un backend et une boutique en ligne restent hors de cette build.
 
 ## Identité et droits
 

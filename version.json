@@ -1,6 +1,6 @@
 {
   "name": "Nexus of Torment",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "buildDate": "2026-12-26",
   "runtime": "WebGL2 + Web Audio",
   "dependencies": 0,
@@ -8,7 +8,7 @@
     "classes": 3,
     "weapons": 6,
     "enemyCastes": 11,
-    "waveModifiers": 7,
+    "waveModifiers": 10,
     "runUpgrades": 20,
     "metaUpgrades": 6,
     "difficultyLevels": 4,
@@ -23,6 +23,7 @@
     "achievements": 20,
     "campaignWaves": 10,
     "pwa": true,
-    "touchControls": true
+    "touchControls": true,
+    "gamepad": true
   }
 }
