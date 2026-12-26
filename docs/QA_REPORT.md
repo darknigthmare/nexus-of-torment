@@ -46,6 +46,10 @@ Quatre parcours automatisés sous Node accomplissent Q01 à Q12 avec les vrais s
 
 Les 39 contrôles Chrome du Quart se déroulent en deux parcours ciblés avec sélection au menu, positionnement assisté, collecte des huit pièces par clavier et par événements tactiles, nouvelle navigation, coupure réseau, reprise de Q08, contretemps par maintien en sourdine, présentation de chaque boss, extraction assistée et lecture du dossier. Les parcours sautent des offices. Ils ne mesurent pas la difficulté d’une partie complète. Le test du carnet vérifie son export JSON local sans déclaration manuelle. Le test mobile vérifie son absence par défaut et l’absence de chevauchement entre les touches et la barre du boss.
 
+Un essai distinct dans le HTML autonome a piloté une partie en Confinement local par événements clavier et souris. L’automate lit les positions internes pour viser, choisir les chemins et effectuer des achats. Aucun dégât forcé, ajout de munitions, saut d’office ou déplacement instantané dans cet essai. Après la victoire sur le Contremaître et le transport en Q07, le personnage meurt en Q08 pendant le nettoyage, après les deux contretemps. Le relevé compte 69 éliminations, 1 084 tirs et une moyenne de 52,05 images/s sur 14 373 intervalles visibles. Ce parcours automatisé ne remplace pas un essai à l’aveugle.
+
+Le premier passage Linux du Quart a expiré avant la première collecte. Le scénario attend désormais que Chrome ait réellement capturé le pointeur et que la pièce soit la cible active. Il contrôle ensuite le dossier et l’objet en jeu.
+
 Les deux niveaux de détail utilisent des squelettes de pièces rigides. Les sept cartes ont des faisceaux adaptatifs. Deux ancrages d’ambiance utilisent la distance, la rotation et l’occlusion. Les [24 répliques de direction de voix](DIRECTION_VOIX.md) sont contrôlées contre les registres du jeu. Aucun doublage enregistré n’est embarqué.
 
 ### Rendu et contrôles

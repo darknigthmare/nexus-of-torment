@@ -182,5 +182,136 @@
       }
     ],
     "errors": []
+  },
+  "realtime": {
+    "control": "automated mouse and keyboard events with access to simulation positions; no health, ammo, damage or spawn override",
+    "mode": "quarter",
+    "difficulty": "containment",
+    "session": {
+      "intervals": 14373,
+      "durationMs": 276123.4,
+      "meanFps": 52.05,
+      "p50Ms": 17.5,
+      "p95Ms": 33.3,
+      "maxMs": 461,
+      "over30FpsBudget": 572,
+      "over50Ms": 175,
+      "over100Ms": 65
+    },
+    "offices": [
+      {
+        "state": "upgrade",
+        "locked": true,
+        "time": 21.488399999999903,
+        "wave": 1,
+        "health": 125,
+        "armor": 80,
+        "kills": 9,
+        "shots": 40,
+        "type": "purge",
+        "phase": "active",
+        "remaining": 0,
+        "queued": 0
+      },
+      {
+        "state": "upgrade",
+        "locked": true,
+        "time": 31.90759999999978,
+        "wave": 2,
+        "health": 125,
+        "armor": 80,
+        "kills": 10,
+        "shots": 49,
+        "type": "rupture",
+        "phase": "cleanup",
+        "remaining": 0,
+        "queued": 0
+      },
+      {
+        "state": "upgrade",
+        "locked": true,
+        "time": 51.8460000000006,
+        "wave": 3,
+        "health": 149,
+        "armor": 80,
+        "kills": 18,
+        "shots": 103,
+        "type": "hunt",
+        "phase": "cleanup",
+        "remaining": 0,
+        "queued": 0
+      },
+      {
+        "state": "upgrade",
+        "locked": true,
+        "time": 72.68440000000237,
+        "wave": 4,
+        "health": 149,
+        "armor": 71.4875,
+        "kills": 26,
+        "shots": 185,
+        "type": "divert",
+        "phase": "cleanup",
+        "remaining": 0,
+        "queued": 0
+      },
+      {
+        "state": "upgrade",
+        "locked": true,
+        "time": 100.32060000000367,
+        "wave": 5,
+        "health": 149,
+        "armor": 77.4875,
+        "kills": 29,
+        "shots": 292,
+        "type": "rupture",
+        "phase": "cleanup",
+        "remaining": 0,
+        "queued": 0
+      },
+      {
+        "state": "upgrade",
+        "locked": true,
+        "time": 143.40610000000314,
+        "wave": 6,
+        "health": 149,
+        "armor": 80,
+        "kills": 35,
+        "shots": 522,
+        "type": "boss",
+        "phase": "active",
+        "remaining": 0,
+        "queued": 0
+      },
+      {
+        "state": "upgrade",
+        "locked": true,
+        "time": 216.62080000000373,
+        "wave": 7,
+        "health": 149,
+        "armor": 80,
+        "kills": 56,
+        "shots": 879,
+        "type": "transport",
+        "phase": "cleanup",
+        "remaining": 0,
+        "queued": 0
+      },
+      {
+        "state": "dying",
+        "locked": true,
+        "time": 268.92959999999704,
+        "wave": 8,
+        "health": 0,
+        "armor": 0,
+        "kills": 69,
+        "shots": 1084,
+        "type": "counter",
+        "phase": "cleanup",
+        "remaining": 1,
+        "queued": 0
+      }
+    ],
+    "errors": []
   }
 }

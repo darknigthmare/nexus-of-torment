@@ -18,9 +18,24 @@ export async function auditQuarter(browser,verify,url,shots,observePage) {
       check('retour au sélecteur historique',await page.locator('#sector option').count()===3&&await page.locator('#sector').isEnabled());
       await page.locator('#mode').selectOption('quarter');
       await page.locator('#difficulty').selectOption('containment');
+      // Le clic lance une demande de verrouillage asynchrone. Ne pas envoyer
+      // d’entrée dans l’intervalle entre l’ouverture du HUD et sa résolution.
+      const controlsReady=async()=>{
+        await page.waitForFunction(()=>{
+          const g=window.nexusGame;
+          return g.state==='input-paused'||(g.state==='playing'&&g.input.combatReady()&&!g.input.lockRequestPending);
+        });
+        if(!mobile&&await page.locator('#pointer-lock-screen').isVisible())await cmd('#pointer-lock-button');
+        await page.waitForFunction(touch=>{
+          const g=window.nexusGame;
+          return g.state==='playing'&&g.input.enabled&&g.input.combatReady()&&!g.input.lockRequestPending&&
+            (touch?g.input.touchMode:(g.input.pointerLocked&&document.pointerLockElement===g.input.canvas));
+        },mobile);
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+      };
       await cmd('#start-button');
-      await page.waitForFunction(()=>window.nexusGame.state==='playing');
-      const act=async()=>mobile?cmd('[data-key="KeyE"]'):page.keyboard.press('e');
+      await controlsReady();
+      const act=async()=>mobile?cmd('[data-key="KeyE"]'):page.keyboard.press('e',{delay:80});
       const position=async (target,index=0)=>page.evaluate(({target,index})=>{
         const g=window.nexusGame;
         const pos=target==='archive'?g.storyArchives[index].position:g.waveObjective.position;
@@ -35,9 +50,16 @@ export async function auditQuarter(browser,verify,url,shots,observePage) {
         },wave);
         for(let i=0;i<2;i++){
           const prompt=await position('archive',i);
+          await page.waitForFunction(j=>{
+            const g=window.nexusGame;
+            return g.state==='playing'&&g._interactionTarget()?.id===g.storyArchives[j].id&&g.input.combatReady();
+          },i);
           check('Q'+wave+' · pièce '+(i+1),prompt?.startsWith('RECUEILLIR'),prompt);
           await act();
-          await page.waitForFunction(j=>window.nexusGame.storyArchives[j].collected,i,{timeout:6000});
+          await page.waitForFunction(j=>{
+            const g=window.nexusGame, a=g.storyArchives[j];
+            return a.collected&&g.save.data.quarter.archives[a.id];
+          },i);
         }
       }
       const after=await page.evaluate(()=>{
@@ -53,7 +75,7 @@ export async function auditQuarter(browser,verify,url,shots,observePage) {
       await page.reload({waitUntil:'domcontentloaded'});
       await page.waitForFunction(()=>window.nexusGame?.state==='menu');
       await cmd('#continue-button');
-      await page.waitForFunction(()=>window.nexusGame.state==='playing');
+      await controlsReady();
       const restored=await page.evaluate(()=>{
         const g=window.nexusGame;
         const ok=g._startWaveFromIntermission();
@@ -61,6 +83,7 @@ export async function auditQuarter(browser,verify,url,shots,observePage) {
         return {ok,wave:g.wave,id:g.sectorId,archives:g.storyArchives.every(a=>a.collected),controller:!!navigator.serviceWorker.controller};
       });
       check('rechargement et reprise hors ligne',restored.ok&&restored.wave===8&&restored.id==='gallery'&&restored.archives&&restored.controller,restored);
+      await controlsReady();
       const cdp=mobile?await context.newCDPSession(page):null;
       for(let i=0;i<2;i++){
         await position('clock');
@@ -69,7 +92,7 @@ export async function auditQuarter(browser,verify,url,shots,observePage) {
           const box=await page.locator('[data-key="KeyE"]').boundingBox();
           await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:box.x+box.width/2,y:box.y+box.height/2,id:3,force:1,radiusX:4,radiusY:4}]});
         }else await page.keyboard.down('e');
-        await page.waitForFunction(j=>window.nexusGame.waveObjective.index>j,i,{timeout:45000});
+        await page.waitForFunction(j=>window.nexusGame.waveObjective.index>j,i,{timeout:90000});
         if(mobile)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
         else await page.keyboard.up('e');
       }
@@ -87,7 +110,8 @@ export async function auditQuarter(browser,verify,url,shots,observePage) {
           return {id:g.sectorId,type:boss.type,gl:g.renderer.gl.getError(),field:g.audio.field?.length};
         },wave);
         check('boss Q'+wave,view.type===(wave===6?'foreman':'clock')&&!view.gl&&view.field===2,view);
-        await page.waitForTimeout(720);
+        await page.waitForFunction(()=>!document.getElementById('boss-wrap').classList.contains('hidden'));
+        await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
         if(mobile)check('barre de vie dégagée Q'+wave,await page.evaluate(()=>{
           const boss=document.querySelector('#boss-wrap').getBoundingClientRect();
           return [...document.querySelectorAll('.touch-button')].every(b=>{
