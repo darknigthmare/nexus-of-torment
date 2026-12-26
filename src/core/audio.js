@@ -188,13 +188,56 @@
       oscillator.connect(envelope); envelope.connect(panner); panner.connect(destination);
       oscillator.start(now); oscillator.stop(now + duration + .03);
     }
+    // La pièce et les cloisons modulent les sons du moteur. Deux ancrages
+    // d'ambiance au maximum, indépendamment de la taille de la horde.
+    scene(g,dt) {
+      this.listenerPosition=g.camera.position;
+      this.listenerYaw=g.camera.yaw;
+      this.spatialEnabled=g.settings.spatialAudio!==false;
+      if(!this.context||!this.started)return;
+      const lights=g.arena.sector?.lighting;
+      if(!lights||!this.ambientNoise)return;
+      if(this.room!==g.sectorId){
+        this.room=g.sectorId;this.sceneTimer=0;
+        this.sources=lights.slice(1,3).map(light=>new NT.Math.Vec3(...light.position));
+      }
+      this.sceneTimer-=dt;
+      if(this.sceneTimer>0)return;
+      this.sceneTimer=.08;
+      const ctx=this.context,now=ctx.currentTime;
+      if(!this.field){
+        if(!ctx.createStereoPanner)return;
+        this.field=[this.ambientNoise,this.drones[0]].map(layer=>{
+          const pan=ctx.createStereoPanner(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+          filter.type='lowpass';gain.gain.value=0;
+          layer.gain.connect(filter);filter.connect(pan);pan.connect(gain);gain.connect(this.ambient);
+          return {pan,filter,gain};
+        });
+      }
+      this.field.forEach(({pan,filter,gain},i)=>{
+        const pos=this.sources[i],listener=this.listenerPosition;
+        const s=this.spatialPan(pos,listener,this.listenerYaw);
+        const wall=pos&&this.spatialEnabled&&g.arena.lineBlocked(listener,pos);
+        pan.pan.setTargetAtTime(s.pan,now,.08);
+        filter.frequency.setTargetAtTime(wall?115:(s.behind?430:1600),now,.18);
+        gain.gain.setTargetAtTime(pos&&this.spatialEnabled?s.attenuation*(wall?.28:1)*(i?.95:2.5):0,now,.16);
+      });
+    }
     spatialPan(sourcePosition, listenerPosition, listenerYaw) {
       if (!sourcePosition || !listenerPosition) return { pan: 0, attenuation: 1 };
-      const dx = sourcePosition.x - listenerPosition.x;
-      const dz = sourcePosition.z - listenerPosition.z;
-      const distance = Math.hypot(dx, dz);
-      const angle = Math.atan2(dx, -dz) - listenerYaw;
-      return { pan: Math.sin(angle), attenuation: 1 / (1 + distance * .055) };
+      const dx=sourcePosition.x-listenerPosition.x, dz=sourcePosition.z-listenerPosition.z;
+      const dy=(sourcePosition.y||0)-(listenerPosition.y||0);
+      const distance=Math.hypot(dx,dy,dz);
+      const angle=Math.atan2(dx,-dz)-(listenerYaw||0);
+      const behind=Math.cos(angle)<0;
+      const pan=this.spatialEnabled===false||distance<.01?0:Math.sin(angle)*Math.min(1,distance/1.6);
+      return {pan,behind,attenuation:(behind&&this.spatialEnabled!==false?.81:1)/(1+distance*.055)};
+    }
+    playAt(kind,position) {
+      if(!this.started)return;
+      const args=[position,this.listenerPosition,this.listenerYaw];
+      if(kind==='explosion')this.explosion(...args,.82);
+      else this.enemy(({tick:'hook',lever:'growl',release:'bell'})[kind]||kind,...args);
     }
     ui(kind = 'select') {
       this.init();

@@ -25,7 +25,7 @@
   function art(sheet, id) {
     const [columns, order] = plates[sheet];
     const slot = order.split(' ').indexOf(id);
-    if (slot < 0) return '';
+    if (slot < 0) return NT.quarterArt?.(id) || '';
     return `<span aria-hidden="true" class="art art-${sheet} col-${slot % columns} row-${Math.floor(slot / columns)}"></span>`;
   }
   function portrait(speaker) {
@@ -142,7 +142,7 @@
         this.game.audio.ui('confirm');
         this.selectedDifficulty = this.$('difficulty').value;
         this.selectedMode = this.$('mode').value;
-        this.selectedSector = this.$('sector').value;
+        if (!this.$('sector').disabled) this.selectedSector = this.$('sector').value;
         const start = () => this.game.startRun(this.selectedClass, this.selectedDifficulty, this.selectedMode, this.selectedSector);
         if (this.game.save.data.activeRun) this._confirmAction('Remplacer la tentative sauvegardée ?', 'Votre carrière est conservée, mais le checkpoint actuel sera effacé.', start);
         else start();
@@ -260,15 +260,23 @@
       const descriptions = { containment:'Pour découvrir les rites.', unstable:'Le défi de référence.', red:'Hordes renforcées, erreurs coûteuses.', nexus:'Épreuve extrême pour opérateurs aguerris.' };
       this.$('loadout-summary').textContent = doctrine.name + ' · ' + doctrine.health + ' santé / ' + doctrine.armor + ' armure. ' + doctrine.passive + ' ' + (descriptions[difficulty?.id] || '');
       const story = this.selectedMode === 'story';
-      this.$('sector').disabled = story;
-      const sector = D.SECTORS?.[story ? 'sanctum' : this.selectedSector];
+      const quarter = this.selectedMode === 'quarter', select = this.$('sector');
+      select.disabled = story || quarter;
+      const chapel = select.querySelector('option[value="chapel"]');
+      if (quarter && !chapel) {
+        const option = document.createElement('option');
+        option.value='chapel'; option.textContent=NT.QuarterSectors.chapel.name; select.appendChild(option);
+      } else if (!quarter) chapel?.remove();
+      const sector = quarter ? NT.QuarterSectors.chapel : D.SECTORS?.[story ? 'sanctum' : this.selectedSector];
       if (sector) {
         this.$('sector').value = sector.id;
         setLabel(this.$('sector-title'), sector.name);
         this.$('sector-plate').innerHTML = art('chapters',sector.id);
         setLabel(this.$('sector-intel'), sector.description);
       }
-      this.$('mission-summary').textContent = story
+      this.$('mission-summary').textContent = quarter
+        ? 'Le Quart fantôme · 12 offices, 4 secteurs et 2 boss. Interceptez le ruban maître avant la relève. Campagne indépendante.'
+        : story
         ? 'Retrouvez la voix humaine enfouie dans le Nœud 07. Sanctuaire → Nef → Ossuaire · 10 offices · décisions irréversibles pour cette tentative.'
         : this.selectedMode === 'endless' ? 'Survivez aussi longtemps que possible dans le secteur choisi. Boss tous les cinq offices, sans extraction finale.' : 'Purgez dix offices dans le secteur choisi, abattez les deux boss puis rejoignez le sceau d’extraction.';
     }
@@ -520,7 +528,7 @@
 
     _bindTabs() {
       const row = this.codexScreen.querySelector('.tab-row');
-      for (const [id, label] of [['journal','JOURNAL'],['completion','ACCOMPLISSEMENTS']]) {
+      for (const [id, label] of [['journal','JOURNAL'],['quarter','QUART FANTÔME'],['completion','ACCOMPLISSEMENTS']]) {
         const button = document.createElement('button');
         button.className = 'tab'; button.setAttribute('data-tab', id);
         button.setAttribute('role', 'tab'); button.setAttribute('aria-selected', 'false');
@@ -577,7 +585,7 @@
         });
       }
       const toggles = [
-        ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'],
+        ['volumetric-light', 'volumetricLight'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'],
         ['gore', 'gore'], ['invert-y', 'invertY'], ['ui-contrast', 'uiContrast'],
         ['enemy-contrast', 'enemyContrast'], ['subtitles-enabled', 'subtitles'],
         ['guided-hints', 'guidedHints'], ['timed-upgrades', 'timedUpgrades']
@@ -613,7 +621,7 @@
       this.$('hud-scale').value = String(s.hudScale);
       this.$('shake-intensity').value = s.shakeIntensity;
       this.$('shake-intensity-value').textContent = `${Math.round(s.shakeIntensity * 100)}%`;
-      for (const [id, key] of [['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'], ['gore', 'gore'], ['invert-y', 'invertY'], ['ui-contrast', 'uiContrast'], ['enemy-contrast', 'enemyContrast'], ['subtitles-enabled', 'subtitles'], ['guided-hints', 'guidedHints'], ['timed-upgrades', 'timedUpgrades']]) {
+      for (const [id, key] of [['volumetric-light', 'volumetricLight'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'], ['gore', 'gore'], ['invert-y', 'invertY'], ['ui-contrast', 'uiContrast'], ['enemy-contrast', 'enemyContrast'], ['subtitles-enabled', 'subtitles'], ['guided-hints', 'guidedHints'], ['timed-upgrades', 'timedUpgrades']]) {
         this.$(id).checked = Boolean(s[key]);
       }
       this._applyAccessibilityPreferences();
@@ -698,7 +706,9 @@
       this.$('victory-shards').textContent = `◆ ${results.shards ?? 0}`;
       this.epilogue.classList.toggle('hidden', !results.storyEnding);
       this.epilogue.innerHTML = results.storyEnding ? art('endings', results.storyEnding.id) + '<h3>' + escapeHtml(results.storyEnding.title) + '</h3><p>' + escapeHtml(results.storyEnding.text) + '</p>' : '';
-      this.victoryScreen.querySelector('.victory-copy').textContent = results.storyEnding
+      this.victoryScreen.querySelector('.victory-copy').textContent = results.storyEnding?.id === 'quarter'
+        ? 'Les quatre secteurs sont arrêtés. Le relevé de fraude est consigné au dossier du Quart fantôme.'
+        : results.storyEnding
         ? 'Les trois secteurs sont scellés. La synthèse de votre issue et vos découvertes sont consignées dans le Journal.'
         : 'La campagne est purgée. Le Nexus demeure pourtant assez vivant pour une survie sans fin.';
       this._focusFirst(this.victoryScreen);
@@ -756,7 +766,8 @@
     openJournal() {
       this.pauseScreen.classList.add('hidden');
       this.openCodex();
-      this.codexScreen.querySelector('[data-tab="journal"]').click();
+      const tab=this.game.modeId==='quarter'?'quarter':'journal';
+      this.codexScreen.querySelector('[data-tab="'+tab+'"]').click();
     }
 
     showStoryChoice(choice, callback) {
@@ -856,7 +867,7 @@
 
     updateHUD() {
       const game = this.game, p = game.player, w = game.weapons.hud();
-      setLabel(this.$('sector-hud'), (D.SECTORS?.[game.sectorId]?.name || 'Nœud 07').toUpperCase());
+      setLabel(this.$('sector-hud'), (D.SECTORS?.[game.sectorId]?.name || NT.QuarterSectors?.[game.sectorId]?.name || 'Nœud 07').toUpperCase());
       setLabel(this.$('wave-number'), game.wave);
       setLabel(this.$('wave-modifier'), game.currentModifier?.name || 'STANDARD');
       setLabel(this.$('objective'), game.objectiveText);
@@ -911,8 +922,11 @@
       this.setInteraction(game.interactionPrompt ? game.interactionPrompt() : game.arena.stationPrompt(game.arena.nearestStation(p.position)));
       this._updateGuidance();
       const story = this.$('story-hud');
-      story.classList.toggle('hidden', game.modeId !== 'story');
-      if (game.modeId === 'story') {
+      story.classList.toggle('hidden', game.modeId !== 'story' && game.modeId !== 'quarter');
+      if (game.modeId === 'quarter') {
+        const m = game.currentStoryMission;
+        setLabel(story,m ? 'QUART FANTÔME · ' + m.id + ' · ' + m.title : 'QUART FANTÔME');
+      } else if (game.modeId === 'story') {
         const mission = game.currentStoryMission;
         setLabel(story, mission ? 'LES VOIX DU NŒUD · ' + mission.title : 'LES VOIX DU NŒUD · JOURNAL EN PAUSE');
       }
@@ -933,8 +947,8 @@
         const dx = zone.position.x - game.player.position.x, dz = zone.position.z - game.player.position.z;
         const distance = Math.hypot(dx, dz), angle = Math.atan2(dx, -dz) - game.camera.yaw;
         const bearing = Math.atan2(Math.sin(angle), Math.cos(angle));
-        const direction = distance <= (zone.radius || 0) ? 'DANS LE SCEAU' : Math.abs(bearing) < .35 ? 'EN FACE' : Math.abs(bearing) > 2.5 ? 'DERRIÈRE' : bearing > 0 ? 'À DROITE' : 'À GAUCHE';
-        const label = zone.type === 'hunt' ? 'CIBLE MARQUÉE' : zone.type === 'transport' && !zone.carrying ? 'MODULE À PRENDRE' : zone.type === 'relay' ? 'RELAIS ' + (zone.index + 1) + '/' + zone.total : 'SCEAU';
+        const direction = distance <= (zone.radius || 0) ? (zone.clocks || zone.lever || zone.targets ? 'À PORTÉE' : 'DANS LE SCEAU') : Math.abs(bearing) < .35 ? 'EN FACE' : Math.abs(bearing) > 2.5 ? 'DERRIÈRE' : bearing > 0 ? 'À DROITE' : 'À GAUCHE';
+        const label = zone.clocks ? 'POINTEUSE' : zone.lever ? 'LEVIER' : zone.targets ? 'FIXATION' : zone.type === 'hunt' ? 'CIBLE MARQUÉE' : zone.type === 'transport' && !zone.carrying ? 'MODULE À PRENDRE' : zone.type === 'relay' ? 'RELAIS ' + (zone.index + 1) + '/' + zone.total : 'SCEAU';
         setLabel(navigation, label + ' · ' + Math.ceil(distance) + ' M · ' + direction);
       }
       const guide = this.$('field-guide');
@@ -1068,8 +1082,10 @@
         this._renderCompletion(root, save);
       } else if (tab === 'journal') {
         this._renderJournal(root, save);
+      } else if (tab === 'quarter') {
+        this._renderQuarter(root,save);
       } else if (tab === 'bestiary') {
-        root.innerHTML = '<div class="codex-grid">' + Object.values(D.ENEMIES).map(enemy => {
+        root.innerHTML = '<div class="codex-grid">' + Object.values({...D.ENEMIES,...NT.QuarterBosses}).map(enemy => {
           const kills = save.codex?.enemyKills?.[enemy.id] || 0, locked = kills === 0 && !enemy.boss;
           return `<article class="codex-card ${locked ? 'locked' : ''}">${locked ? '<div class="sealed-file" aria-hidden="true">?</div>' : art('bestiary', enemy.id)}<h3>${locked ? 'SIGNATURE NON IDENTIFIÉE' : escapeHtml(enemy.name)}</h3><p>${locked ? 'Éliminez cette caste pour ouvrir son dossier.' : escapeHtml(enemy.description)}</p><footer>${locked ? 'DONNÉES VERROUILLÉES' : `${kills} élimination${kills > 1 ? 's' : ''} · ${escapeHtml(enemy.role)}`}</footer></article>`;
         }).join('') + '</div>';
@@ -1112,6 +1128,29 @@
         const achieved = Boolean(save.progression?.achievements?.[item.id]);
         return '<article class="completion-card ' + (achieved ? 'achieved' : '') + '"><div class="eyebrow">' + (achieved ? 'ACCOMPLI' : 'À ACCOMPLIR') + '</div><h3>' + escapeHtml(item.name) + '</h3><p>' + escapeHtml(item.description) + '</p><footer>' + (achieved ? 'Récompense déjà attribuée' : item.progress + ' / ' + item.target + ' · Récompense unique') + ' · ◆ ' + item.reward + '</footer></article>';
       }).join('') + '</div>';
+    }
+
+    _renderQuarter(root,save) {
+      const q=NT.Quarter, data=save.quarter || q.defaults();
+      const count=Object.values(data.archives).filter(Boolean).length;
+      let html='<div class="eyebrow">LE QUART FANTÔME · '+data.wave+'/12 OFFICES ATTEINTS · '+count+'/8 PIÈCES · '+(data.closed?'RUBAN EXTRAIT':'TRANSMISSION EN ATTENTE')+'</div>';
+      for(const [id,sector] of Object.entries(NT.QuarterSectors)) {
+        const offices=q.missions.filter(m=>m.sectorId===id);
+        const open=q.missions.indexOf(offices[0])<Math.max(1,data.wave);
+        html+='<article class="codex-card">'+(open?art('chapters',id):'')+'<h3>'+escapeHtml(sector.name)+'</h3>';
+        if(open)html+='<p>'+escapeHtml(sector.description)+'</p>';
+        for(const m of offices){
+          html+=q.missions.indexOf(m)<data.wave
+            ? '<details class="journal-entry"><summary>'+m.id+' · '+escapeHtml(m.title)+'</summary><p><b>'+escapeHtml(m.speaker)+'</b> — '+escapeHtml(m.text)+'</p></details>'
+            : '<p class="journal-locked">'+m.id+' · Office sous scellé</p>';
+        }
+        for(const a of q.archives.filter(a=>a.sectorId===id)){
+          html+=data.archives[a.id]?'<details class="journal-entry"><summary>'+escapeHtml(a.title)+'</summary>'+art('evidence',a.id)+'<p>'+escapeHtml(a.text)+'</p></details>':'<p class="journal-locked">Pièce non retrouvée</p>';
+        }
+        html+='</article>';
+      }
+      if(data.closed)html+='<article class="codex-card">'+art('endings','quarter')+'<h3>'+q.ending.title+'</h3><p>'+escapeHtml(q.ending.text)+'</p></article>';
+      root.innerHTML=html;
     }
 
     _renderJournal(root, save) {

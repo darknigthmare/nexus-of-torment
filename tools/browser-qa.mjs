@@ -10,6 +10,7 @@ import { auditStorageTabs, auditFutureSave } from './browser-storage-audit.mjs';
 import { auditShellRepair } from './browser-shell-audit.mjs';
 import { auditStory } from './browser-story-audit.mjs';
 import { auditGamepad } from './browser-gamepad.mjs';
+import { auditQuarter } from './browser-quarter.mjs';
 import { auditUpgradeConflict } from './browser-upgrade-storage-audit.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -238,8 +239,8 @@ try {
     sectors:document.querySelectorAll('#sector option:not([disabled])').length,
     lang:document.documentElement.lang, title:document.title
   }));
-  verify('Menu complet: 3 classes, 4 difficultés, 3 modes, 3 secteurs',
-    menu.classes === 3 && menu.difficulties === 4 && menu.modes === 3 && menu.sectors === 3, menu);
+  verify('Menu complet: 3 classes, 4 difficultés, 4 modes, 3 secteurs',
+    menu.classes === 3 && menu.difficulties === 4 && menu.modes === 4 && menu.sectors === 3, menu);
   verify('Document français titré', menu.lang === 'fr' && /NEXUS OF TORMENT/i.test(menu.title), menu);
   await page.waitForFunction(() => window.nexusGame.renderer.ironReady && window.nexusGame.renderer.receiverReady);
   verify('Trois portraits de doctrine distincts chargés', await page.evaluate(async () => {
@@ -584,6 +585,7 @@ try {
   await auditRecovery(recoveryPage, verify, url);
   await recoveryContext.close();
   await auditGamepad(browser, url, verify);
+  await auditQuarter(browser, verify, url, shots, observePage);
   await auditStorageTabs(browser, verify, url, shots, observePage);
   await auditFutureSave(browser, verify, url, shots, observePage);
   await auditShellRepair(browser, verify, url, observePage);

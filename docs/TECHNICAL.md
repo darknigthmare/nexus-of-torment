@@ -1,4 +1,12 @@
-# Documentation technique — build 1.5.0
+# Documentation technique — build 1.6.0
+
+### Extension 1.6
+
+Le registre du Quart ajoute quatre arènes dans `NT.QuarterSectors` et deux boss dans `NT.QuarterBosses`. L’ordre et les identifiants des anciens registres restent stables. `NT.Quarter` gère les machines, les trajectoires des caisses et le rythme indépendant du son. Chaque entrée de secteur efface les projectiles et menaces de la salle précédente. Les acquisitions du survivant traversent les changements de plan.
+
+Le profil conserve le format v3 et les reprises v2. Un ancien profil sans `quarter` reçoit le registre vide. Le validateur lie le prochain office du Quart au secteur attendu. Une sortie vers la survie se fait au Sanctuaire. La navigation hors ligne utilise le même manifeste d’intégrité que le jeu initial.
+
+Le mode de mesure est désactivé sauf avec `?playtest=1`. Voir le [protocole](ESSAIS_APPAREILS.md). Les sections historiques ci-dessous décrivent les versions indiquées.
 
 ## 1. Principes
 

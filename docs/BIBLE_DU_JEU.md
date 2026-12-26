@@ -1,6 +1,6 @@
 # NEXUS OF TORMENT — Liturgie nerveuse
 
-## Bible du jeu · Nœud 07 · Édition 1.5.0
+## Bible du jeu · Nœud 07 · Édition 1.6.0
 
 **Solo · FPS de survie en arènes · Horreur industrielle · WebGL 2**
 
@@ -10,7 +10,7 @@ Au bout de dix offices, le joueur doit pouvoir raconter **ce qu’il a dû sacri
 
 [État de production](PROGRESSION.md) · [Conception et valeurs](GDD.md) · [Canon et embranchements](STORY_CANON.md) · [Audit des coûts](BALANCE_AUDIT.md) · [Protocole technique](TECHNICAL.md) · [Origine des images](ASSET_PROVENANCE.md)
 
-Les sections 1 à 7 décrivent le jeu issu de **Les voix du Nœud**, ses intentions et ses règles de création. La section 8 développe une seconde campagne **proposée et non jouable**. La section 9 fixe les critères de passage en production. Une illustration, un prototype et une mission terminable constituent trois états distincts.
+Les sections 1 à 7 suivent **Les voix du Nœud** et les règles communes. La section 8 décrit les douze offices jouables du **Quart fantôme**. Trois projets d’armes y sont isolés de l’arsenal disponible. La section 9 distingue le contenu intégré des essais qui restent à mener avec des joueurs.
 
 ## 1. Le contrat avec le joueur
 
@@ -56,7 +56,7 @@ Deux fermetures doivent rester distinctes. Le **Gardien du Seuil** verrouille le
 - **Signature** est le mot de la Régie pour un mouvement classé hostile. Les marques reprennent des identifiants du personnel. Rien n’autorise à attribuer un nom civil précis à chaque monstre.
 - **Archive** désigne une pièce trouvée. **Empreinte** désigne une trace opératoire. **Module** désigne l’objet transporté, qui reste utilisable même vide de voix.
 
-## 3. Partition de la campagne jouable
+## 3. Partition de la première campagne · Les voix du Nœud
 
 Les offices sont ordonnés. La composition de la horde varie. Les gestes ci-dessous donnent le rythme visé, sans prétendre mesurer le temps d’une partie humaine.
 
@@ -155,7 +155,8 @@ Chaque secteur place sept stations. **120 Essence** financent 55 % des réserves
 
 ## 6. Le temps d’une tentative et celui du dossier
 
-- **Histoire.** Le départ est imposé au Sanctuaire. La transition conserve la construction du personnage. Entre les offices, sélectionner une greffe, résoudre le raccord éventuel puis préparer l’office suivant pendant 20 secondes au maximum. Le départ anticipé reste possible.
+- **Les voix du Nœud.** Le départ est imposé au Sanctuaire. La transition conserve la construction du personnage. Entre les offices, sélectionner une greffe, résoudre le raccord éventuel puis préparer l’office suivant pendant 20 secondes au maximum. Le départ anticipé reste possible.
+- **Le Quart fantôme.** Douze offices répartis par groupes de trois. La Chapelle ouvre un nouveau parcours. La dernière extraction transmet le ruban maître. Le Codex distingue l’office atteint, les pièces retrouvées et la réussite du Quart.
 - **Intervention sectorielle.** Dix vagues dans une seule arène choisie, rotation de purge, maintien et chasse, deux boss et extraction. Le joueur peut se spécialiser dans une géographie.
 - **Survie sans fin.** Le niveau de maîtrise se lit dans le score et les offices terminés. Le Gardien et l’Archidiacre alternent tous les cinq offices. Continuer après une extraction prolonge le défi et préserve le dénouement acquis.
 
@@ -172,14 +173,16 @@ Chaque secteur place sept stations. **120 Essence** financent 55 % des réserves
 | Support | Direction | Contrôle d’acceptation |
 |---|---|---|
 | Paysages des trois secteurs | Cour carrée et autel, couloir de côtes, croisement dans un anneau. Préserver une masse sombre pour le texte. | Reconnaître la topologie à petite taille, sans lire le titre. Une peinture ne remplace pas un itinéraire jouable. |
-| Portraits | Identifier les doctrines par le poids des épaules, les castes par leur appareil, les voix par leur métier. La Régie peut être une machine. | La couronne du Gardien ne doit pas se confondre avec la suspension de l’Archidiacre. Le polyèdre reste une figure du site, hors du compte des onze castes. |
+| Portraits | Identifier les doctrines par le poids des épaules, les castes par leur appareil, les voix par leur métier. La Régie peut être une machine. | La couronne du Gardien ne doit pas se confondre avec la suspension de l’Archidiacre. Le polyèdre reste une figure du site, hors du compte des onze castes initiales. |
 | Arsenal et preuves | Silhouette latérale de l’arme, volume du chargeur, matière d’un document ou d’une bande. | Vérifier les contours détourés sur fond clair et sombre, le cadrage de chaque case et l’ordre des six emplacements. |
 | Sol, parois, lumière | Fer mat, usure aux contacts, reprises de soudure, nerfs qui suivent les joints. Densité visuelle plus faible sur le chemin critique. | Vérifier les raccords à distance et en déplacement. Un détail de matière ne doit jamais imiter un cercle de dégâts. |
 | Épilogues | Une voix transmise, un protocole clos, un témoignage incomplet. Garder la portée exacte des deux variantes mixtes dans le texte. | Masquer les révélations avant découverte. Ne pas montrer Maëlle vivante après extraction. |
 
 La palette de référence vit dans [data.js](../src/game/data.js). Fer `#34393c`, os `#d8c4b5`, chair `#7c252c`, rituel `#bd202c`, ambre `#d28b46`, cyan `#4cabb0`, violet `#8e3f73`. Les couleurs soutiennent les repères spatiaux, silhouettes, textes et motifs. En contraste renforcé et avec flashs réduits, conserver la possibilité de distinguer frappe, soin et extraction sans le son.
 
-Le moteur [Web Audio](../src/core/audio.js) synthétise un fond continu, du bruit filtré, des pulsations et des impacts. La Souillure, l’intensité du combat et la présence du boss influencent l’ambiance. Les personnages communiquent par **transmissions écrites**. Un futur doublage devra préserver les pauses de Maëlle, le grain des bandes d’Ilan et la diction égale de la Régie. Ne jamais faire passer une bande locale pour une réponse en direct.
+Le moteur [Web Audio](../src/core/audio.js) synthétise un fond continu, du bruit filtré, des pulsations et des impacts. La Souillure, l’intensité du combat et la présence du boss influencent l’ambiance. Les positions des sources et l’orientation du joueur pilotent la stéréo et l’atténuation. Les obstacles filtrent des couches d’ambiance. Dans le Quart, la presse, le levier et les frappes de pointage réemploient des sons de cette banque synthétique. Le silence du quatrième temps reste indiqué à l’écran.
+
+Les transmissions de Maëlle, d’Ilan et de la Régie sont **écrites**. Un éventuel doublage devra préserver les pauses de Maëlle, le grain des bandes d’Ilan et la diction égale de la Régie. Une bande locale et une réponse en direct doivent rester identifiables.
 
 Au clavier, les libellés doivent suivre les raccourcis personnalisés. Au tactile, le pouce qui vise doit garder la caméra pendant que l’autre doigt tire ou interagit. Un relâchement, un changement d’onglet ou une perte du pointeur ne doit laisser aucun tir actif. Depuis les décisions, ouvrir le journal puis le refermer doit rendre la main sur la même option sans la valider.
 
@@ -187,9 +190,11 @@ La manette standard suit les mêmes actions. Une détente déjà enfoncée au br
 
 **Mise en scène des trois secteurs.** L’iris se découpe dans des dents de métal. Au Sanctuaire, la lumière rouge dessine le chemin sous les tirants. Dans la Nef, les points d’ambre suivent les sutures des arches. À l’Ossuaire, les crochets et les rails dessinent l’anneau au-dessus du joueur. Les poussières disparaissent avec le mouvement réduit. Les ombres sous les ennemis donnent une indication de hauteur, sans modifier la zone d’impact.
 
-## 8. Proposition de seconde campagne · Le quart fantôme
+**Silhouettes de combat.** Les treize castes partagent des moules entre individus et conservent une pose propre. Des pièces rigides suivent une hiérarchie articulée autour du bassin, du tronc et des pivots disponibles sur chaque modèle. Le maillage de proximité ajoute entre autres des arcades, des côtes et des tendons. Le rendu bascule sur les formes légères au-delà de 9 mètres pour la horde et 17 mètres pour les boss, ou sous 80 % d’échelle de rendu. La silhouette, les signaux d’attaque et la visée doivent rester cohérents à la transition.
 
-> **Projet de conception uniquement.** Aucun des lieux, offices, boss, documents ni équipements de cette section n’est compté comme jouable. Les numéros Q01 à Q12 identifient un parcours séparé. Ils n’allongent pas les sauvegardes de la première campagne.
+## 8. Seconde campagne jouable · Le Quart fantôme
+
+> Depuis le menu, choisir **Histoire — Le Quart fantôme**. Q01 à Q12 possèdent leur propre suivi. La progression initiale reste sur dix offices. Le Quart partage les six armes existantes, les trois doctrines et les quatre difficultés.
 
 ### Le lendemain de l’arrêt
 
@@ -197,48 +202,50 @@ Le Nœud 07 reste fermé. Pourtant, à la relève, un automate extérieur frappe
 
 Le « Cœur du Nexus » est le nom donné par les ingénieurs au centre de cette copie. L’extension ne prétend ni trouver le centre de toute la dimension, ni annuler l’extraction précédente. Les quatre secteurs se trouvent sur le circuit de fabrication et de certification, en aval du site évacué.
 
-**Ouverture proposée pour la Régie.** « Votre demande de fermeture a été exécutée. Le personnel restant dépend désormais d’un autre centre de coût. »
+**Première transmission de la Régie.** « La fermeture a été exécutée. Le personnel restant dépend désormais d’un autre centre de coût. »
 
-La campagne peut se jouer sur un dossier vierge. Le premier texte fait alors référence au registre disponible sur place. Si une fin antérieure doit influer sur les témoignages, proposer au joueur de **choisir une pièce déjà débloquée** comme source. Une carrière peut contenir plusieurs fins incompatibles. Les reçus actuels ne permettent pas de déduire laquelle des deux variantes mixtes a été jouée en dernier.
+La campagne peut se jouer sur un dossier vierge. Le rapport d’une extraction antérieure ne détermine aucune réplique du Quart. Les trois voix reviennent avec leurs propres préoccupations. Ilan reconnaît le matériel, Maëlle les personnes, la Régie les coûts.
 
-### Trois nouvelles actions à éprouver
+### Trois actions nouvelles
 
-| Action | Règle proposée | Échec récupérable et lisibilité |
+| Action | Règle en jeu | Échec récupérable et lisibilité |
 |---|---|---|
-| **Rupture sélective** | Deux autels partagent une conduite. Identifier le conduit alimenté par sa gaine en relief et son témoin, puis casser sa fixation au tir ou à la crosse. | Une erreur ouvre une arrivée latérale bornée, puis la fixation se réarme. Après deux erreurs, Ilan indique la bonne gaine. Aucun achat requis. |
+| **Rupture sélective** | Deux autels partagent une conduite. Identifier le tube haut à trois bagues, puis briser sa fixation au tir ou à la crosse. | Les deux premières erreurs peuvent attirer un renfort. À la deuxième, Ilan indique la bonne gaine. La crosse reste gratuite. |
 | **Dérivation** | Un levier détourne le flux d’un convoyeur vers une presse ou vers un passage sûr. Il faut guider une caisse marquée jusqu’à la sortie sans la porter. | Une caisse égarée rejoint la boucle de départ. Le levier reste atteignable dans les deux positions. La flèche de direction et le nom de la destination restent lisibles sans couleur. |
 | **Contretemps** | Une pointeuse répète trois frappes. Intervenir sur la quatrième, absente. La pièce mécanique affiche quatre positions et l’interface les transcrit. | Une erreur relance la mesure, conserve les séquences précédentes et n’inflige aucun dégât direct. Une aide permet de maintenir l’action en avance pour intervenir au prochain silence. |
 
-### Douze offices proposés
+### Douze offices et quatre secteurs
 
 Chaque groupe de trois introduit une règle, la met en conflit avec une autre et laisse au joueur le temps d’en comprendre le prix.
 
-| ID · titre | Situation jouable proposée | Révélation ou conséquence |
+| ID · titre | Situation jouable | Révélation ou conséquence |
 |---|---|---|
 | **Chapelle de Chair** | **Deux autels, une nef courte, des accès de service latéraux** | **Comprendre ce qui passe d’une machine à l’autre** |
-| Q01 · Une heure de plus | Purger le vestibule. Le dernier Suturé fait claquer une pointeuse derrière la cloison. L’horloge avance après sa mort. | Le registre se remplit en l’absence de personnel. |
-| Q02 · Les deux alimentations | Rupture sélective face à deux autels. Montrer la gaine avant l’arrivée du premier tireur. | La ligne conserve une copie du geste d’un salarié. |
-| Q03 · En service détaché | Chasser deux porteurs marqués dans les galeries latérales. La première marque rompue ouvre un raccourci de retour. | La deuxième étiquette désigne l’Atelier, alors que le poste a été supprimé. |
-| **Atelier du Supplice** | **Convoyeur en boucle, presses et passerelle de maintenance** | **Apprendre à faire travailler l’outil contre sa consigne** |
-| Q04 · Retour expéditeur | Dériver une caisse de personnel vers le quai de contrôle. Première boucle visible en entier depuis le levier. | Les caisses pèsent toutes le même nombre de pulsations. |
-| Q05 · Interruption de chaîne | Couper la fixation qui maintient la presse en cadence. Le grondement attire une charge de Broyeur. | Le cycle est commandé par les cartes horaires. |
-| Q06 · Le chef de ligne | Affronter le Contremaître de fonte. Dévier une charge de métal pour exposer ses vérins. | Un poste de commandement vide continue de viser les bons de production. |
+| Q01 · Une heure de plus | Purger le vestibule. Après le dernier ennemi, un déclic vient de la deuxième archive. | Maëlle entend l’horloge avancer encore. |
+| Q02 · Les deux alimentations | Briser la gaine à trois bagues entre les deux autels. | Ilan reconnaît le gant d’un opérateur que la machine garde au travail. |
+| Q03 · En service détaché | Chasser deux porteurs marqués dans les galeries latérales. La première marque rompue ouvre un raccourci de retour. | Maëlle reconnaît deux matricules d’un atelier incendié avant sa naissance. |
+| **Atelier du Supplice** | **Convoyeur en boucle, presses et quai** | **Apprendre à faire travailler l’outil contre sa consigne** |
+| Q04 · Retour expéditeur | Détourner une caisse vers le quai avant la bifurcation. | La balance compte des battements. |
+| Q05 · Interruption de chaîne | Briser les deux fixations. Le premier choc fait entrer un Broyeur. | La machine défend le rythme de la chaîne. |
+| Q06 · Le chef de ligne | Affronter le Contremaître de fonte. Dévier une charge de métal pour exposer ses vérins. | Ilan reconnaît le moule qui protège le chef. |
 | **Galerie des Crochets** | **Deux hauteurs, rampes, balanciers et paliers de repli** | **Rendre au joueur la maîtrise du rythme** |
-| Q07 · Ascenseur de charge | Transporter une tête de lecture par la rampe longue ou le raccourci exposé. Laisser une traversée libre sur chaque palier. | Les numéros de casier correspondent aux cartes horodatées. |
-| Q08 · La quatrième frappe | Réaliser un premier contretemps à couvert, un autre devant le puits. Un frein retient les crochets pendant la lecture. | Les ouvriers avaient inscrit un temps mort dans le mouvement. |
-| Q09 · Consigne à vide | Dériver le dernier lot. Le joueur voit le chargement à l’étage inférieur avant de redescendre par la rampe. | La machine prépare une expédition vers un autre site. |
+| Q07 · Ascenseur de charge | Remonter la tête de lecture du quai à la coursive, 2,4 mètres plus haut, sous pénalité de vitesse. | Chaque casier porte le numéro d’un absent. |
+| Q08 · La quatrième frappe | Réaliser un contretemps sur chacune des deux pointeuses. Les balanciers restent freinés. | Trois frappes laissent place à un temps libre. |
+| Q09 · Consigne à vide | Redescendre et dériver le lot vers le quai inférieur. | La Régie remercie les équipes au nom du site destinataire. |
 | **Cœur du Nexus** | **Anneaux discontinus et cabines fixes, accès radial toujours visible** | **Refuser que la copie fasse autorité** |
-| Q10 · Contrôle des doublons | Stabiliser trois relais. Chaque relais fixe un pan de sol mobile. Aucune rotation pendant une tenue. | Deux rapports du même quart portent des totaux incompatibles. |
-| Q11 · Le temps retranché | Couper deux répétitions par contretemps. Un Chœur brouille les abords sans masquer le témoin mécanique. | Le silence est la seule partie du travail que la copie ne sait pas reproduire. |
-| Q12 · Fin de validité | Affronter la Pointeuse. Après sa chute, extraire le ruban maître par le chemin radial stabilisé. | Le prochain site reçoit un relevé de fraude à la place du protocole. |
+| Q10 · Contrôle des doublons | Stabiliser trois relais. Les plaques cessent de tourner pendant la tenue. | Maëlle superpose deux rapports pour le même quart. |
+| Q11 · Le temps retranché | Couper deux répétitions par contretemps en présence du Chœur. | Ilan retrouve la seconde manquante de chaque opérateur. |
+| Q12 · Fin de validité | Affronter la Pointeuse. Après sa chute, rejoindre le sceau de sortie et tenir la position pour extraire le ruban maître. | Maëlle reprend la main sur la facture du site suivant. |
 
-### Deux boss inédits proposés
+### Deux boss inédits
 
-**Le Contremaître de fonte · Q06.** Une potence sur quatre vérins traîne un moule incandescent. En première phase, il lève le bras du côté de la presse qui va tomber. Les bandes de sécurité se ferment de l’extérieur vers le centre. Le joueur traverse ou recule. En deuxième phase, détourner du métal vers le moule bloque son bras et dévoile la tige de piston. En troisième phase, deux presses se relaient en laissant toujours un passage. Le joueur peut vaincre par le tir sur les soupapes même s’il rate la manœuvre. Une panne de convoyeur doit déclencher une nouvelle fenêtre d’exposition.
+**Le Contremaître de fonte · Q06.** Une potence sur quatre vérins traîne un moule incandescent. Un bras se lève et deux bandes convergent à l’intérieur du cadre de frappe. Le joueur traverse ou recule. Après chaque série, le piston se grippe pendant 2,45 secondes. Détourner une caisse vers le quai interrompt la frappe ou prolonge l’ouverture de six secondes. Un retour à la presse au troisième cycle de chaque série de trois donne deux secondes de répit. Dès la deuxième phase, le guidage rappelle la dérivation. En troisième phase, deux presses se relaient. Pendant l’ouverture, la soupape et les quatre vérins deviennent des points faibles. Le tir reste efficace tout au long du combat.
 
-**La Pointeuse · Q12.** Un bâti de cuivre suspend quatre poinçons autour d’un cylindre ouvert. Elle distribue trois impacts sur les dernières positions du joueur. À la quatrième position, la tête de lecture reste accessible. En deuxième phase, une console de contretemps prolonge cette fenêtre. En troisième phase, la Pointeuse reproduit le tracé précédent pendant qu’un autre se prépare. Distinguer le passé par des hachures et le futur par un contour plein. Garder un couloir de sortie mesurable. L’aide au maintien doit fonctionner jusqu’au dernier coup, même sans audio.
+**La Pointeuse · Q12.** Un bâti de cuivre suspend quatre poinçons autour du cylindre. Trois frappes visent successivement la position du joueur au moment du marquage. Le quatrième poinçon remonte et découvre la tête de lecture pendant 3,15 secondes. Le guidage rappelle la console en deuxième phase. Un contretemps réussi ajoute six secondes de vulnérabilité. En troisième phase, le tracé précédent revient hachuré à côté du cercle plein de la prochaine frappe. Un chevauchement n’inflige qu’un impact.
 
-### Huit archives proposées
+Les automates changent de phase à 66 % puis 33 % de vie. À chaque marquage, ils cherchent un chemin libre à pied dans seize directions jusqu’à 3,2 mètres. Si la sortie manque, le rappel disparaît, puis la zone rétrécit. Sans échappatoire détectée, l’automate se bloque trois secondes. Ce contrôle géométrique ne garantit pas qu’un joueur ralenti ou encerclé puisse réagir à temps.
+
+### Huit archives et un épilogue
 
 | Secteur | Pièce de terrain | Pièce d’autorité |
 |---|---|---|
@@ -247,9 +254,13 @@ Chaque groupe de trois introduit une règle, la met en conflit avec une autre et
 | Galerie | **Sangle à quatre nœuds**. Le quatrième nœud est défait et porte la marque d’un pouce. | **Registre des retards**. Chaque opérateur a déclaré la même seconde manquante. |
 | Cœur | **Ruban rabouté**. Le fragment ajouté contient un blanc de sécurité, cousu à la main. | **Bordereau de transfert**. Le quai de départ a été vidé, mais une nouvelle destination est déjà payée. |
 
-Le gant près de la sortie et l’avenant derrière l’autel doivent pouvoir être découverts dans n’importe quel ordre. Chaque paire change le sens de l’autre pièce. Le dénouement reste accessible avec zéro archive.
+Dans la Chapelle, le gant près de la sortie et l’avenant derrière l’autel se découvrent dans n’importe quel ordre. Chaque paire change le sens de l’autre pièce. Les huit archives sont facultatives.
 
-### Trois armes proposées
+**Solde de tout compte.** Le ruban maître atteint le quai suivant. L’imprimante restitue les heures volées matricule par matricule. Une femme détache son nom et rentre chez elle. La machine attend. Personne ne pointe.
+
+**Quinze gravures.** Le Codex met en regard quatre panoramas d’architecture, les deux appareils des boss, les huit pièces d’archive et le quai final. Le cuivre, l’ivoire et le rouge distinguent l’outil, le document et sa marque. Les planches sont tracées en SVG dans [quarter-art.js](../src/game/quarter-art.js).
+
+### Trois armes à l’étude, absentes de la version 1.6
 
 | Arme | Boucle d’utilisation | Limite et test décisif |
 |---|---|---|
@@ -259,17 +270,19 @@ Le gant près de la sortie et l’avenant derrière l’autel doivent pouvoir ê
 
 Le premier prototype doit proposer un **choix d’équipement avant le départ** en conservant six emplacements accessibles au clavier et au tactile. N’ajouter une septième touche qu’après avoir testé cette alternative. Les prix, statistiques et déblocages restent à établir par essai.
 
-## 9. Décider ce qui mérite de passer en production
+## 9. Évaluer la version jouable et préparer la suite
 
-### Ordre de fabrication proposé
+### Cinq priorités de validation
 
-1. **Tester la Chapelle sans décor final.** Construire une salle, deux alimentations, la Rupture sélective et les deux pièces du premier secteur. Faire tester à l’aveugle l’indice de la gaine. Si la solution consiste à tirer sur tout, revoir la lecture du montage avant de fabriquer un deuxième autel.
-2. **Prouver les deux autres actions.** Tester la Dérivation avec caisse bloquée et levier mal orienté. Tester le Contretemps en sourdine, à faible cadence et en maintien assisté. Observer la première erreur et la manière dont le joueur se corrige.
-3. **Prouver les boss.** Enregistrer chaque phase à vitesse normale. Sur une image précédant l’impact, un lecteur doit pouvoir désigner une zone sûre et une faiblesse. Vérifier les combinaisons à armement initial, avec et sans métaprogression.
-4. **Assembler l’arc complet.** Traiter l’accès par dossier neuf, le dossier qui contient plusieurs fins et l’import d’une ancienne carrière. Tester mort, reprise et perte de connexion à chaque changement de secteur. Ne jamais convertir d’anciens reçus en victoires fictives.
-5. **Achever l’habillage et mesurer.** Vérifier les silhouettes, les sons, le rendu des matériaux en mouvement, la pagination des textes et le coût mémoire sur les appareils cibles. Ne lancer une production d’images en volume qu’après stabilisation du cadrage et de la fréquence d’apparition.
+1. **Lecture à froid.** Observer en Q02 le premier tir, le recours à la crosse et la compréhension des trois bagues avant toute consigne externe.
+2. **Cadence.** Relever les erreurs de branchement du convoyeur, les reprises de boucle et le taux de réussite des contretemps avec son coupé, maintien assisté et cadence réduite.
+3. **Contre-jeu.** Faire désigner les sorties et les points faibles de Q06 et Q12 à vitesse normale. Comparer les réserves et les dégâts subis avec et sans intervention sur les machines.
+4. **Dossiers de longue durée.** Comparer une nouvelle carrière à un ancien dossier contenant plusieurs fins. Tester mort, reprise et perte de connexion à chaque changement de secteur. Vérifier la distinction entre Q12 atteint et ruban extrait.
+5. **Appareils réels.** Mesurer la fluidité après échauffement, vérifier les commandes simultanées au tactile, débrancher une manette en combat et écouter les repères au casque puis sur haut-parleurs. Ces validations humaines restent ouvertes.
 
-### Quand compter une unité
+### Conditions de validation fonctionnelle
+
+[Le suivi de production](PROGRESSION.md) dénombre les entrées présentes dans les registres et vérifie leur cohérence avec la bible. Les critères ci-dessous demandent des essais complémentaires. Le [rapport de QA](QA_REPORT.md) précise les scénarios réellement exécutés.
 
 | Unité | Preuve minimale attendue |
 |---|---|
@@ -281,11 +294,12 @@ Le premier prototype doit proposer un **choix d’équipement avant le départ**
 | Objectif | Règles d’entrée, de réussite et de récupération exploitées dans une mission. Les boss et la sortie restent comptés à part. |
 | Visuel | Ressource originale identifiable, emplacement constaté, cadrage inspecté sur les formats visés, chargement hors ligne contrôlé. Distinguer fichiers et cases d’une planche. |
 
-Pour le périmètre élargi, comparer les **3 secteurs, 10 offices, 2 boss, 6 archives, 6 armes et 5 objectifs** de la première campagne et de son arsenal à une cible de **7 secteurs, 22 offices, 4 boss, 14 archives, 9 armes et 8 objectifs**. Ces cibles sont des choix de conception pour les deux campagnes. Les trois modes, quatre difficultés, trois doctrines et vingt accomplissements ont leur propre suivi. Un second boss demande bien plus de travail qu’une entrée de journal. Additionner les unités ne fournit donc aucune estimation fiable du temps restant.
+Les deux campagnes réunissent **7 secteurs, 22 offices, 4 boss, 14 archives, 4 épilogues et 8 familles d’objectifs hors boss et sortie**. L’arsenal compte **6 armes sur les 9 envisagées**. Les quatre modes, quatre difficultés, trois doctrines et vingt accomplissements ont leur propre suivi. La quantité d’entrées ne permet de déduire ni la durée d’une partie ni le temps de production restant.
 
 ### Références de travail
 
 - [Données d’équipement et des secteurs](../src/game/data.js), [campagne et textes](../src/game/story.js), [dossier et accomplissements](../src/game/progression.js).
+- [Quatre cartes du Quart](../src/game/quarter-arenas.js), [transmissions et machines](../src/game/quarter.js), [tests des squelettes et des boss](../tools/organic-smoke.mjs).
 - [Simulation, objectifs et bilans](../src/game/game.js), [entités et capacités](../src/game/entities.js), [armes](../src/game/weapons.js), [arènes](../src/game/arena.js).
 - [Audit du contenu narratif](CONTENT_AUDIT_1.3.md), [pistes antérieures](ROADMAP.md), [preuves et limites de QA](QA_REPORT.md).
 

@@ -1,6 +1,6 @@
 # NEXUS OF TORMENT
 
-**Survival-horror d’action 3D — édition autonome 1.5.0 « Liturgie nerveuse »**
+**Survival-horror d’action 3D — édition autonome 1.6.0 « Liturgie nerveuse »**
 
 *Nexus of Torment* est un survival-horror d’action original jouable en solo au clavier et à la souris, à la manette ou au tactile. Le projet embarque son moteur WebGL 2, ses modèles 3D procéduraux, ses shaders, son audio synthétisé, son interface, sa progression roguelite et sa sauvegarde locale. La PWA installable reste jouable hors ligne après sa première mise en cache ; aucune API ni ressource distante n’est nécessaire pendant la partie.
 
@@ -75,17 +75,17 @@ Le **Briefing** du menu, aussi accessible depuis la pause, explique objectifs, �
 
 Relâcher les commandes au branchement. Une première pression active la navigation. Croix ou stick gauche pour le focus, A pour valider, B pour revenir et stick droit pour faire défiler. En combat, utiliser les deux sticks, LT pour viser, RT pour tirer, L3 pour sprinter, R3 pour frapper, A pour sauter, B pour interagir, X pour recharger et Y pour changer d’arme. LB active la doctrine et RB lance une grenade. Gauche et droite parcourent les armes, haut lance l’office pendant la préparation. Menu suspend la partie.
 
-## Contenu de la build 1.5.0
+## Contenu de la build 1.6.0
 
 - **3 doctrines jouables** : Rempart, Exécuteur et Occultiste.
-- **3 modes** : Histoire — Les voix du Nœud ; intervention sectorielle en dix vagues ; survie sans fin.
-- **Une histoire originale traversante** : dix offices en trois chapitres, deux décisions chiffrées, trois épilogues (quatre combinaisons), six archives physiques et journal consultable en pause.
-- **3 secteurs distincts** : Sanctuaire de Fer, Nef des Sutures et Ossuaire des Crochets.
-- **5 objectifs de vague** : purge, maintien, chasse, relais séquentiels et transport d’un module qui ralentit les déplacements, complétés par les offices de boss.
+- **4 modes** dont deux campagnes indépendantes, une intervention sectorielle en dix vagues et la survie sans fin.
+- **22 offices narratifs** répartis entre Les voix du Nœud et Le Quart fantôme. Deux décisions, quatre épilogues, quatorze archives et deux journaux consultables depuis la pause.
+- **7 secteurs** dont quatre propres au Quart fantôme.
+- **8 objectifs** de purge, maintien, chasse, relais, transport, rupture sélective, dérivation et contretemps.
 - **6 armes complètes** : WARD-9, Absolution, Spine Ripper, Cloueur Rituel, Vesper et Sanctificateur.
 - **Coup de crosse** avec portée, dégâts, recul, étourdissement et animation dédiée.
-- **11 castes au total** : 9 castes standards et 2 boss distincts.
-- **Boss alternés** : Gardien du Seuil aux vagues 5, 15, 25… et Archidiacre des Nerfs aux vagues 10, 20, 30…
+- **13 castes au total** dont neuf adversaires standards et quatre boss distincts.
+- En intervention et en survie, le Gardien et l’Archidiacre alternent tous les cinq offices. Dans le Quart, le Contremaître de fonte et la Pointeuse occupent les offices 6 et 12.
 - **4 niveaux de difficulté** avec multiplicateurs de santé, vitesse, pression, Souillure et récompenses.
 - **10 configurations de vagues** incluant Standard, Extinction, Frénésie, Hémorragie, Pluie de chaînes, Sacrement noir, Silence liturgique, Veille, Répons et Pénitence.
 - **20 greffes de run** cumulables avec rangs et synergies.
@@ -103,6 +103,16 @@ Relâcher les commandes au branchement. Une première pression active la navigat
 ![Combat desktop](docs/screenshots/v1.2-desktop-gameplay.png)
 
 ![Combat tactile](docs/screenshots/v1.2-mobile-gameplay.png)
+
+## Le Quart fantôme — 1.6
+
+Choisissez **Histoire — Le Quart fantôme**. La relève continue d’enregistrer des heures de travail après l’évacuation. Interceptez le ruban maître avant que le prochain site ne reçoive le protocole. Les quatre secteurs se débloquent dans l’ordre. Le dossier du premier récit reste intact. Les modes partagent un seul emplacement de reprise.
+
+- Visez la gaine à trois bagues ou approchez pour la briser à la crosse. La presse de l’Atelier possède deux fixations.
+- Réglez le levier sur Quai avant le passage de la caisse à la bifurcation. Le lot revient après une mauvaise livraison. Contre le Contremaître, ce geste expose les vérins.
+- Sur la pointeuse, intervenez après les trois coups ou maintenez la commande d’interaction. Le quatrième temps se lit sur l’appareil et sur le HUD.
+- Dans le Codex, **Quart fantôme** conserve les transmissions écrites, les huit pièces et l’épilogue. Leurs gravures restent accessibles hors ligne.
+- Les options de rayons volumétriques et d’ambiance spatialisée sont indépendantes. [Protocole des essais sur appareils](docs/ESSAIS_APPAREILS.md).
 
 ## Les veilleurs de fer — 1.5
 

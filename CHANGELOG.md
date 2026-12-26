@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.0 — Le Quart fantôme
+
+- Deuxième campagne indépendante avec douze offices, quatre environnements, deux boss et un épilogue.
+- Rupture sélective par tir ou crosse, dérivation des convoyeurs et contretemps assisté au maintien.
+- Huit pièces de dossier persistantes, quinze gravures vectorielles et progression des deux campagnes suivie dans la bible.
+- Articulations hiérarchisées, niveaux de détail, lumière volumétrique adaptative et ambiance directionnelle avec atténuation par les murs.
+- Contrôles de reprise du Quart, captures Chrome et carnet d’essai local facultatif.
+
 ## 1.5.0 — Les veilleurs de fer
 
 Cette édition retravaille les trois arènes, les onze silhouettes ennemies et les six armes de la première campagne. Les tirs, les zones de collision et les choix de campagne restent gérés par la simulation.

@@ -330,6 +330,10 @@
     uniform vec3 uLightPositions[4];
     uniform vec3 uLightColors[4];
     uniform float uLightPowers[4];
+    uniform int uShaftCount;
+    uniform vec4 uShaft[4]; // x, z, hauteur, inverse du rayon
+    uniform vec4 uSlope[4]; // inclinaison, position de l’œil dans la section
+    uniform vec4 uDust[4]; // couleur diffusée, horloge du brouillard
     out vec4 outColor;
 
     float gridPattern(vec3 p) {
@@ -341,9 +345,43 @@
       vein += sin(p.y * 7.1 - p.z * 3.3) * .45;
       return smoothstep(.72, 1.18, abs(vein));
     }
+    // Intégrale de la densité parabolique dans un cylindre oblique.
+    // On coupe la traversée au premier solide vu, même si l’œil est dans le faisceau.
+    vec3 shaft(int i, vec3 ray, float depth) {
+      vec4 lamp = uShaft[i];
+      vec2 p = uSlope[i].zw;
+      vec2 v = (ray.xz - ray.y * uSlope[i].xy) * lamp.w;
+      float a = max(.000001, dot(v,v));
+      float b = dot(p,v), c = dot(p,p)-1.;
+      if ((b >= 0. && c >= 0.) || b*b <= a*c) return vec3(0.);
+      // Sur le segment visible la distance décroît encore, mais le dernier
+      // point reste à l'extérieur du rayon. Le faisceau est derrière le mur.
+      float slopeAtEnd = b + depth*a;
+      if (slopeAtEnd <= 0. && c + depth*(b+slopeAtEnd) >= 0.) return vec3(0.);
+      float middle = -b/a;
+      vec2 nearest = p + middle*v;
+      float density = max(0.,1. - dot(nearest, nearest));
+      float radius = sqrt(density/a);
+      float lo = max(0.,middle-radius), hi = min(depth,middle+radius);
+      if (ray.y > .00001) hi = min(hi,(lamp.z-uCameraPosition.y)/ray.y);
+      else if (ray.y < -.00001) lo = max(lo,(lamp.z-uCameraPosition.y)/ray.y);
+      else if (uCameraPosition.y >= lamp.z) return vec3(0.);
+      if (hi <= lo) return vec3(0.);
+      float lengthInFog = hi-lo;
+      float t = .5*(hi+lo);
+      float height = clamp((uCameraPosition.y+t*ray.y)/lamp.z,0.,1.);
+      float integrated = lengthInFog*(density-a*((t-middle)*(t-middle)+lengthInFog*lengthInFog/12.));
+      float slit = nearest.x*16.+nearest.y*9.;
+      float motes = sin(17.*height+slit*.27+uDust[i].a);
+      float ribs = .84+.13*sin(slit+motes*.33)+.06*motes;
+      float power = (.36+height*height*1.65) * (1.-smoothstep(.88,1.,height));
+      return uDust[i].rgb * min(integrated,4.) * ribs * power;
+    }
     void main() {
       vec3 normal = normalize(vNormal);
-      vec3 viewDir = normalize(uCameraPosition - vWorldPosition);
+      vec3 eye = uCameraPosition - vWorldPosition;
+      float distanceToCamera = length(eye);
+      vec3 viewDir = eye / max(distanceToCamera,.0001);
       // L’iris vit dans le plan du disque et reste visible depuis les deux faces.
       if (uPattern == 7.0) {
         vec2 p = (vUv-.5)*2.;
@@ -423,15 +461,16 @@
         float attenuation = uLightPowers[index] / (1.0 + distanceSq * .075);
         lighting += uLightColors[index] * diffuse * attenuation;
         vec3 halfDir = normalize(lightDir + viewDir);
-        specular += uLightColors[index] * pow(max(dot(normal,halfDir),0.0),mix(14.,72.,wet)) * attenuation;
+        float align = max(dot(normal,halfDir),0.);
+        specular += uLightColors[index] * pow(align,mix(14.,72.,wet)) * attenuation;
       }
-      float rim = pow(1.0 - max(dot(normal, viewDir), 0.0), 3.0);
-      float pulse = 1.0 + uPulse * (.35 + .25 * sin(uTime * 3.0 + vWorldPosition.y * 2.0));
+      float rim = 1.0 - clamp(dot(normal, viewDir), 0.0, 1.0);
+      rim *= rim*rim;
+      float pulse = uPulse == 0. ? 1. : 1.0 + uPulse * (.35 + .25 * sin(uTime * 3.0 + vWorldPosition.y * 2.0));
       vec3 edge = vec3(.18,.29,.36) + bounce * .7;
       vec3 color = (base * lighting + specular * polish * mix(.05,.29,wet) + edge * rim * (.18+.52*wet)) * occlusion;
       color += uEmissive * pulse;
       if (uPattern == 6.0) color += base * .33;
-      float distanceToCamera = distance(uCameraPosition, vWorldPosition);
       float fog = smoothstep(uFogRange.x, uFogRange.y, distanceToCamera);
       float mist = ground * smoothstep(4.,25.,distanceToCamera);
       vec3 gate = uLightPositions[1]-uCameraPosition;
@@ -439,6 +478,11 @@
       float halo = uLightPowers[1] * .036 / (1.0+.12*dot(delta,delta));
       color = mix(color, uFogColor + .13*bounce, fog);
       color += (mist*(.09*bounce+.034*sky) + uLightColors[1]*halo) * smoothstep(1.,9.,distanceToCamera);
+      if (uColor.a >= .995 && distanceToCamera > 1.) {
+        vec3 scatter = vec3(0.);
+        for (int i=0; i<uShaftCount; i++) scatter += shaft(i,-viewDir,distanceToCamera);
+        color += scatter * smoothstep(1.,3.,distanceToCamera);
+      }
       color = color / (color + vec3(1.0));
       color = smoothstep(vec3(.002),vec3(.99),color)*.36 + color*.76;
       outColor = vec4(color, uColor.a);
@@ -490,13 +534,14 @@
       this.projection = mat4();
       this.viewProjection = mat4();
       this.target = new Vec3();
+      this.eye = new Vec3();
       this.shake = new Vec3();
       this.roll = 0;
     }
     update(aspect) {
       cameraBasis(this.yaw, this.pitch, this.forward, this.right, this.up);
       this.target.copy(this.position).add(this.forward);
-      const eye = _cameraEye.copy(this.position).add(this.shake);
+      const eye = this.eye.copy(this.position).add(this.shake);
       const target = _cameraTarget.copy(eye).add(this.forward);
       mat4LookAt(this.view, eye, target, this.up);
       mat4Perspective(this.projection, this.fov * Math.PI / 180, aspect, this.near, this.far);
@@ -571,6 +616,8 @@
     constructor(canvas) {
       this.canvas = canvas;
       this.gl = canvas.getContext('webgl2', {
+        // Autoriser la présentation basse latence du canevas opaque si disponible.
+        desynchronized: true,
         alpha: false, antialias: false, depth: true, stencil: false,
         powerPreference: 'high-performance', preserveDrawingBuffer: false
       });
@@ -579,7 +626,7 @@
       this.program = createProgram(gl, MAIN_VERTEX, MAIN_FRAGMENT);
       this.particleProgram = createProgram(gl, PARTICLE_VERTEX, PARTICLE_FRAGMENT);
       this.uniforms = {};
-      for (const name of ['uInstanced','uViewProj','uModel','uNormalMatrix','uColor','uEmissive','uPattern','uMetallic','uPulse','uTime','uCameraPosition','uFogColor','uFogRange','uAmbient','uLightPositions','uLightColors','uLightPowers']) {
+      for (const name of ['uShaftCount','uShaft','uSlope','uDust','uInstanced','uViewProj','uModel','uNormalMatrix','uColor','uEmissive','uPattern','uMetallic','uPulse','uTime','uCameraPosition','uFogColor','uFogRange','uAmbient','uLightPositions','uLightColors','uLightPowers']) {
         this.uniforms[name] = gl.getUniformLocation(this.program, name);
       }
       this.particleUniforms = {
@@ -595,6 +642,11 @@
       this.lightPositions = new Float32Array(12);
       this.lightColors = new Float32Array(12);
       this.lightPowers = new Float32Array([1,1,1,1]);
+      this.shafts = new Float32Array(16);
+      this.slopes = new Float32Array(16);
+      this.dust = new Float32Array(16);
+      this.shaftDetail = 1;
+      this.shaftBudget = 0;
       this.normalMatrix = new Float32Array(9);
       this.currentMesh = null;
       this.drawCalls = 0;
@@ -748,9 +800,11 @@
       for (let i=3;i<bytes.length;i+=4) bytes[i] = 255;
       for (const {position:[x,y,z],color,power} of arena.lamps) {
         const rgb = colorHex(color);
-        for (let row=0; row<288; row++) {
+        // Au-delà de 18 m la contribution est exactement nulle.
+        const end = Math.min(288,Math.ceil((x+54)*4));
+        for (let row=Math.max(0,Math.floor((z+18)*4)); row<Math.min(288,(z+54)*4); row++) {
           const dz = (row+.5)/4-36-z;
-          for (let column=0; column<288; column++) {
+          for (let column=Math.max(0,Math.floor((x+18)*4)); column<end; column++) {
             const dx = (column+.5)/4-36-x;
             const falloff = Math.max(0,1/(1+.075*(dx*dx+dz*dz+y*y*.2))-.04);
             const intensity = power*148*falloff;
@@ -814,6 +868,49 @@
       gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,144,144,gl.RED,gl.UNSIGNED_BYTE,data);
       gl.activeTexture(gl.TEXTURE0);
     }
+    _lightShafts(arena, camera, time) {
+      const game = arena?.game, settings = game?.settings;
+      if (!arena || settings?.volumetricLight === false) return 0;
+      // Réserver deux faisceaux à l'action, fondre les deux autres sous charge
+      // prolongée. La pause à 10 Hz ne doit pas réduire la qualité du jeu.
+      const dt = game?.lastFrame - game?.lastRender;
+      if (game?.state === 'playing' && dt > 0 && dt < 250) {
+        this.shaftBudget = clamp(this.shaftBudget + (dt>24 ? dt : dt<19 ? -dt*.55 : 0),0,1800);
+        if (this.shaftBudget >= 1800) this.shaftDetail = Math.max(0,this.shaftDetail-.04);
+        if (this.shaftBudget <= 0) this.shaftDetail = Math.min(1,this.shaftDetail+.02);
+      }
+      if (this.lampSource !== arena.lamps) {
+        this.lampSource = arena.lamps;
+        // Réserver les faisceaux aux lanternes hautes visibles depuis l'entrée.
+        const entry = arena.sector.startPosition?.[2] || 0;
+        const score = l=>l.power + .28*l.position[1] - .025*Math.abs(l.position[2]-5)
+          - (entry && Math.sign(entry)*(entry-l.position[2])<4 ? 1.5 : 0);
+        const sorted = arena.lamps.filter(l=>l.position[1]>2 && l.power>0)
+          .sort((a,b)=>score(b)-score(a));
+        const opposite = sorted.findIndex(l=>l.position[0]*sorted[0].position[0]<0);
+        if (opposite>1) sorted.splice(1,0,sorted.splice(opposite,1)[0]);
+        this.shaftLamps = sorted.slice(0,4);
+      }
+      const slope = this.slopes, {x,y,z} = camera.eye;
+      const calm = settings?.reducedMotion || settings?.reducedFlashes;
+      const level = (settings?.reducedFlashes ? .5 : 1) * (game?.currentModifier?.id === 'blackout' ? .12 : 1);
+      const count = Math.min(this.shaftLamps.length,this.shaftDetail>0 ? 4 : 2);
+      for (let i=0;i<count;i++) {
+        const {position:[lx,h,lz],color,power} = this.shaftLamps[i], j=i*4;
+        const inv = 1/(.92+h*.21);
+        this.shafts[j]=lx; this.shafts[j+1]=lz; this.shafts[j+2]=h; this.shafts[j+3]=inv;
+        const sx = slope[j] = Math.sign(lx)*Math.min(.77,Math.abs(lx)*.095);
+        const sz = slope[j+1] = -.28;
+        slope[j+2]=(x-lx-sx*(y-h))*inv;
+        slope[j+3]=(z-lz-sz*(y-h))*inv;
+        const strength = level * (i<2 ? 1 : this.shaftDetail) * power * .046 / 255;
+        this.dust[j]=(color>>16)*strength;
+        this.dust[j+1]=((color>>8)&255)*strength;
+        this.dust[j+2]=(color&255)*strength;
+        this.dust[j+3]=calm ? 0 : time*.47;
+      }
+      return count;
+    }
     begin(camera, time, arena, actors) {
       if (arena) this._updateFields(arena,actors);
       const gl = this.gl;
@@ -826,7 +923,14 @@
       gl.useProgram(this.program);
       gl.uniformMatrix4fv(this.uniforms.uViewProj, false, camera.viewProjection);
       gl.uniform1f(this.uniforms.uTime, time);
-      gl.uniform3f(this.uniforms.uCameraPosition, camera.position.x, camera.position.y, camera.position.z);
+      gl.uniform3f(this.uniforms.uCameraPosition, camera.eye.x, camera.eye.y, camera.eye.z);
+      const shafts = this.shaftCount = this._lightShafts(arena,camera,time);
+      gl.uniform1i(this.uniforms.uShaftCount,shafts);
+      if (shafts) {
+        gl.uniform4fv(this.uniforms.uShaft,this.shafts);
+        gl.uniform4fv(this.uniforms.uSlope,this.slopes);
+        gl.uniform4fv(this.uniforms.uDust,this.dust);
+      }
       gl.uniform3fv(this.uniforms.uFogColor, this.fogColor);
       gl.uniform2fv(this.uniforms.uFogRange, this.fogRange);
       gl.uniform3fv(this.uniforms.uAmbient, this.ambient);
@@ -903,9 +1007,9 @@
         gl.bindVertexArray(mesh.vao);
         this.currentMesh = mesh;
       }
-      if (material.doubleSided) gl.disable(gl.CULL_FACE); else gl.enable(gl.CULL_FACE);
+      if (material.doubleSided) gl.disable(gl.CULL_FACE);
       const transparent = material.alpha < .995 || material.additive;
-      gl.depthMask(material.depthWrite && !transparent);
+      if (!material.depthWrite || transparent) gl.depthMask(false);
       if (transparent) {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, material.additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
@@ -915,19 +1019,21 @@
       gl.uniformMatrix3fv(this.uniforms.uNormalMatrix, false, this.normalMatrix);
       gl.uniform4f(this.uniforms.uColor, material.color[0], material.color[1], material.color[2], material.alpha);
       gl.uniform3fv(this.uniforms.uEmissive, material.emissive);
-      gl.uniform1f(this.uniforms.uPattern, material.pattern);
-      gl.uniform1f(this.uniforms.uMetallic, material.metallic);
-      gl.uniform1f(this.uniforms.uPulse, material.pulse);
+      if (this.lastPattern !== material.pattern) gl.uniform1f(this.uniforms.uPattern,this.lastPattern = material.pattern);
+      if (this.lastMetallic !== material.metallic) gl.uniform1f(this.uniforms.uMetallic,this.lastMetallic = material.metallic);
+      if (this.lastPulse !== material.pulse) gl.uniform1f(this.uniforms.uPulse,this.lastPulse = material.pulse);
       gl.drawElements(gl.TRIANGLES, mesh.count, mesh.indexType, 0);
       this.drawCalls++;
       this.triangles += mesh.triangles;
-      if (transparent) {
-        gl.depthMask(true);
-        gl.disable(gl.BLEND);
-      }
+      if (material.doubleSided) gl.enable(gl.CULL_FACE);
+      if (!material.depthWrite || transparent) gl.depthMask(true);
+      if (transparent) gl.disable(gl.BLEND);
     }
     drawTransform(mesh, transform, material) { this.draw(mesh, transform.updateMatrix(), material); }
-    clearDepth() { this.gl.clear(this.gl.DEPTH_BUFFER_BIT); }
+    clearDepth() {
+      this.gl.uniform1i(this.uniforms.uShaftCount,0);
+      this.gl.clear(this.gl.DEPTH_BUFFER_BIT);
+    }
     beginParticlePass() {
       const gl = this.gl;
       gl.useProgram(this.particleProgram);
@@ -1059,7 +1165,26 @@
           this.data[i+6] = .045*power;
           this.data[i+7] = 8.5;
         }
+        // Une part de la poussière suit les volumes, sans ajouter de points
+        // au budget de l'arène. Les impacts du joueur passent toujours avant.
+        const {shaftCount,shafts,slopes,dust} = this.renderer;
+        const lit = arena.game?.settings?.reducedFlashes ? 0 : (shaftCount || 0)*16;
         if (!calm) for (let k=1; k<=240 && count<this.maxParticles; k++) {
+          if (k<=lit) {
+            const j=((k-1)>>4)*4, h=shafts[j+2];
+            const drop=(k*.618+clock*(.041+.005*(k%5)))%1;
+            const r=(.21+.12*(k%5))/shafts[j+3];
+            const i=count++*8;
+            this.data[i]=shafts[j]-drop*h*slopes[j]+r*Math.cos(k*2.7+clock*.18);
+            this.data[i+1]=h*(1-drop);
+            this.data[i+2]=shafts[j+1]-drop*h*slopes[j+1]+r*Math.sin(k*2.7+clock*.18);
+            this.data[i+3]=dust[j]*6;
+            this.data[i+4]=dust[j+1]*6;
+            this.data[i+5]=dust[j+2]*6;
+            this.data[i+6]=.58*Math.min(1,drop*6,(1-drop)*5);
+            this.data[i+7]=.21+.041*(k%3);
+            continue;
+          }
           const y = 9-(k*13.71+clock*(.25+.04*(k%6)))%9;
           const i = count++*8;
           this.data[i] = (k*27.441)%48-24+.42*Math.cos(k+clock*.45);
@@ -1077,7 +1202,7 @@
       this.renderer.beginParticlePass();
       gl.bindVertexArray(this.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.data.subarray(0, count*8));
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.data, 0, count*8);
       gl.drawArrays(gl.POINTS, 0, count);
       gl.bindVertexArray(null);
       this.renderer.endParticlePass();
@@ -1566,7 +1691,7 @@
           const result = {};
           if (path === 'codex.enemyKills') {
             for (const [key, count] of Object.entries(value)) {
-              if (forbidden(key) || (NT.Data?.ENEMIES && !Object.prototype.hasOwnProperty.call(NT.Data.ENEMIES, key)) || !Number.isInteger(count) || count < 0 || count > 1e9) { invalid(path + '.' + key); continue; }
+              if (forbidden(key) || (NT.Data?.ENEMIES && !Object.prototype.hasOwnProperty.call(NT.Data.ENEMIES, key) && !Object.prototype.hasOwnProperty.call(NT.QuarterBosses || {},key)) || !Number.isInteger(count) || count < 0 || count > 1e9) { invalid(path + '.' + key); continue; }
               result[key] = count;
             }
             return result;
@@ -1589,7 +1714,8 @@
             if (!Number.isInteger(value) || value < 1 || value > template) invalid(path);
             return template;
           }
-          const whole = path === 'shards' || path.startsWith('meta.') || ['records.bestWave','records.bestScore','records.lifetimeKills','records.bossKills','records.headshots','records.runs'].includes(path);
+          if (path === 'quarter.wave') max = 12;
+          const whole = path === 'quarter.wave' || path === 'shards' || path.startsWith('meta.') || ['records.bestWave','records.bestScore','records.lifetimeKills','records.bossKills','records.headshots','records.runs'].includes(path);
           if (typeof value !== 'number' || !Number.isFinite(value)) { invalid(path); return template; }
           const bounded = clamp(whole ? Math.floor(value) : value, min, max);
           if (bounded !== value) invalid(path);
@@ -1736,7 +1862,6 @@
     };
   }
 
-  const _cameraEye = new Vec3();
   const _cameraTarget = new Vec3();
 
   NT.Engine = {

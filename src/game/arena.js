@@ -97,7 +97,8 @@
     }
 
     setSector(id = 'sanctum') {
-      const sector = D.SECTORS?.[id] || D.SECTORS?.sanctum;
+      const sector = Object.hasOwn(D.SECTORS,id) ? D.SECTORS[id] :
+        Object.hasOwn(NT.QuarterSectors || {},id) ? NT.QuarterSectors[id] : D.SECTORS.sanctum;
       if (!sector) throw new Error('Aucun secteur Nexus disponible.');
 
       // Tous les objets de scène propres au plan sont abandonnés ensemble. Les
@@ -113,7 +114,8 @@
       this.gateRingA = this.gateRingB = this.gateRingC = this.portalDisc = null;
       this.currentSectorId = sector.id;
       this.sector = sector;
-      this.renderer.setSectorSurface?.(sector.id);
+      this.shortcutOpen=false;
+      this.renderer.setSectorSurface?.(sector.surface || sector.id);
       this.bounds = { ...sector.bounds };
       this.lamps = [];
       this.gatePulse = 0;
@@ -154,7 +156,7 @@
       // Les chaînes reprennent les silhouettes de spawn périphériques : leur
       // densité et leur position suivent donc réellement chaque plan.
       (sector.spawns || []).slice(0,14).forEach(([x,z],index)=>{
-        const endY=2.1+(index%5)*.48;
+        const endY=this.floorHeight(x,z)+2.1+(index%5)*.48;
         const sway=((index%3)-1)*.42;
         let last=new Vec3(x,10,z);
         for(let step=1;step<=4;step++){
@@ -167,7 +169,8 @@
       });
 
       this._gallery(sector);
-      if (sector.id === 'nave') this._suturedVault();
+      if (sector.build) sector.build(this);
+      else if (sector.id === 'nave') this._suturedVault();
       else if (sector.id === 'ossuary') this._ossuary();
       else this._sanctuary(sector);
       this._buildSectorStations(sector.stations || []);
@@ -184,7 +187,7 @@
 
     _gallery(sector) {
       const b=sector.bounds,m=this.materials;
-      const accent=sector.id==='nave'?m.amber:sector.id==='ossuary'?m.cyan:m.ritual;
+      const accent=m[sector.objectiveAccent] || m.ritual;
       const height=sector.id==='nave'?16:20;
       this._part('cube',m.vault,[0,height,0],null,[sector.floor.width,1,sector.floor.depth],false,'ceiling');
       // Placer les coursives au-dessus de la paroi, avec leurs retombées dans les contreforts.
@@ -453,9 +456,10 @@
     _buildSectorStations(defs) {
       defs.forEach((row,index)=>{
         const [id,type,x,z,materialName,weapon] = row;
+        const y=this.floorHeight(x,z);
         const station={
           id,type,weapon,
-          position:new Vec3(x,0,z),
+          position:new Vec3(x,y,z),
           material:this.materials[materialName] || this.materials.ritual,
           cost:type==='armory'?D.WEAPONS[weapon].price:D.STATIONS[type].cost,
           unlockWave:type==='armory'?D.WEAPONS[weapon].unlockWave:1,
@@ -465,20 +469,20 @@
         station.ringTransform=new Transform(station.position.clone().add(new Vec3(0,1.22,0)),new Vec3(0,0,0),new Vec3(1.75,.34,1.75));
         this.stations.push(station);
         const m=this.materials;
-        this._part('cylinder8',m.wallDark,[x,.25,z],[0,0,0],[2.1,.5,2.1],true,'station');
-        this._part('cylinder8',m.steel,[x,.5,z],null,[1.95,.09,1.95],false,'socket');
+        this._part('cylinder8',m.wallDark,[x,y+.25,z],[0,0,0],[2.1,.5,2.1],true,'station');
+        this._part('cylinder8',m.steel,[x,y+.5,z],null,[1.95,.09,1.95],false,'socket');
         for (let k=0;k<4;k++) {
           const a=k*Math.PI/2+.39;
           const X=x+Math.cos(a)*.74,Z=z+Math.sin(a)*.74;
-          this._part('cube',m.wallDark,[X,.79,Z],[0,-a,0],[.31,.66,.54],false,'socket');
-          this._part('cube',m.rust,[X,1.07,Z],[0,-a,0],[.34,.1,.56],false,'socket');
-          this._part('cube',m.steel,[X,.77,Z],[0,-a,0],[.33,.4,.1],false,'socket');
+          this._part('cube',m.wallDark,[X,y+.79,Z],[0,-a,0],[.31,.66,.54],false,'socket');
+          this._part('cube',m.rust,[X,y+1.07,Z],[0,-a,0],[.34,.1,.56],false,'socket');
+          this._part('cube',m.steel,[X,y+.77,Z],[0,-a,0],[.33,.4,.1],false,'socket');
         }
       });
     }
 
     _buildSectorSpawns(points) {
-      points.forEach(([x,z],index)=>this.spawnPoints.push({position:new Vec3(x,0,z),index,cooldown:0}));
+      points.forEach(([x,z],index)=>this.spawnPoints.push({position:new Vec3(x,this.floorHeight(x,z),z),index,cooldown:0}));
     }
 
     _buildLegacySanctum() {
@@ -612,6 +616,22 @@
       points.forEach(([x,z],index)=>this.spawnPoints.push({ position:new Vec3(x,0,z), index, cooldown:0 }));
     }
 
+    floorHeight(x,z) {
+      return this.sector?.floorHeight?.(x,z) ?? 0;
+    }
+
+    openShortcut() {
+      if(this.currentSectorId !== 'chapel' || this.shortcutOpen) return false;
+      this.shortcutOpen=true;
+      for(const door of this.dynamicParts) {
+        if(door.tag==='shortcut') {
+          door.update(door);
+          door.transform.updateMatrix();
+        }
+      }
+      return true;
+    }
+
     getStartPosition() {
       const source=this.sector?.startPosition || [0,0,0];
       return new Vec3(source[0],source[1] || 0,source[2]);
@@ -646,7 +666,7 @@
       if(position.x<this.bounds.minX+radius || position.x>this.bounds.maxX-radius ||
         position.z<this.bounds.minZ+radius || position.z>this.bounds.maxZ-radius) return false;
       for(const collider of this.colliders){
-        if(collider.tag==='dais') continue;
+        if(collider.tag==='dais' || (collider.tag==='shortcut' && this.shortcutOpen)) continue;
         const closestX=clamp(position.x,collider.min.x,collider.max.x);
         const closestZ=clamp(position.z,collider.min.z,collider.max.z);
         const dx=position.x-closestX,dz=position.z-closestZ;
@@ -662,11 +682,13 @@
         : Array.isArray(source)
           ? new Vec3(source[0],source[1] || 0,source[2])
           : new Vec3(source.x || 0,source.y || 0,source.z || 0);
+      origin.y=Math.max(origin.y,this.floorHeight(origin.x,origin.z));
       if(this._positionClear(origin,radius)) return origin;
       for(let distance=1.5;distance<=16;distance+=1.5){
         for(let step=0;step<16;step++){
           const angle=step/16*Math.PI*2;
           const candidate=new Vec3(origin.x+Math.cos(angle)*distance,origin.y,origin.z+Math.sin(angle)*distance);
+          if(this.sector?.floorHeight) candidate.y=this.floorHeight(candidate.x,candidate.z);
           if(this._positionClear(candidate,radius)) return candidate;
         }
       }
@@ -685,6 +707,7 @@
     }
 
     reset() {
+      this.shortcutOpen=false;
       this.hazards.length=0;
       this.decals.length=0;
       this.setObjectiveZone(null);
@@ -702,9 +725,9 @@
         station.cooldown=Math.max(0,station.cooldown-dt);
         if (!this.game.settings?.reducedMotion) {
           station.transform.rotation.y+=dt*(station.type === 'armory' ? .55 : .28);
-          station.transform.position.y=.82+Math.sin(time*1.8+station.position.x)*.05;
+          station.transform.position.y=station.position.y+.82+Math.sin(time*1.8+station.position.x)*.05;
           station.ringTransform.rotation.y-=dt*.7;
-          station.ringTransform.position.y=1.22+Math.sin(time*2.2+station.position.z)*.04;
+          station.ringTransform.position.y=station.position.y+1.22+Math.sin(time*2.2+station.position.z)*.04;
           const s=1.75+Math.sin(time*2.4+station.position.x)*.08;
           station.ringTransform.scale.set(s,.34,s);
         }
@@ -760,7 +783,7 @@
 
     addBloodDecal(position,size=1,color=0x4c080d) {
       if(!this.game.settings.gore) return;
-      const transform=new Transform(new Vec3(position.x,.012,position.z),new Vec3(0,Math.random()*Math.PI*2,0),new Vec3(size*randRange(.7,1.25),1,size*randRange(.55,1.15)));
+      const transform=new Transform(new Vec3(position.x,this.floorHeight(position.x,position.z)+.012,position.z),new Vec3(0,Math.random()*Math.PI*2,0),new Vec3(size*randRange(.7,1.25),1,size*randRange(.55,1.15)));
       transform.updateMatrix();
       const material=this.materials.blood.clone({color:colorHex(color),alpha:randRange(.32,.6)});
       this.decals.push({matrix:transform.matrix,material});
@@ -774,17 +797,22 @@
       position.x=clamp(position.x,this.bounds.minX+radius,this.bounds.maxX-radius);
       position.z=clamp(position.z,this.bounds.minZ+radius,this.bounds.maxZ-radius);
       for(const collider of this.colliders){
-        if(collider.tag==='dais') continue;
+        if(collider.tag==='dais' || (collider.tag==='shortcut' && this.shortcutOpen)) continue;
         resolveCircleAabb(position,radius,collider.min,collider.max);
       }
       return oldX!==position.x || oldZ!==position.z;
     }
 
-    raycastWorld(origin,direction,maxDistance=100) {
+    raycastWorld(origin,direction,maxDistance=100,includeFloor=true) {
       let nearest=Infinity, collider=null;
       for(const item of this.colliders){
+        if(item.tag==='shortcut' && this.shortcutOpen) continue;
         const distance=rayAabb(origin,direction,item.min,item.max);
         if(distance<nearest && distance<=maxDistance){nearest=distance;collider=item;}
+      }
+      if(includeFloor && this.sector?.floorRay) {
+        const distance=this.sector.floorRay(origin,direction);
+        if(distance<nearest && distance<=maxDistance) return {distance,collider:{tag:'floor'},hit:true};
       }
       return { distance:nearest, collider, hit:nearest!==Infinity };
     }
@@ -805,7 +833,7 @@
       if(this.game.camera){
         const hidden=pool.filter(spawn=>{
           const to=new Vec3(spawn.position.x-playerPosition.x,0,spawn.position.z-playerPosition.z).normalizeXZ();
-          return to.dot(this.game.camera.forward)<.15 || this.lineBlocked(new Vec3(playerPosition.x,1.5,playerPosition.z),new Vec3(spawn.position.x,1.2,spawn.position.z));
+          return to.dot(this.game.camera.forward)<.15 || this.lineBlocked(new Vec3(playerPosition.x,playerPosition.y+1.5,playerPosition.z),new Vec3(spawn.position.x,spawn.position.y+1.2,spawn.position.z));
         });
         if(hidden.length) best=pick(hidden);
       }
@@ -894,7 +922,7 @@
       }[zone.accent] || this.materials.objectiveRitual;
       const pulse=1+Math.sin(time*3.6)*.055;
       const ground=new Transform(
-        new Vec3(zone.position.x,.026,zone.position.z),
+        new Vec3(zone.position.x,zone.position.y+.026,zone.position.z),
         new Vec3(0,time*(zone.type==='extraction'?.22:-.16),0),
         new Vec3(zone.radius*2*pulse,1,zone.radius*2*pulse)
       );
@@ -902,7 +930,7 @@
       r.draw(this.meshes.plane,ground.matrix,material);
 
       const outer=new Transform(
-        new Vec3(zone.position.x,.075,zone.position.z),
+        new Vec3(zone.position.x,zone.position.y+.075,zone.position.z),
         new Vec3(0,time*(zone.type==='extraction'?.7:.35),0),
         new Vec3(zone.radius*2.05,zone.radius*2.05,zone.radius*2.05)
       );
@@ -913,7 +941,7 @@
         for(let index=0;index<4;index++){
           const angle=time*.16+index*Math.PI/2;
           const marker=new Transform(
-            new Vec3(zone.position.x+Math.cos(angle)*zone.radius*.84,.8,zone.position.z+Math.sin(angle)*zone.radius*.84),
+            new Vec3(zone.position.x+Math.cos(angle)*zone.radius*.84,zone.position.y+.8,zone.position.z+Math.sin(angle)*zone.radius*.84),
             new Vec3(0,-angle,0),
             new Vec3(.16,1.6+Math.sin(time*2+index)*.18,.16)
           );
@@ -922,14 +950,14 @@
         }
       }else{
         const beam=new Transform(
-          new Vec3(zone.position.x,2.1,zone.position.z),
+          new Vec3(zone.position.x,zone.position.y+2.1,zone.position.z),
           new Vec3(0,time*.24,0),
           new Vec3(zone.radius*.72,4.2,zone.radius*.72)
         );
         beam.updateMatrix();
         r.draw(this.meshes.cylinder12,beam.matrix,material);
         const crown=new Transform(
-          new Vec3(zone.position.x,4.25,zone.position.z),
+          new Vec3(zone.position.x,zone.position.y+4.25,zone.position.z),
           new Vec3(0,-time*.9,0),
           new Vec3(zone.radius*1.25,zone.radius*1.25,zone.radius*1.25)
         );
@@ -939,7 +967,9 @@
     }
 
     scheduleChainStrike(position) {
-      this.hazards.push({ type:'chain', position:position.clone(), timer:1.65, duration:2.2, impacted:false, radius:2.55, phase:Math.random()*Math.PI*2 });
+      const ground=position.clone();
+      ground.y=this.floorHeight(ground.x,ground.z);
+      this.hazards.push({ type:'chain', position:ground, timer:1.65, duration:2.2, impacted:false, radius:2.55, phase:Math.random()*Math.PI*2 });
     }
 
     _updateHazards(dt,time) {
@@ -958,11 +988,11 @@
       const r=this.renderer;
       for(const h of this.hazards){
         const pulse=1+Math.sin(time*8+h.phase)*.11;
-        const marker=new Transform(new Vec3(h.position.x,.025,h.position.z),new Vec3(0,time*.25,0),new Vec3(h.radius*2*pulse,1,h.radius*2*pulse));
+        const marker=new Transform(new Vec3(h.position.x,h.position.y+.025,h.position.z),new Vec3(0,time*.25,0),new Vec3(h.radius*2*pulse,1,h.radius*2*pulse));
         marker.updateMatrix();
         r.draw(this.meshes.plane,marker.matrix,h.impacted?this.materials.wallDark:this.materials.hazard);
         if(h.impacted){
-          const start=new Vec3(h.position.x,11,h.position.z), end=new Vec3(h.position.x,.15,h.position.z);
+          const start=new Vec3(h.position.x,11,h.position.z), end=new Vec3(h.position.x,h.position.y+.15,h.position.z);
           const chain=modelMatrixBetween(mat4(),start,end,.10);
           r.draw(this.meshes.cylinder6,chain,this.materials.ritualBright);
         }else{

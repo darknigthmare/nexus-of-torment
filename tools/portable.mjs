@@ -66,7 +66,7 @@ try {
       assert.equal(decoded,9,'Affiche et huit planches décodables');
     }
     await page.locator('#start-button').click();
-    for (const [sector,surface] of [['sanctum','iron'],['nave','sutures'],['ossuary','grate']]) {
+    for (const [sector,surface] of [['sanctum','iron'],['nave','sutures'],['ossuary','grate'],['chapel','sutures'],['works','grate'],['gallery','grate'],['heart','iron']]) {
       await page.evaluate(id=>window.nexusGame.arena.setSector(id),sector);
       if (packed) await page.waitForFunction(name=>{
         const r=window.nexusGame.renderer;

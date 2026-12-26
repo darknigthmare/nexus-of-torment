@@ -9,7 +9,9 @@
   const { Camera, Renderer, ParticleSystem, Input, SaveStore, Transform, Material, modelMatrixBetween } = E;
   const { Player, Enemy, Projectile, Pickup } = NT.Entities;
   const prefersReducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-  const RUN_MODES = Object.freeze({ campaign:true, endless:true, story:true });
+  const RUN_MODES = Object.freeze({ campaign:true, endless:true, story:true, quarter:true });
+  const isBossWave = g => g.wave % (g.modeId === 'quarter' ? 6 : 5) === 0;
+  const bossTypeFor = g => g.modeId === 'quarter' ? NT.Quarter.bossType(g.wave) : g.wave % 10 === 0 ? 'archdeacon' : 'gatekeeper';
   const ownedId = (map, id) => typeof id === 'string' && Boolean(map) && Object.hasOwn(map, id);
   const ownValue = (map, id, fallback = 0) => map && Object.hasOwn(map, id) ? map[id] : fallback;
   function normalizedYaw(value) {
@@ -42,6 +44,8 @@
     invertY: false,
     uiContrast: false,
     enemyContrast: false,
+    volumetricLight: true,
+    spatialAudio: true,
     subtitles: true,
     guidedHints: true,
     timedUpgrades: false,
@@ -72,6 +76,7 @@
       playTime: 0
     },
     activeRun: null,
+    quarter: NT.Quarter?.defaults() || {},
     progression: NT.Progression?.create?.() || { version:1 }
   };
 
@@ -266,25 +271,7 @@
       if (this.modeId !== 'story') return false;
       const mission = NT.Story?.getMission(wave), chapter = NT.Story?.getChapter(wave);
       if (!mission || !chapter) return false;
-      const changed = this.sectorId !== chapter.sectorId;
-      if (changed) {
-        // Une transition change le lieu et ses menaces, jamais la construction
-        // du survivant, son arsenal, ses ressources ou ses délais de capacité.
-        for (const key of ['enemies','projectiles','pickups','tracers','arcs','rings','hallucinations','spawnQueue']) if (this[key]) this[key].length = 0;
-        this.spawnsRemaining = 0; this.spawnTimer = 0; this.chainStormTimer = 0;
-        this.particles.clear(); this.arena.reset();
-        this.sectorId = chapter.sectorId; this.arena.setSector(this.sectorId);
-        const start = this.arena.getStartPosition();
-        this.arena.repositionSafely?.(this.player,start,this.player.radius);
-        if (!this.arena.repositionSafely) this.player.position.copy(start);
-        this.player.velocity.set(0,0,0); this.player.hitVelocity.set(0,0,0);
-        this.player.hookTimer = 0; this.player.slowTimer = 0; this.player.slowAmount = 0;
-        this.camera.position.set(this.player.position.x,this.player.position.y+this.player.eyeHeight,this.player.position.z);
-        const facing = D.SECTORS[this.sectorId].startFacing || [0,0,0];
-        this.camera.yaw = Math.atan2((Number(facing[0])||0)-this.player.position.x,-((Number(facing[2])||0)-this.player.position.z));
-        this.camera.pitch = 0;
-        this.input.clearPhysicalInputs?.(); this.input.clearVirtualInputs?.();
-      }
+      const changed = this._enterSector(chapter.sectorId);
       if (this.currentStoryChapter?.id !== chapter.id || !this.storyArchives?.length) {
         this.storyArchives = NT.Story.getArchives(chapter.id).map(archive => ({
           ...archive,
@@ -296,6 +283,29 @@
       this.currentStoryMission = mission;
       return changed;
     }
+    _enterSector(id) {
+      const changed = this.sectorId !== id;
+      if (changed) {
+        // Une transition change le lieu et ses menaces, jamais la construction
+        // du survivant, son arsenal, ses ressources ou ses délais de capacité.
+        for (const key of ['enemies','projectiles','pickups','tracers','arcs','rings','hallucinations','spawnQueue']) if (this[key]) this[key].length = 0;
+        this.spawnsRemaining = 0; this.spawnTimer = 0; this.chainStormTimer = 0;
+        this.particles.clear(); this.arena.reset();
+        this.sectorId = id; this.arena.setSector(this.sectorId);
+        const start = this.arena.getStartPosition();
+        this.arena.repositionSafely?.(this.player,start,this.player.radius);
+        if (!this.arena.repositionSafely) this.player.position.copy(start);
+        this.player.velocity.set(0,0,0); this.player.hitVelocity.set(0,0,0);
+        this.player.hookTimer = 0; this.player.slowTimer = 0; this.player.slowAmount = 0;
+        this.camera.position.set(this.player.position.x,this.player.position.y+this.player.eyeHeight,this.player.position.z);
+        const facing = (D.SECTORS[id] || NT.QuarterSectors[id]).startFacing || [0,0,0];
+        this.camera.yaw = Math.atan2((Number(facing[0])||0)-this.player.position.x,-((Number(facing[2])||0)-this.player.position.z));
+        this.camera.pitch = 0;
+        this.input.clearPhysicalInputs?.(); this.input.clearVirtualInputs?.();
+      }
+      return changed;
+    }
+
 
     _openStoryChoice() {
       const choice = NT.Story?.getChoice(this.wave);
@@ -379,15 +389,16 @@
     }
 
     storyMoveSpeedMultiplier() {
-      return this.modeId === 'story' && this.waveObjective?.type === 'transport' && this.waveObjective.phase === 'active' && this.waveObjective.carrying
+      return (this.modeId === 'story' || this.modeId === 'quarter') && this.waveObjective?.type === 'transport' && this.waveObjective.phase === 'active' && this.waveObjective.carrying
         ? clamp(Number(this.waveObjective.speedMultiplier)||.78,.5,1) : 1;
     }
 
     nearestStoryInteraction() {
-      if (this.modeId !== 'story' || this.state !== 'playing') return null;
+      if (this.modeId !== 'story' && this.modeId !== 'quarter' || this.state !== 'playing') return null;
       const candidates = (this.storyArchives || []).filter(archive => !archive.collected).map(archive => ({type:'archive',id:archive.id,position:archive.position,radius:archive.radius,title:'RECUEILLIR · '+archive.title,description:'Archive originale · lecture disponible dans le dossier',archive}));
       const objective = this.waveObjective;
       if (objective?.type === 'transport' && objective.phase === 'active' && !objective.carrying) candidates.push({type:'transport',position:objective.pickupPosition,radius:objective.radius,title:'PRENDRE LE MODULE',description:'Transport ralenti · livrez-le au sceau indiqué'});
+      if (this.modeId === 'quarter') NT.Quarter.candidates(this,objective,candidates);
       let nearest = null, distance = Infinity;
       for (const target of candidates) {
         const next = this.player.position.distanceToXZ(target.position);
@@ -405,13 +416,15 @@
     }
 
     interactionPrompt() {
-      if (this.modeId !== 'story') return this.arena.stationPrompt(this.arena.nearestStation(this.player.position));
+      if (this.modeId !== 'story' && this.modeId !== 'quarter') return this.arena.stationPrompt(this.arena.nearestStation(this.player.position));
       const target = this._interactionTarget();
       return !target ? null : target.type === 'station' ? this.arena.stationPrompt(target.station) : {title:target.title,cost:target.description};
     }
 
     _activateStoryInteraction(target) {
-      if (this.modeId !== 'story' || this.state !== 'playing' || !target) return false;
+      if (this.state !== 'playing' || !target) return false;
+      if (this.modeId === 'quarter' && target.type !== 'transport') return NT.Quarter.activate(this,target);
+      if (this.modeId !== 'story' && this.modeId !== 'quarter') return false;
       if (target.type === 'archive') {
         const archive = (this.storyArchives || []).find(entry => entry.id === target.id);
         if (!archive || archive.collected) return false;
@@ -480,6 +493,7 @@
     }
 
     startRun(classId = 'bulwark', difficultyId = 'unstable', modeId = 'campaign', sectorId = 'sanctum') {
+      if (modeId === 'quarter' && (!NT.Quarter || !NT.QuarterSectors || !NT.QuarterBosses)) return false;
       if (modeId === 'story' && !NT.Story?.getMission) { this.ui.toast?.('HISTOIRE INDISPONIBLE','Rechargez le jeu pour retrouver les données du dossier.','error'); return false; }
       this.audio.init();
       this.lastClassId = ownedId(D.CLASSES, classId) ? classId : 'bulwark';
@@ -493,6 +507,7 @@
       this.currentStoryChapter = null;
       this.storyArchives = [];
       if (this.modeId === 'story') this.sectorId = NT.Story?.getChapter(1)?.sectorId || 'sanctum';
+      if (this.modeId === 'quarter') this.sectorId = NT.Quarter.sectorFor(1);
       this.difficulty = D.DIFFICULTIES[this.lastDifficultyId];
       this.currentModifier = D.WAVE_MODIFIERS[0];
       this.wave = 0;
@@ -535,7 +550,7 @@
       if (startPosition) {
         this.player.position.copy(startPosition);
         this.camera.position.set(startPosition.x, startPosition.y + this.player.eyeHeight, startPosition.z);
-        const facing = D.SECTORS?.[this.sectorId]?.startFacing || [0, 0, 0];
+        const facing = (D.SECTORS?.[this.sectorId] || NT.QuarterSectors?.[this.sectorId])?.startFacing || [0, 0, 0];
         const targetX = Array.isArray(facing) ? Number(facing[0]) || 0 : Number(facing?.x) || 0;
         const targetZ = Array.isArray(facing) ? Number(facing[2]) || 0 : Number(facing?.z) || 0;
         this.camera.yaw = Math.atan2(targetX - startPosition.x, -(targetZ - startPosition.z));
@@ -641,11 +656,13 @@
       records.headshots = (records.headshots || 0) + this.stats.headshots;
       records.damage = (records.damage || 0) + this.stats.damage;
       records.playTime = (records.playTime || 0) + this.runTime;
-      const ending = outcome === 'victory' && this.modeId === 'story' ? NT.Story?.getEnding(this.story?.choices) : null;
-      const milestones = outcome === 'victory' ? this._progressEvent?.({ type:'victory', modeId:this.modeId, sectorId:this.sectorId, classId:this.lastClassId, difficultyId:this.lastDifficultyId, endingId:ending?.id }) : null;
+      const quarterWin = outcome === 'victory' && this.modeId === 'quarter';
+      if (quarterWin) NT.Quarter.record(this).closed = true;
+      const ending = quarterWin ? NT.Quarter.ending : outcome === 'victory' && this.modeId === 'story' ? NT.Story?.getEnding(this.story?.choices) : null;
+      const milestones = outcome === 'victory' && !quarterWin ? this._progressEvent?.({ type:'victory', modeId:this.modeId, sectorId:this.sectorId, classId:this.lastClassId, difficultyId:this.lastDifficultyId, endingId:ending?.id }) : null;
       this.save.data.activeRun = null;
       this.save.save();
-      const results = { outcome, wave:this.wave, sectors:outcome === 'victory' ? (this.modeId === 'story' ? 3 : 1) : 0, kills:this.stats.kills, score:this.score, shards:shards+(milestones?.reward || 0), storyEnding:ending || null };
+      const results = { outcome, wave:this.wave, sectors:outcome === 'victory' ? (quarterWin ? 4 : this.modeId === 'story' ? 3 : 1) : 0, kills:this.stats.kills, score:this.score, shards:shards+(milestones?.reward || 0), storyEnding:ending || null };
       if (showScreen) {
         if (outcome === 'victory') {
           this.state = 'victory';
@@ -684,6 +701,7 @@
       if (this.state !== 'playing') return;
 
       this.runTime += dt;
+      this.audio.scene?.(this,dt);
       this.killStreakTimer = Math.max(0, this.killStreakTimer - dt);
       if (this.killStreakTimer <= 0) this.killStreak = 0;
       this.player.update(dt);
@@ -702,7 +720,7 @@
       this._updateEnemyWatchdog(dt);
       this._updateEffects(dt);
       this.particles.update(dt);
-      const intensity = clamp(this.enemies.length / 24 + (this.wave % 5 === 0 ? .18 : 0), 0, 1);
+      const intensity = clamp(this.enemies.length / 24 + (isBossWave(this) ? .18 : 0), 0, 1);
       this.audio.update?.(dt, this.player.corruption, intensity, Boolean(this.enemies.find(enemy => enemy.alive && enemy.boss)));
     }
 
@@ -732,7 +750,7 @@
     }
 
     _handleInteraction() {
-      if (this.modeId === 'story') {
+      if (this.modeId === 'story' || this.modeId === 'quarter') {
         const target = this._interactionTarget();
         if (!target || !this.input.consume('KeyE')) return;
         if (target.type === 'station') {
@@ -817,7 +835,7 @@
         enemy.watchdogPosition.copy(enemy.position);
         const distance = enemy.position.distanceToXZ(this.player.position);
         const blocked = this.arena.lineBlocked(
-          new Vec3(enemy.position.x, enemy.config.flying ? enemy.position.y : Math.min(enemy.height, 1.5), enemy.position.z),
+          new Vec3(enemy.position.x, enemy.config.flying ? enemy.position.y : enemy.position.y + Math.min(enemy.height, 1.5), enemy.position.z),
           this.camera.position
         );
         const intentionallyStill = enemy.state?.toLowerCase().includes('windup') || enemy.state === 'vanish' || enemy.state === 'appear';
@@ -833,6 +851,7 @@
         enemy.position.x = replacement.x;
         enemy.position.z = replacement.z;
         if (enemy.config.flying) enemy.position.y = Math.max(3.2, enemy.position.y);
+        else enemy.position.y = replacement.y;
         enemy.velocity.set(0,0,0);
         enemy.spawnTimer = .72;
         enemy.stuckTimer = 0;
@@ -842,6 +861,7 @@
     }
 
     startNextWave() {
+      if (this.modeId === 'quarter' && !NT.Quarter.prepare(this,this.wave + 1)) return false;
       if (this.modeId === 'story') {
         if (this.pendingStoryChoice || this.story?.pendingChoiceId || this.wave >= 10) return false;
         this._prepareStoryWave(this.wave + 1);
@@ -857,14 +877,15 @@
       this._configureWaveObjective();
       this.spawnQueue = this._buildWaveQueue();
       this.spawnsRemaining = this.spawnQueue.length;
-      this.spawnTimer = this.wave % 5 === 0 ? .9 : .45;
+      this.spawnTimer = isBossWave(this) ? .9 : .45;
       this.chainStormTimer = randRange(5.5, 8.5);
-      const bossType = this.wave % 10 === 0 ? 'archdeacon' : 'gatekeeper';
-      const bossData = D.ENEMIES[bossType];
+      const bossType = bossTypeFor(this);
+      const bossData = D.ENEMIES[bossType] || NT.QuarterBosses?.[bossType];
       this._refreshObjectiveText();
       this.arena.triggerGatePulse(1.15);
       this.audio.wave();
-      const bossWave = this.wave % 5 === 0;
+      const bossWave = isBossWave(this);
+      if (this.modeId === 'quarter') { NT.Quarter.announce(this); return true; }
       this.ui.announce(
         bossWave ? 'OUVERTURE CARDINALE' : `VAGUE ${String(this.wave).padStart(2,'0')}`,
         bossWave ? bossData.name.toUpperCase() : this.currentModifier.name,
@@ -884,7 +905,7 @@
     }
 
     _pickModifier() {
-      if (this.wave <= 2 || this.wave % 5 === 0) return D.WAVE_MODIFIERS[0];
+      if (this.wave <= 2 || isBossWave(this)) return D.WAVE_MODIFIERS[0];
       const available = D.WAVE_MODIFIERS.filter(mod => mod.minWave <= this.wave && mod.id !== this.currentModifier?.id);
       return weightedPick(available.length ? available : D.WAVE_MODIFIERS);
     }
@@ -895,6 +916,7 @@
 
     _configureWaveObjective() {
       this.arena.setObjectiveZone?.(null);
+      if (this.modeId === 'quarter') return NT.Quarter.configure(this);
       if (this.wave % 5 === 0) {
         this.waveObjective = { type:'boss', phase:'active', reinforcementTimer:0 };
         return;
@@ -933,6 +955,10 @@
 
     _refreshObjectiveText() {
       const objective = this.waveObjective;
+      if (this.modeId === 'quarter' && objective) {
+        const label = NT.Quarter.hud(this,objective);
+        if (label) { this.objectiveText = label; return; }
+      }
       if (!objective) {
         this.objectiveText = 'PURGEZ TOUTES LES SIGNATURES';
       } else if (objective.type === 'boss') {
@@ -961,8 +987,10 @@
     _updateWaveObjective(dt) {
       const objective = this.waveObjective;
       if (!objective || objective.phase !== 'active') return;
+      if (this.modeId === 'quarter' && NT.Quarter.update(this,objective,dt)) return;
       if (objective.type === 'relay' || objective.type === 'transport') {
         this._updateStoryObjective(dt);
+        if (this.modeId === 'quarter' && objective.type === 'relay') objective.relayIndex = objective.index;
         this._refreshObjectiveText();
         return;
       }
@@ -1010,11 +1038,12 @@
 
     _canCompleteWave() {
       if (!this.waveActive || this.extractionActive) return false;
-      if (this.waveObjective?.phase === 'active' && ['hold','hunt','relay','transport'].includes(this.waveObjective.type)) return false;
+      if (this.waveObjective?.phase === 'active' && ['hold','hunt','relay','transport','rupture','divert','counter'].includes(this.waveObjective.type)) return false;
       return !this.spawnQueue.length && !this.enemies.some(enemy => enemy.alive);
     }
 
     _beginIntermission(duration = this.intermissionDuration) {
+      if (this.modeId === 'quarter' && !NT.Quarter.prepare(this,this.wave + 1)) return false;
       if (this.modeId === 'story') {
         if (this._openStoryChoice()) return false;
         this._prepareStoryWave(this.wave + 1);
@@ -1063,7 +1092,7 @@
     }
 
     _extractionPosition() {
-      const sector = D.SECTORS?.[this.sectorId];
+      const sector = D.SECTORS?.[this.sectorId] || NT.QuarterSectors?.[this.sectorId];
       let source = sector?.extractionPosition || sector?.extraction || sector?.objectiveAnchors?.extraction || [0,0,-7];
       if (source?.position) source = source.position;
       return Array.isArray(source)
@@ -1072,7 +1101,7 @@
     }
 
     _beginExtraction() {
-      if (this.extractionActive || !['campaign','story'].includes(this.modeId) || this.wave !== 10) return false;
+      if (this.extractionActive || (this.modeId === 'quarter' ? this.wave !== 12 : !['campaign','story'].includes(this.modeId) || this.wave !== 10)) return false;
       this.waveActive = true;
       this.spawnQueue.length = 0;
       this.spawnsRemaining = 0;
@@ -1082,7 +1111,7 @@
       this.waveObjective = this.extractionZone;
       this.arena.setObjectiveZone?.(this.extractionZone);
       this.objectiveText = 'REJOIGNEZ LE SCEAU D’EXTRACTION';
-      this.ui.announce('NEXUS DÉCAPITÉ', 'EXTRACTION OUVERTE', 'Tenez le sceau pendant trois secondes.', 3);
+      this.ui.announce(this.modeId === 'quarter' ? 'RUBAN MAÎTRE RÉCUPÉRÉ' : 'NEXUS DÉCAPITÉ', 'EXTRACTION OUVERTE', 'Tenez le sceau pendant trois secondes.', 3);
       this.ui.subtitle('Les survivants convergent. Ne quittez pas le sceau.', 3.2);
       this.arena.triggerGatePulse(2);
       return true;
@@ -1113,6 +1142,7 @@
 
     continueEndless() {
       if (this.state !== 'victory') return false;
+      if (this.modeId === 'quarter') this._enterSector('sanctum');
       this.modeId = 'endless';
       this.story = null;
       this.pendingStoryChoice = null;
@@ -1224,8 +1254,9 @@
       if (!classId || !difficultyId) return null;
       const modeId = ownedId(RUN_MODES, raw.modeId) ? raw.modeId : 'campaign';
       const sectorIds = Object.keys(D.SECTORS || {});
-      const sectorId = ownedId(D.SECTORS, raw.sectorId) ? raw.sectorId : sectorIds[0] || 'sanctum';
-      const sectorBounds = D.SECTORS?.[sectorId]?.bounds;
+      const sectorId = modeId === 'quarter' ? raw.sectorId : ownedId(D.SECTORS, raw.sectorId) ? raw.sectorId : sectorIds[0] || 'sanctum';
+      if (modeId === 'quarter' && (!NT.Quarter || !ownedId(NT.QuarterSectors,sectorId) || raw.version!==2 || !Number.isInteger(raw.nextWave) || NT.Quarter.sectorFor(raw.nextWave)!==sectorId)) return null;
+      const sectorBounds = (D.SECTORS?.[sectorId] || NT.QuarterSectors?.[sectorId])?.bounds;
       const playerRadius = .42;
       const positionBounds = {
         minX:Number.isFinite(Number(sectorBounds?.minX)) ? Number(sectorBounds.minX) + playerRadius : -24,
@@ -1273,7 +1304,7 @@
           maxReserve
         };
       }
-      const maxWave = modeId === 'endless' ? 9999 : 10;
+      const maxWave = modeId === 'endless' ? 9999 : modeId === 'quarter' ? 12 : 10;
       const nextWave = Math.floor(number(raw.nextWave, 1, maxWave, 1));
       const story = modeId === 'story' ? this._validateStoryState(raw.story, nextWave, sectorId) : null;
       if (modeId === 'story' && (raw.version !== 2 || !story)) return null;
@@ -1397,10 +1428,10 @@
 
     _buildWaveQueue() {
       const queue = [];
-      const bossWave = this.wave % 5 === 0;
+      const bossWave = isBossWave(this);
       let budget = Math.round((5 + this.wave * 3.35 + Math.pow(this.wave, 1.18)) * this.difficulty.count);
       if (bossWave) {
-        queue.push({ type:this.wave % 10 === 0 ? 'archdeacon' : 'gatekeeper', elite:false, boss:true });
+        queue.push({ type:bossTypeFor(this), elite:false, boss:true });
         budget = Math.max(5, Math.round(budget * .42));
       }
       const available = Object.values(D.ENEMIES).filter(enemy => !enemy.boss && enemy.unlockWave <= this.wave);
@@ -1416,9 +1447,17 @@
       const bossEntry = queue.shift();
       shuffle(queue);
       if (bossEntry) queue.unshift(bossEntry);
+      if (this.modeId === 'quarter' && this.wave === 1) queue.push({type:'sutured',elite:false});
+      if (this.modeId === 'quarter' && this.wave === 11) queue.unshift({type:'choir',elite:false});
       if (this.waveObjective?.type === 'hunt') {
         const markedCount = Math.min(queue.length, this.waveObjective.target);
-        for (let index = 0; index < markedCount; index++) queue[index].marked = true;
+        for (let index = 0; index < markedCount; index++) {
+          queue[index].marked = true;
+          if (this.modeId === 'quarter' && this.wave === 3) {
+            queue[index].position = new Vec3(...NT.QuarterSectors.chapel.points.carriers[index]);
+            queue[index].elite = true;
+          }
+        }
         this.waveObjective.target = markedCount;
         this.waveObjective.remaining = markedCount;
       }
@@ -1432,7 +1471,7 @@
         if (this.spawnQueue.length && this.spawnTimer <= 0 && this.enemies.length < cap) {
           const entry = this.spawnQueue.shift();
           this.spawnsRemaining = this.spawnQueue.length;
-          this.spawnEnemy(entry.type, null, { elite:entry.elite, instant:false, marked:entry.marked });
+          this.spawnEnemy(entry.type, entry.position || null, { elite:entry.elite, instant:false, marked:entry.marked });
           const pressure = clamp(this.enemies.length / cap, 0, 1);
           this.spawnTimer = (entry.boss ? 1.35 : randRange(.28,.72)) * lerp(.8,1.25,pressure);
         }
@@ -1475,6 +1514,10 @@
       this.player.corruption = Math.max(0, this.player.corruption - .12 * healRate);
       this.score += 500 * this.wave;
       this.objectiveText = 'LE NŒUD SE RECOMPOSE';
+      if (this.modeId === 'quarter' && this.wave === 1) {
+        this.audio.playAt?.('tick',this.storyArchives[1].position);
+        this.ui.subtitle('Maëlle — Le dernier est tombé. Pourquoi l’horloge avance encore ?',4);
+      }
       this.audio.wave();
       this.arena.triggerGatePulse(.65);
       this.ui.announce('VAGUE PURGÉE', `+${award} ESSENCE`, 'Choisissez une greffe avant la prochaine ouverture.', 2.1);
@@ -1546,7 +1589,7 @@
     }
 
     spawnEnemy(type, position = null, options = {}) {
-      const config = D.ENEMIES[type];
+      const config = D.ENEMIES[type] || NT.QuarterBosses?.[type];
       if (!config) return null;
       const isBoss = Boolean(config.boss);
       const spawnPosition = position ? position.clone() : this.arena.getSpawnPoint(this.player.position, isBoss ? 16 : 11);
@@ -1624,7 +1667,7 @@
         const minimum = options.falloff ?? .35;
         let amount = damage * lerp(1, minimum, t);
         if (!options.ignoreCover) {
-          const target = new Vec3(enemy.position.x, enemy.config.flying ? enemy.position.y : enemy.height * .55, enemy.position.z);
+          const target = new Vec3(enemy.position.x, enemy.config.flying ? enemy.position.y : enemy.position.y + enemy.height * .55, enemy.position.z);
           const source = new Vec3(position.x, Math.max(.2, position.y), position.z);
           if (this.arena.lineBlocked(source, target)) amount *= options.coverMultiplier ?? .2;
         }
@@ -1693,6 +1736,7 @@
       }
       if (enemy.objectiveMarked && this.waveObjective?.type === 'hunt' && this.waveObjective.phase === 'active') {
         this.waveObjective.remaining = Math.max(0, this.waveObjective.remaining - 1);
+        if (this.modeId === 'quarter' && this.waveObjective.remaining === 1) this.arena.openShortcut();
         this._refreshObjectiveText();
       }
       if (this.player.classId === 'executioner' && close) this.player.addArmor(3);
@@ -1705,7 +1749,7 @@
       codexKills[enemy.type] = (codexKills[enemy.type] || 0) + 1;
       this.arena.addBloodDecal(enemy.position, enemy.boss ? 4.8 : enemy.radius * 2.2, enemy.elite ? 0x713413 : 0x4d0710);
       const burstCount = enemy.boss ? 85 : enemy.elite ? 34 : 18;
-      this.particles.burst(new Vec3(enemy.position.x, enemy.config.flying ? enemy.position.y : enemy.height*.55, enemy.position.z), {
+      this.particles.burst(new Vec3(enemy.position.x, enemy.config.flying ? enemy.position.y : enemy.position.y + enemy.height*.55, enemy.position.z), {
         count:this.settings.gore ? burstCount : Math.ceil(burstCount*.35),
         color:enemy.elite ? 0xc66d2f : 0xb32d38,
         speedMin:.5,
@@ -1722,7 +1766,7 @@
         this.explode(enemy.position, enemy.boss ? 7 : 4.2, this.player.modifiers.ruptureDamage || 62, { playerOwned:true, source:'rupture', color:0x9a2937 });
       }
       this.audio.enemy('death', enemy.position, this.player.position, this.camera.yaw);
-      if (enemy.boss && ['campaign','story'].includes(this.modeId) && this.wave === 10) this._beginExtraction();
+      if (enemy.boss && ((['campaign','story'].includes(this.modeId) && this.wave === 10) || (this.modeId === 'quarter' && this.wave === 12))) this._beginExtraction();
     }
 
     _dropPickup(enemy) {
@@ -1860,6 +1904,7 @@
       this._configureAtmosphereAndLights();
       this.renderer.begin(this.camera, this.settings.reducedMotion ? 0 : this.time, this.arena, this.state === 'menu' ? this.menuEntities : this.enemies);
       this.arena.draw(this.time);
+      if (this.modeId === 'quarter') NT.Quarter.draw(this,this.time);
 
       if (this.state === 'menu') {
         for (const enemy of this.menuEntities) enemy.draw(this.renderer, this.time);

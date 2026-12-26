@@ -1,15 +1,15 @@
-# Rapport QA — 1.5.0 « Les veilleurs de fer »
+# Rapport QA — 1.6.0 « Le Quart fantôme »
 
 26 décembre 2026 · Jeu solo WebGL 2 · Chrome sur ordinateur et tactile émulé.
 
 ## Résultats locaux
 
-La commande de publication est `npm run qa:release`. Les preuves actives se trouvent dans [QA_BROWSER_1.2.json](QA_BROWSER_1.2.json), et les scénarios restent reproductibles dans `tools/`.
+Les étapes de `npm run qa:release` ont été exécutées sur la même révision. Après deux rejets de cadence, la présentation basse latence du canevas et le calcul des faisceaux ont changé. `npm test`, `npm run build`, `node tools/build-smoke.mjs`, `npm run qa:browser` et `npm run audit:release` sont passés sur cette dernière version. Les résultats se trouvent dans [le relevé Chrome](QA_BROWSER_1.2.json) et [les mesures complémentaires](QA_1.6.json).
 
 | Suite | Résultat |
 |---|---:|
-| Scripts de jeu : syntaxe | 13/13 |
-| Audit statique | 127/127 |
+| Scripts de jeu : syntaxe | 17/17 |
+| Audit statique | 141/141 |
 | Gameplay historique, inchangé | 72/72 |
 | Combat, accessibilité ennemie et progression | 41/41 |
 | Animation sans dérive | 33/33 |
@@ -24,23 +24,33 @@ La commande de publication est `npm run qa:release`. Les preuves actives se trou
 | Histoire jouable, décisions et complétion intégrale | 31/31 |
 | Chargement des matières et changements de secteur | 6/6 |
 | Géométrie, regroupement des décors, libération GPU et champ de vision | 6/6 |
-| Arènes et réseaux de lampes | 3 secteurs |
-| Modèles, corps articulés et armes | 11 castes et 6 armes |
+| Arènes et réseaux de lampes | 7 secteurs |
+| Modèles, corps articulés et armes | 13 castes et 6 armes |
 | Orientation, ombres, données d’instance et libération | 8 groupes |
 | Manette avec entrées simulées | 3 groupes |
 | Éligibilité et effets des nouvelles anomalies | 4 groupes |
 | Serveur HTTP local | 5/5 |
 | Build et intégrité de révision | 9/9 |
-| Chrome réel, parcours desktop/mobile/PWA/histoire | 182/182 |
-| Audit final de la preuve navigateur | 137/137 |
+| Quart fantôme, campagne et stockage | 5 scénarios dont 4 campagnes |
+| Boss du Quart, points faibles et élimination | 8 couples boss et difficulté |
+| Chrome réel, parcours desktop/mobile/PWA/histoire | 221/221 |
+| Audit final de la preuve navigateur | 152/152 |
 
 Chaque groupe peut couvrir plusieurs variantes. Les suites sont indiquées séparément pour éviter de cumuler les mêmes vérifications dans les tests unitaires, le navigateur et les audits.
 
 ## Ce qui est réellement testé
 
-### Rendu et contrôles 1.5
+### Le Quart fantôme
 
-La Nef est sélectionnée par son menu illustré. Le scénario de charge crée 46 ennemis dont l’Archidiacre à la vague 100. Le rendu a soumis 299 pièces en 53 appels instanciés, pour 135 appels au total sur cette image. Les 10 points de lumière de la Nef sont présents et WebGL ne signale aucune erreur.
+Quatre parcours automatisés sous Node accomplissent Q01 à Q12 avec les vrais systèmes de jeu. Ils déplacent le personnage vers les objets et assistent l’élimination des ennemis. Chaque parcours recharge onze points de reprise. Les variantes couvrent rupture à la crosse et au tir, erreur répétée, retour de caisse, contretemps anticipé, intervention pendant les boss et extraction sans aucune archive. Une cinquième épreuve contrôle mort et invalidation d’un dossier impossible.
+
+Les 39 contrôles Chrome du Quart se déroulent en deux parcours ciblés avec sélection au menu, positionnement assisté, collecte des huit pièces par clavier et par événements tactiles, nouvelle navigation, coupure réseau, reprise de Q08, contretemps par maintien en sourdine, présentation de chaque boss, extraction assistée et lecture du dossier. Les parcours sautent des offices. Ils ne mesurent pas la difficulté d’une partie complète. Le test du carnet vérifie son export JSON local sans déclaration manuelle. Le test mobile vérifie son absence par défaut et l’absence de chevauchement entre les touches et la barre du boss.
+
+Les deux niveaux de détail utilisent des squelettes de pièces rigides. Les sept cartes ont des faisceaux adaptatifs. Deux ancrages d’ambiance utilisent la distance, la rotation et l’occlusion. Les [24 répliques de direction de voix](DIRECTION_VOIX.md) sont contrôlées contre les registres du jeu. Aucun doublage enregistré n’est embarqué.
+
+### Rendu et contrôles
+
+La Nef est sélectionnée par son menu illustré. Le scénario de charge crée 46 ennemis dont l’Archidiacre à la vague 100. Le rendu a soumis 313 pièces en 53 appels instanciés, pour 135 appels au total sur cette image. Les 10 points de lumière de la Nef sont présents et WebGL ne signale aucune erreur.
 
 Le navigateur utilise une manette standard simulée. La sélection de difficulté, le déplacement, la rotation vers la droite, le tir, la pause, le journal, le relais tactile puis la déconnexion sont exercés sur le jeu chargé. Le contrôle de déconnexion impose la pause et la fin du tir.
 
@@ -48,11 +58,11 @@ Le navigateur utilise une manette standard simulée. La sélection de difficult�
 
 La commande `npm run portable` exécutée après le build produit un fichier HTML unique et vérifie son démarrage hors ligne dans Chrome. L’affiche, les huit planches et les quatre matières sont intégrées. Le dossier brut ouvert en double-cliquant sur `index.html` garde la matière de secours du shader. Les deux variantes démarrent sans serveur. Le service worker reste réservé à la version servie.
 
-Un contrôle supplémentaire du HTML autonome en 1 280 × 720 et 390 × 844 avec émulation tactile a vérifié le démarrage de l’histoire et la reprise d’une tentative de test après rechargement. Une vérification séparée sur la même origine locale a remplacé le build 1.3.0 par la 1.4.0, dans un profil Chrome persistant. Le nouveau cache a pris le relais. Hors ligne, le bouton Continuer a restauré l’intermission avant la vague 4 de l’Ossuaire en difficulté Nexus, avec 6 277 points, 67 de santé, 811 d’essence et 18 éliminations. La préparation du point de reprise est assistée. Cette vérification sur serveur local ne valide pas une mise à jour du domaine public.
+Un contrôle supplémentaire du HTML autonome en 1 280 × 720 et 390 × 844 avec émulation tactile a vérifié le démarrage de l’histoire et la reprise d’une tentative de test après rechargement. Une vérification séparée sur la même origine locale a remplacé le build 1.5.0 par la 1.6.0, dans un profil Chrome persistant. Le nouveau cache a pris le relais. Hors ligne, le bouton Continuer a restauré l’intermission avant la vague 4 de l’Ossuaire en difficulté Nexus, avec 6 277 points, 67 de santé, 811 d’essence et 18 éliminations. La préparation du point de reprise est assistée. Cette vérification sur serveur local ne valide pas une mise à jour du domaine public.
 
 ### Dossiers illustrés et progression 1.4
 
-Les tests d’interface passent les vingt greffes et les onze castes en revue. Chrome vérifie les jauges au premier office sur écran tactile émulé, puis après quatre campagnes assistées sur ordinateur. Le scénario vérifie aussi le masquage des révélations futures, les planches du journal, les trois matières successives sur le GPU et le décodage hors ligne des douze fichiers WebP. Les jauges dépendent uniquement du dossier local. Le [tableau de production](PROGRESSION.md) relève les volumes de contenu de la version et les compare à la [bible](BIBLE_DU_JEU.md).
+Les tests d’interface passent les vingt greffes et les onze castes du premier récit en revue. Chrome vérifie les jauges au premier office sur écran tactile émulé, puis après quatre campagnes assistées sur ordinateur. Le scénario vérifie aussi le masquage des révélations futures, les planches du journal, les trois matières successives sur le GPU et le décodage hors ligne des douze fichiers WebP. Les jauges dépendent uniquement du dossier local. Le [tableau de production](PROGRESSION.md) relève les volumes de contenu de la version et les compare à la [bible](BIBLE_DU_JEU.md).
 
 ### Histoire, variété et complétion 1.3
 
@@ -108,19 +118,21 @@ Pour une URL de production, Playwright 1.55 nécessite l’activation de son ins
 
 ### Build
 
-Le build comprend 33 fichiers statiques. Sa révision est `2249e364451222dd53dd7d057825099f970e546c0119a10ffe2a83baffc4fdb5`. Les textes sont normalisés en LF et les binaires restent intacts. Le contrôle compare deux builds et teste le changement du nom de cache après modification de la source.
+Le build comprend 37 fichiers statiques, soit 5 976 772 octets. Sa révision est `c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54`. Les textes sont normalisés en LF et les binaires restent intacts. Le contrôle compare deux builds et teste le changement du nom de cache après modification de la source.
 
 ## Console et performances
 
 Aucune erreur inattendue n’est admise. Les signaux explicitement provoqués sont archivés à part : 503 hors ligne, refus SRI dans le profil de réparation et message exact de perte WebGL volontaire. Les erreurs d’audio ou de pointeur ne sont pas ignorées par une expression générale.
 
-À 1 280 × 720 natif sur Radeon RX 6800 XT, les trois échantillons donnent 33,7 / 31,6 / 31 images par seconde, avec une médiane de 31,6. L’image de contrôle initiale compte 58 appels et 27662 triangles. Les mesures fluctuent. Deux passes de développement antérieures ont échoué avec des médianes de 22,7 et 26,8 avant les dernières optimisations. La première passe suivante est montée à 30,5 mais un échantillon à 14,4 a déclenché le rejet. La suite exige toujours 30 de médiane et 24 au minimum.
+En 1 280 × 720 natif sur Radeon RX 6800 XT, les trois mesures de 60 images donnent **41,2 / 40,7 / 34,7 images/s**. La médiane est 40,7. Le rendu témoin soumet 58 appels et 26 516 triangles. Avant le passage du canevas en présentation basse latence, les deux premières médianes de développement étaient 26,4 et 23,8. Les seuils de la suite restent 30 de médiane et 24 pour chaque échantillon. La variabilité exclut une garantie de 60 images/s.
 
-**Charge extrême, relevé complémentaire.** Dans le HTML autonome, Chrome a exécuté directement la vague 100 en difficulté Nexus avec invulnérabilité, file accélérée et rotation de caméra. Sur chaque secteur, 46 adversaires dont l’Archidiacre étaient actifs. Sur 150 images consécutives par secteur, le Sanctuaire, la Nef et l’Ossuaire ont donné respectivement **34,4 / 20,2 / 27,8 images/s**. Le contexte WebGL n’a signalé aucune erreur. Les résultats varient selon les castes tirées, leur position et la charge du système. Ces mesures ponctuelles ne garantissent pas une cadence minimale sur une partie entière.
+**Charge extrême, relevé complémentaire.** Dans le HTML autonome, Chrome a exécuté directement la vague 100 en difficulté Nexus avec invulnérabilité, file accélérée et rotation de caméra. Sur chaque secteur, 46 adversaires dont l’Archidiacre étaient actifs. Sur 150 images consécutives par secteur, le Sanctuaire, la Nef et l’Ossuaire ont donné respectivement **53,2 / 33,6 / 42,2 images/s**. Le contexte WebGL n’a signalé aucune erreur. Les résultats varient selon les castes tirées, leur position et la charge du système. Ces mesures ponctuelles ne garantissent pas une cadence minimale sur une partie entière.
 
 La CI Linux utilise explicitement SwANGLE logiciel pour les parcours fonctionnels. Son seuil de cadence adapté ne remplace pas la preuve GPU locale.
 
 ## Captures inspectées
+
+[Contremaître sur ordinateur](screenshots/v1.6-clavier-foreman.png) · [Pointeuse sur ordinateur](screenshots/v1.6-clavier-clock.png) · [Contremaître tactile](screenshots/v1.6-tactile-foreman.png) · [Pointeuse tactile](screenshots/v1.6-tactile-clock.png) · [Dossier du Quart](screenshots/v1.6-journal.png)
 
 Les nouvelles captures montrent le [bestiaire](screenshots/v1.4-bestiary.png), les [armes](screenshots/v1.4-arsenal.png), une [archive sur mobile](screenshots/v1.4-mobile-archive.png) et les [six jauges](screenshots/v1.3-completion.png).
 
@@ -150,8 +162,8 @@ Ce modèle n’est pas un playtest : il exclut notamment les dégâts reçus en 
 
 ## Limites et publication
 
-Le périmètre livré est un jeu solo d’arènes : histoire traversante à dix offices, intervention sectorielle à dix vagues et extraction, mode sans fin, trois secteurs, six armes, onze castes dont deux boss, progression persistante, journal et sauvegarde locale. Il ne comprend pas de multijoueur réseau, de sauvegarde en ligne ni backend de boutique. [L’audit de contenu](CONTENT_AUDIT_1.3.md) distingue les nouveautés des systèmes préexistants.
+Le périmètre couvre deux histoires indépendantes, une intervention sectorielle et une survie sans fin. Les registres recensent sept secteurs, six armes et treize castes dont quatre boss. La progression et la sauvegarde restent locales. Les [essais sur appareils](ESSAIS_APPAREILS.md) disposent d’un carnet à activer explicitement.
 
 Les parcours utilisent des combats assistés et une émulation tactile. Les tests sur manette physique, téléphone physique, Safari, les parties humaines complètes sans assistance et les certifications de plateforme ou d’accessibilité restent à réaliser. Les illustrations du Codex et les matières sont documentées dans [la provenance des visuels](ASSET_PROVENANCE.md).
 
-Après déploiement, `npm run qa:production` compare les octets des 33 fichiers avec `dist`, contrôle le type MIME, les en-têtes HTTP et les réponses 404, puis rejoue les parcours Chrome. Les résultats se trouvent dans `.qa/production/`. Le présent rapport couvre la vérification locale.
+Après déploiement, `npm run qa:production` compare les octets des 37 fichiers avec `dist`, contrôle le type MIME, les en-têtes HTTP et les réponses 404, puis rejoue les parcours Chrome. Les résultats se trouvent dans `.qa/production/`. Le présent rapport couvre la vérification locale.

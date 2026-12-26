@@ -1,0 +1,186 @@
+{
+  "version": "1.6.0",
+  "buildRevision": "nexus-of-torment-build-c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54",
+  "priorRejectedSamples": [
+    {
+      "median": 26.4,
+      "samples": [
+        26.6,
+        22.4,
+        26.4
+      ],
+      "thresholds": {
+        "median": 30,
+        "minimum": 24
+      }
+    },
+    {
+      "median": 23.8,
+      "samples": [
+        23.8,
+        29.2,
+        13.9
+      ],
+      "thresholds": {
+        "median": 30,
+        "minimum": 24
+      }
+    }
+  ],
+  "migration": {
+    "upgraded": {
+      "version": "1.6.0",
+      "controlled": true,
+      "cache": [
+        "nexus-of-torment-build-c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54"
+      ],
+      "wave": 4,
+      "score": 6277,
+      "repaired": false
+    },
+    "offline": {
+      "version": "1.6.0",
+      "controlled": true,
+      "cache": [
+        "nexus-of-torment-build-c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54"
+      ],
+      "wave": 4,
+      "score": 6277,
+      "repaired": false
+    },
+    "resumed": [
+      "ossuary",
+      "nexus",
+      3,
+      6277,
+      67,
+      811,
+      18,
+      true,
+      "grate"
+    ],
+    "before": {
+      "version": "1.5.0",
+      "controlled": true,
+      "cache": [
+        "nexus-of-torment-build-2249e364451222dd53dd7d057825099f970e546c0119a10ffe2a83baffc4fdb5"
+      ],
+      "wave": 4,
+      "score": 6277,
+      "repaired": false
+    }
+  },
+  "resumedFields": [
+    "sector",
+    "difficulty",
+    "waveCleared",
+    "score",
+    "health",
+    "essence",
+    "kills",
+    "intermission",
+    "surface"
+  ],
+  "portable": [
+    {
+      "w": 1280,
+      "h": 720,
+      "touch": false,
+      "decoded": 9,
+      "resumed": [
+        "ossuary",
+        "nexus",
+        3,
+        6277,
+        67,
+        811,
+        18,
+        true,
+        "grate"
+      ],
+      "errors": []
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "touch": true,
+      "decoded": 9,
+      "resumed": [
+        "ossuary",
+        "nexus",
+        3,
+        6277,
+        67,
+        811,
+        18,
+        true,
+        "grate"
+      ],
+      "errors": []
+    }
+  ],
+  "horde": {
+    "assisted": true,
+    "framesPerSector": 150,
+    "results": [
+      {
+        "instanced": 170,
+        "batches": 56,
+        "gl": 0,
+        "minClearance": 0.4799999999999991,
+        "state": "playing",
+        "sector": "sanctum",
+        "wave": 100,
+        "cap": 46,
+        "alive": 46,
+        "boss": "archdeacon",
+        "queued": 54,
+        "webgl": 0,
+        "width": 1280,
+        "height": 720,
+        "minDraws": 94,
+        "maxDraws": 111,
+        "fps": 53.2
+      },
+      {
+        "instanced": 256,
+        "batches": 74,
+        "gl": 0,
+        "minClearance": 0.47999999999999887,
+        "state": "playing",
+        "sector": "nave",
+        "wave": 100,
+        "cap": 46,
+        "alive": 46,
+        "boss": "archdeacon",
+        "queued": 48,
+        "webgl": 0,
+        "width": 1280,
+        "height": 720,
+        "minDraws": 90,
+        "maxDraws": 126,
+        "fps": 33.6
+      },
+      {
+        "instanced": 226,
+        "batches": 55,
+        "gl": 0,
+        "minClearance": 0.47999999999999887,
+        "state": "playing",
+        "sector": "ossuary",
+        "wave": 100,
+        "cap": 46,
+        "alive": 46,
+        "boss": "archdeacon",
+        "queued": 50,
+        "webgl": 0,
+        "width": 1280,
+        "height": 720,
+        "minDraws": 85,
+        "maxDraws": 123,
+        "fps": 42.2
+      }
+    ],
+    "errors": []
+  }
+}

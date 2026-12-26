@@ -154,11 +154,12 @@
       this.velocity.y -= 17.5 * dt;
       const wasGrounded = this.grounded;
       this.position.addScaled(this.velocity, dt);
-      if (this.position.y <= 0) {
-        if (!wasGrounded && this.velocity.y < -5) { this.landKick = Math.min(.12, -this.velocity.y * .008); this.shake(.08,.16); }
-        this.position.y = 0; this.velocity.y = 0; this.grounded = true;
-      } else this.grounded = false;
       game.arena.resolvePosition(this.position, this.radius);
+      const ground = game.arena.floorHeight?.(this.position.x,this.position.z) ?? 0;
+      if (this.position.y <= ground || (wasGrounded && game.arena.sector?.floorHeight)) {
+        if (!wasGrounded && this.velocity.y < -5) { this.landKick = Math.min(.12, -this.velocity.y * .008); this.shake(.08,.16); }
+        this.position.y = ground; this.velocity.y = 0; this.grounded = true;
+      } else this.grounded = false;
 
       const horizontalSpeed = Math.hypot(this.velocity.x,this.velocity.z);
       if (this.grounded && moving) this.bobTime += dt * (sprinting ? 12.5 : 8.5) * clamp(horizontalSpeed / 4.5,.25,1.5);
@@ -283,6 +284,59 @@
     abilityProgress() { return this.abilityCooldown<=0?1:1-clamp(this.abilityCooldown/this.classData.abilityCooldown,0,1); }
   }
 
+  const quarterBosses = NT.QuarterBosses = Object.freeze({
+    foreman: {
+      id:'foreman', name:'Le Contremaître de fonte', icon:'⚒', role:'Maître des presses',
+      description:'Le dernier chef de coulée a pris la place du moule. Son bras levé annonce la presse. Détournez la fonte pour gripper le piston.',
+      unlockWave:6, cost:0, weight:0, health:3980, speed:1.55, radius:1.2, height:4.15,
+      damage:32, attackRange:2.1, attackCooldown:1.7, reward:810, score:6900,
+      color:0x80462a, emissive:0xfd7025, pattern:6, corruptionAura:.1,
+      abilityCooldown:3.1, abilityRange:34, boss:true
+    },
+    clock: {
+      id:'clock', name:'La Pointeuse', icon:'◷', role:'Contrôle du temps',
+      description:'Le quatrième poinçon porte les noms des absents. Déplacez-vous après chaque marquage. Les hachures rejouent le quart précédent.',
+      unlockWave:12, cost:0, weight:0, health:4880, speed:1.63, radius:1.13, height:3.95,
+      damage:27, attackRange:1.9, attackCooldown:1.55, reward:1100, score:9400,
+      color:0x80492e, emissive:0x45f0d7, pattern:6, corruptionAura:.14,
+      abilityCooldown:2.4, abilityRange:38, boss:true
+    }
+  });
+
+  // Détail intégré au même maillage. Le moulage lointain garde son budget initial.
+  function anatomy(id, loft, wire, ring) {
+    for(const s of [-1,1]){
+      if(id==='thorax'){
+        // Grand pectoral, clavicules, arcs costaux et tendons paravertébraux.
+        loft([[.02,0,0,.15*s,.53],[.105,.195,.09,.207*s,.476],[.225,.237,.105,.23*s,.425],
+          [.307,.19,.075,.22*s,.389],[.342,0,0,.184*s,.381]],12);
+        wire([[s*.03,.315,.484,0],[s*.21,.362,.397,.039],[s*.47,.35,.15,0]]);
+        for(let i=0;i<5;i++){
+          const y=.085-i*.084,r=.455-i*.026;
+          wire([[s*.11,y-.08,r+.025,0],[s*.27,y,r*.81,.033],[s*(r-.02),y+.052,.053,.031],[s*.22,y+.07,-r*.78,0]]);
+        }
+        wire([[s*.06,-.41,-.385,0],[s*.093,-.12,-.427,.046],[s*.092,.22,-.471,.059],[s*.14,.45,-.207,0]]);
+      } else if(id==='porcelain-mask'||id==='choir-voice'){
+        wire([[s*.023,.119,.486,0],[s*.146,.174,.453,.046],[s*.296,.194,.366,.054],[s*.43,.105,.217,0]]);
+        wire([[s*.135,-.331,.373,0],[s*.288,-.139,.394,.033],[s*.414,-.049,.276,.042],[s*.426,.028,.194,0]]);
+        if(id==='choir-voice') ring(s*.209,.091,.428,.085,.044,.022,10);
+      } else if(id==='greave'){
+        wire([[s*.22,-.395,.496,0],[s*.215,-.117,.326,.056],[s*.32,.081,.397,.065],[s*.29,.287,.381,0]]);
+        loft([[-.069,0,0,0,.438],[.021,.312,.127,0,.489],[.12,.229,.114,0,.439],[.167,0,0,0,.402]],9);
+        break;
+      } else if(id.startsWith('forearm-')){
+        wire([[s*.124,-.446,.684,0],[s*.181,-.277,.623,.035],[s*.323,-.104,.263,.056],[s*.169,.137,.349,0]]);
+        wire([[s*.211,-.014,.259,0],[s*.137,.226,.399,.109],[s*.205,.357,.433,.048],[s*.173,.47,.379,0]]);
+        wire([[s*.114,-.466,.482,.065],[s*.293,-.521,.633,.06],[s*.312,-.581,.859,0]]);
+      }
+    }
+  }
+
+  function marked(mark,position,padding=0){
+    const dx=Math.abs(position.x-mark.x),dz=Math.abs(position.z-mark.z);
+    return mark.radius?dx*dx+dz*dz<=(mark.radius+padding)**2:dx<=mark.rx+padding&&dz<=mark.rz+padding;
+  }
+
   function part(mesh, material, position, rotation, scale, tag = '', phase = 0) {
     return {
       mesh, material,
@@ -295,8 +349,8 @@
 
   function enemyMaterials(config, elite = false, boss = false) {
     const baseColor = elite ? 0x704129 : config.color;
-    const light=({archdeacon:0x84e7ee,twin:0xec69cc,confessor:0xff9f3c,hookbearer:0xff8d28,flayed:0xffb656})[config.id]||0xd31f35;
-    const metal=({bell:0xad8555,flayed:0xb99155,archdeacon:0xc79559,grinder:0x9d7763})[config.id]||0x818082;
+    const light=({foreman:0xfa742b,clock:0x43f4d0,archdeacon:0x84e7ee,twin:0xec69cc,confessor:0xff9f3c,hookbearer:0xff8d28,flayed:0xffb656})[config.id]||0xd31f35;
+    const metal=({clock:0xe6975c,foreman:0xaf8271,bell:0xad8555,flayed:0xb99155,archdeacon:0xc79559,grinder:0x9d7763})[config.id]||0x818082;
     return {
       flesh:new Material({color:baseColor,emissive:elite?0x994720:config.emissive,pattern:config.pattern,metallic:.08,pulse:elite ? .5 : .15}),
       fleshDark:new Material({color:0x512029,emissive:elite?0x8d3d18:0x220008,pattern:2,metallic:.04}),
@@ -344,9 +398,24 @@
   }
 
   // Anneaux elliptiques de bas en haut. Les arêtes des brides restent nettes.
-  function sculpt(gl, name, build) {
+  function sculpt(gl, name, build, close=false) {
     const vertices=[], indices=[];
     function loft(rows, count=8) {
+      // Double résolution angulaire et raccords de Bézier quadratiques.
+      // Les plans horizontaux des collerettes restent francs.
+      if(close){
+        count=name==='choir-voice'?Math.round(count*1.35):count*2;
+        const points=rows.map(([y,r,d=r,x=0,z=0])=>[y,r,d,x,z]);
+        rows=[points[0]];
+        for(let i=1;i<points.length-1;i++){
+          const a=points[i-1],b=points[i],c=points[i+1];
+          if(a[0]>=b[0]||b[0]>=c[0]||!b[1]){rows.push(b);continue;}
+          for(const t of [0,.5,1]){
+            rows.push(b.map((v,k)=>v+.28*((1-t)**2*(a[k]-v)+t*t*(c[k]-v))));
+          }
+        }
+        rows.push(points[points.length-1]);
+      }
       for (let j=1;j<rows.length;j++) {
         const [y0,r0,d0=r0,x0=0,z0=0]=rows[j-1];
         const [y1,r1,d1=r1,x1=0,z1=0]=rows[j];
@@ -367,6 +436,7 @@
     }
     // Câbles facettés, crochets et crans. Le rayon peut varier à chaque point.
     function wire(path, radius, sides=5) {
+      if(close)sides+=2;
       const first=vertices.length/8;
       let ux=0,uy=0,uz=1;
       for(let j=0;j<path.length;j++){
@@ -395,6 +465,7 @@
       }
     }
     function ring(x,y,z,rx,ry,r,steps=16) {
+      if(close)steps=Math.ceil(steps*1.5);
       const path=[];
       for(let i=0;i<=steps;i++){
         const a=2*Math.PI*i/steps;
@@ -403,6 +474,7 @@
       wire(path,r,5);
     }
     build(loft,wire,ring);
+    if(close)anatomy(name,loft,wire,ring);
     const v=new Float32Array(vertices), i=new Uint16Array(indices);
     return gl?.createVertexArray ? new E.Mesh(gl,v,i,name) : {name,vertices:v,indices:i,triangles:i.length/3};
   }
@@ -417,7 +489,10 @@
     };
     function form(id, build){
       if(!moulds.has(id)){
-        moulds.set(id,sculpt(renderer.gl,id,build));
+        const mould=sculpt(renderer.gl,id,build);
+        // Une seule variante de proximité par contexte, jamais par acteur.
+        mould.close=sculpt(renderer.gl,id,build,true);
+        moulds.set(id,mould);
         if(renderer.gl)renderer.currentMesh=null;
       }
       return moulds.get(id);
@@ -665,6 +740,81 @@
         detail('choir-heart',mat.ritual,(loft,wire,ring)=>ring(0,0,0,.41,.52,.07));
         add(mesh.sphere12,mat.veil,'core',zero,[1.45,1.7,1.35]);
         break;
+      case 'foreman':
+        // Coulée noire, deux bras de presse et quatre vérins alternés.
+        chest([0,2.13,0],[2.25,2.36,1.48],mat.iron);
+        face([0,3.54,.56],[1.14,1.08,.96],mat.bone,grille,(loft,wire,ring)=>{
+          ring(0,.01,.57,.27,.25,.046);
+          wire([[0,-.21,.56,0],[0,.04,.58,.087],[0,.32,.49,0]]);
+        });
+        for(const s of sides){
+          detail('jack'+s,mat.ironLight,(loft,wire)=>{
+            for(const z of [-.54,.54]){
+              loft([[-.7,0,0,0,z],[-.7,.39,.45,0,z],[-.47,.36,.38,0,z],[-.39,.24,.25,0,z],
+                [.14,.18,.18,0,z],[.16,.33,.32,0,z],[.71,.31,.29,0,z],[.79,0,0,0,z]]);
+              wire([[.19*s,.68,z],[.45*s,.47,z],[.44*s,-.22,z],[.26*s,-.51,z]],.051);
+            }
+          },s<0?'legL':'legR',[s*.65,.7,0]);
+          detail('hammer'+s,mat.iron,(loft,wire)=>{
+            loft([[-.49,0,0,0,.39],[-.49,.57,.68,0,.39],[-.36,.62,.71,0,.39],
+              [-.34,.52,.62,0,.39],[-.23,.47,.54,0,.29],[-.19,.25,.26,0,.24],
+              [.15,.28,.26],[.18,.49,.5],[.42,.51,.51],[.5,0]]);
+            for(const z of [-.26,.26]) wire([[0,.39,z],[s*.69,.28,z],[s*.67,-.26,z+.27],[0,-.35,z+.4]],.067);
+          },s<0?'armL':'armR',[s*1.6,2.05,0],[1,2.76,1]);
+          detail('collar'+s,mat.ritual,(loft,wire,ring)=>{
+            loft([[-.393,.633,.724,0,.39],[-.368,.633,.724,0,.39]]);
+            ring(0,.31,.502,.207,.074,.036,10);
+          },s<0?'armL':'armR',[s*1.6,2.05,0],[1,2.76,1]);
+        }
+        detail('gantry',mat.ironLight,(loft,wire)=>{
+          for(const s of sides){
+            wire([[s*1.59,2.95,0],[s*1.59,3.56,0],[s*.74,3.76,0],[s*.36,4.35,0],[0,4.39,0]],.182,7);
+            wire([[s*.33,3.18,.47],[s*.72,2.8,.66],[s*.68,1.47,.81],[0,1.26,.87]],.085);
+            wire([[s*.28,3.2,-.21],[s*.82,3.8,-.52],[s*.89,4.29,-.58]],.18);
+          }
+          loft([[.85,0,0,0,.75],[.89,.59,.39,0,.75],[1.39,.84,.6,0,.75],[1.53,.85,.6,0,.75]],12);
+        });
+        detail('slag',mat.ritual,(loft,wire)=>{
+          loft([[1.46,.83,.57,0,.75],[1.59,.78,.56,0,.75],[1.62,0,0,0,.75]],12);
+          for(let i=-1;i<=1;i++) wire([[.21*i,.75+.24*Math.abs(i),1.08,0],[.21*i,1.25,1.29,.073],[.21*i,1.54,1.32,.08]]);
+          loft([[1.48,.142,.16,0,.91],[3.3,.16,.18,0,.85]]);
+        },'piston');
+        break;
+      case 'clock':
+        // Cage de cuivre, fût à lames et poinçons de pointage.
+        detail('drum',mat.iron,loft=>{
+          loft([[-.5,0],[-.48,.38,.38],[-.41,.51,.51],[-.36,.51,.51],[-.33,.42,.42],
+            [.29,.42,.42],[.34,.52,.52],[.42,.52,.52],[.48,.32,.32],[.5,0]],14);
+        },'torso',[0,1.99,0],[2.03,3.76,1.85]);
+        detail('cage',mat.ironLight,(loft,wire,ring)=>{
+          ring(0,2.31,.04,1.78,1.82,.095,24);
+          for(let i=0;i<12;i++){
+            const a=i*Math.PI/6,x=Math.sin(a),z=Math.cos(a);
+            wire([[x*1.48,2.31+z*1.52,.04],[x*1.8,2.31+z*1.84,.04]],.046,4);
+            if(i>1&&i<11)wire([[x*.98,.54,z*.91],[x*.86,2.22,z*.8],[x*.98,3.48,z*.91]],.063);
+          }
+        });
+        face([0,2.84,.85],[1.04,1.08,.94],mat.bone,(loft,wire,ring)=>{
+          ring(0,0,.49,.43,.43,.068);
+          wire([[-.33,.06,.56],[.03,.02,.57],[.21,.35,.55]],.046);
+        },(loft,wire,ring)=>ring(0,.027,.56,.117,.117,.045,12));
+        detail('escapement',mat.ritual,(loft,wire,ring)=>{
+          ring(0,2.31,.04,1.67,1.71,.036,24);
+          for(let i=-2;i<=2;i++) wire([[.15*i,.8,.86,0],[.15*i,1.52,.92,.037],[.15*i,2.24,.86,0]]);
+        },'piston');
+        for(let i=0;i<4;i++){
+          const s=i<2?-1:1;
+          const pos=[s*(1.46+i%2*.51),2.57-i%2*.76,.5];
+          detail('punch'+i,mat.ironLight,(loft,wire)=>{
+            loft([[-1.81,0],[-1.26,.12],[-.76,.11],[-.72,.24],[.24,.26],[.31,.17],[.53,.16],[.58,0]]);
+            wire([[0,.42,0],[0,1.14,0],[-s*.52,1.17,-.35],[-s*1.21,.52,-.72]],.055);
+          },'punch',pos,unit,i);
+          detail('punch-iris'+i,mat.ritual,loft=>{
+            loft([[-.58,.263],[-.47,.263]]);
+            loft([[-1.82,0],[-1.32,.139]]);
+          },'punch',pos,unit,i);
+        }
+        break;
       case 'gatekeeper':
         chest([0,2.05,0],[2.35,2.6,1.55],mat.iron);
         limbs([1.54,1.95,.87,2.7],[.61,.62,.78,1.24],mat.ironLight);
@@ -755,11 +905,77 @@
     return p;
   }
 
+  // Squelette rigide avec pivots en espace de liaison. Chaque articulation
+  // hérite de la matrice du parent, y compris les accessoires tenus en main.
+  class EnemyRig {
+    constructor(parts) {
+      this.bones=[];
+      const joint=(parent,x,y,z)=>{
+        const bone={parent,x,y,z,world:mat4()};
+        this.bones.push(bone);
+        return bone;
+      };
+      this.pelvis=joint(null,0,0,0);
+      const head=parts.find(p=>p.tag==='head');
+      this.spine=joint(this.pelvis,0,(head?.basePosition.y||0)*.42,0);
+      if(head)this.neck=joint(this.spine,head.basePosition.x,head.basePosition.y,head.basePosition.z);
+      for(const p of parts){
+        const {tag,basePosition:v,baseScale:s}=p;
+        if(tag==='armL'||tag==='armR') p.bone=this[tag]??=joint(this.spine,v.x,v.y+s.y*.45,v.z);
+        else if(tag==='legL'||tag==='legR') p.bone=this[tag]??=joint(this.pelvis,v.x,v.y+s.y*.48,v.z);
+        else if(tag==='chain') p.bone=this.chain=joint(this.armR,.58,.62,.14);
+        else if(tag==='head'||tag==='face'||tag==='mitre'||tag==='wheel'||tag==='crown') p.bone=this.neck;
+        else p.bone=this.spine;
+      }
+    }
+    pose(enemy,walk,strike,secondary){
+      const sway=walk*.053*secondary;
+      // Les rotations autour de la verticale restent cohérentes avec le tir.
+      const turn=Math.sin(enemy.age*1.4)*.12;
+      this.pelvis.yaw=sway;
+      this.spine.yaw=-sway*2;
+      if(this.neck)this.neck.yaw=turn;
+      const press=enemy.pressSide||0;
+      const lift=enemy.state==='pressWindup'?1.1*(1-enemy.stateTimer/enemy.windupDuration):0;
+      if(this.armL)this.armL.pitch=-walk*.38-strike-(press<0?lift:0);
+      if(this.armR)this.armR.pitch=walk*.38-strike-(press>0?lift:0);
+      if(this.legL)this.legL.pitch=walk*.48;
+      if(this.legR)this.legR.pitch=-walk*.48;
+      if(this.chain)this.chain.pitch=-this.armR.pitch+walk*.16;
+      for(const bone of this.bones){
+        const {x,y,z}=bone;
+        const m=enemy.localTransform.set(0,0,0,bone.pitch||0,bone.yaw||0,0).updateMatrix();
+        m[12]=x-m[0]*x-m[4]*y-m[8]*z;
+        m[13]=y-m[1]*x-m[5]*y-m[9]*z;
+        m[14]=z-m[2]*x-m[6]*y-m[10]*z;
+        mat4Multiply(bone.world,bone.parent?.world||enemy.rootTransform.matrix,m);
+      }
+    }
+  }
+
   class Enemy {
     constructor(game,type,position,options={}) {
       this.game=game;
       this.type=type;
-      this.config=D.ENEMIES[type];
+      this.quarter=Object.hasOwn(quarterBosses,type);
+      this.config=this.quarter?quarterBosses[type]:D.ENEMIES[type];
+      if(this.quarter){
+        this.exposureTimer=0;
+        this.previousTrace=[];
+        this.warnings=[];
+        this.quarterHint=type==='clock'?'Visez le cadran':'Visez la soupape';
+        if(type==='foreman'){
+          this.jackSize=new Vec3(.64,1.48,.66);
+          this.pressSide=-1;
+        }
+        this.warningTransform=new Transform();
+        this.warningMaterials={
+          future:new Material({color:0xffae51,emissive:0xff5d11}),
+          timer:new Material({color:0xffecba,emissive:0xfdeaaf}),
+          memory:new Material({color:0xa2e9ff,emissive:0x42c7f5}),
+          exposed:new Material({color:0xbcfff0,emissive:0x3ae7ca})
+        };
+      }
       this.position=position.clone();
       this.velocity=new Vec3();
       this.yaw=Math.random()*Math.PI*2;
@@ -795,6 +1011,7 @@
       this.materials=palette(this.config,this.elite,this.boss);
       this.contrastMaterials=null;
       this.parts=buildEnemyVisual(this);
+      this.rig=new EnemyRig(this.parts);
       this.headParts=this.parts.filter(part=>part.tag==='head'||part.tag==='choirHead');
       this.bodyParts=this.parts.filter(part=>part.tag==='torso'||part.tag==='body'||part.tag==='core');
       this.rootMatrix=mat4();
@@ -804,7 +1021,9 @@
       this.phase=0;
       this.lastHitZone='body';
       this.dropChance = this.elite ? .4 : .16;
-      if(this.config.flying) this.position.y=randRange(3.2,5.2);
+      const ground = game.arena?.floorHeight?.(this.position.x,this.position.z);
+      if(this.config.flying) this.position.y=(ground ?? 0)+randRange(3.2,5.2);
+      else if(ground !== undefined) this.position.y=ground;
       this.bossPhase=1;
       this.summonTimer=8;
       this.burnTimer=0;
@@ -834,12 +1053,12 @@
           this.burnTick=.25;
           this.takeDamage(this.burnDps*.25,{zone:'body',headMultiplier:1,source:'purifier_burn',stun:.02});
           if(!this.alive)return;
-          this.game.particles.burst(new Vec3(this.position.x,this.config.flying?this.position.y:this.height*.55,this.position.z),{count:3,color:0x70f5e8,speedMin:.1,speedMax:.8,sizeMin:.025,sizeMax:.065,lifeMin:.1,lifeMax:.28,gravity:-.2});
+          this.game.particles.burst(new Vec3(this.position.x,this.config.flying?this.position.y:this.position.y+this.height*.55,this.position.z),{count:3,color:0x70f5e8,speedMin:.1,speedMax:.8,sizeMin:.025,sizeMax:.065,lifeMin:.1,lifeMax:.28,gravity:-.2});
         }
       }
       if(this.spawnTimer>0){
         this.spawnTimer-=dt;
-        if(chance(dt*7)) this.game.particles.spawn({position:new Vec3(this.position.x,randRange(.1,this.height),this.position.z),velocity:new Vec3(randRange(-.3,.3),randRange(.5,1.8),randRange(-.3,.3)),color:this.config.emissive,size:.12,life:.7,gravity:-.5});
+        if(chance(dt*7)) this.game.particles.spawn({position:new Vec3(this.position.x,this.position.y+randRange(.1,this.height),this.position.z),velocity:new Vec3(randRange(-.3,.3),randRange(.5,1.8),randRange(-.3,.3)),color:this.config.emissive,size:.12,life:.7,gravity:-.5});
         return;
       }
       if(this.stunTimer>0) return;
@@ -867,7 +1086,8 @@
         if(distanceXZ<auraRange) player.addCorruption(this.config.corruptionAura*dt*(1-distanceXZ/auraRange+.2));
       }
 
-      if(this.type==='archdeacon') this._updateArchdeacon(dt,dir,distanceXZ,moveSpeed);
+      if(this.quarter)this._updateQuarter(dt,dir,distanceXZ,moveSpeed);
+      else if(this.type==='archdeacon') this._updateArchdeacon(dt,dir,distanceXZ,moveSpeed);
       else if(this.boss){ this._updateBoss(dt,dir,distanceXZ,moveSpeed); }
       else if(this.type==='cherub') this._updateCherub(dt,dir,distanceXZ,moveSpeed);
       else if(this.type==='confessor') this._updateRanged(dt,dir,distanceXZ,moveSpeed,'confessor');
@@ -882,6 +1102,7 @@
       if(!this.config.flying){
         this.position.addScaled(this.velocity,dt);
         this.game.arena.resolvePosition(this.position,this.radius);
+        if(this.game.arena.sector?.floorHeight) this.position.y=this.game.arena.floorHeight(this.position.x,this.position.z);
       }
       this.velocity.x=damp(this.velocity.x,0,5,dt);
       this.velocity.z=damp(this.velocity.z,0,5,dt);
@@ -927,7 +1148,7 @@
     }
     _updateCherub(dt,dir,distance,speed){
       const targetY=this.game.player.position.y+3.4+Math.sin(this.age*1.4+this.phase)*1.0;
-      this.position.y=damp(this.position.y,targetY,2.2,dt);
+      this.position.y=Math.max((this.game.arena.floorHeight?.(this.position.x,this.position.z) ?? 0)+1.4,damp(this.position.y,targetY,2.2,dt));
       const tangent=_vB.set(-dir.z,0,dir.x).scale(Math.sin(this.age*.8+this.position.x)*.75);
       const desired=_vC.copy(dir).scale(distance>9?1:distance<5?-1:.1).add(tangent).normalizeXZ();
       this.position.addScaled(desired,speed*dt);
@@ -1013,7 +1234,7 @@
       }
     }
     _updateChoir(dt,dir,distance,speed){
-      this.position.y=damp(this.position.y,4+Math.sin(this.age*1.2)*.75,1.7,dt);
+      this.position.y=damp(this.position.y,(this.game.arena.floorHeight?.(this.position.x,this.position.z) ?? 0)+4+Math.sin(this.age*1.2)*.75,1.7,dt);
       const tangent=_vB.set(-dir.z,0,dir.x).scale(.8);
       const desired=_vC.copy(dir).scale(distance > 12 ? .65 : (distance < 7 ? -.5 : .05)).add(tangent).normalizeXZ();
       this.position.addScaled(desired,speed*dt);
@@ -1024,6 +1245,156 @@
         this.attackPulse=1;
       }
     }
+    // La console peut prolonger une ouverture naturelle ou interrompre
+    // immédiatement une frappe annoncée. Aucun dégât retardé ne subsiste.
+    expose(seconds=6){
+      if(!this.quarter||!this.alive||!(seconds>0)||!Number.isFinite(seconds))return false;
+      this.exposureTimer+=seconds;
+      this.state='exposed';
+      this.velocity.set(0,0,0);
+      this.warnings.length=0;
+      this.quarterHint=this.type==='foreman'?'Piston bloqué · visez les vérins':'Lecture ouverte · visez le cadran';
+      this.game.ui.subtitle(this.quarterHint,Math.min(seconds,3));
+      this.game.spawnAbilityRing(this.position,0x53ffdb,2.4,.6);
+      return true;
+    }
+
+    _updateQuarter(dt,dir,distance,speed){
+      this.bossPhase=this.health>this.maxHealth*.66?1:this.health>this.maxHealth*.33?2:3;
+      if(this.exposureTimer>0){
+        this.exposureTimer=Math.max(0,this.exposureTimer-dt);
+        if(this.exposureTimer===0){
+          this.state='seek';
+          this.abilityTimer=this.config.abilityCooldown;
+          this.quarterHint=this.bossPhase===1?(this.type==='foreman'?'Visez la soupape':'Visez le cadran'):
+            this.type==='foreman'?'Détournez la fonte':'Activez le contretemps';
+        }
+        return;
+      }
+      if(this.warnings.length){
+        this.stateTimer-=dt;
+        if(this.stateTimer<=0)this._quarterImpact();
+        return;
+      }
+      this._move(dir,distance>this.config.attackRange?speed:0,dt);
+      this._melee(distance);
+      if(this.abilityTimer<=0&&distance<=this.config.abilityRange&&this._hasContactLine()){
+        this.velocity.set(0,0,0);
+        this.beat=0;
+        this.patternPhase=this.bossPhase;
+        this.trace=[];
+        this._quarterMark();
+      }
+    }
+
+    _quarterMark(){
+      const press=this.type==='foreman', player=this.game.player.position;
+      this.state=press?'pressWindup':'punchWindup';
+      this.stateTimer=this.windupDuration=press?(this.beat?1.18:1.55):1.23-this.patternPhase*.1;
+      this.warnings.length=0;
+      if(press){
+        this.pressSide=this.pressSide===1?-1:1;
+        const alongZ=Math.abs(player.z-this.position.z)>=Math.abs(player.x-this.position.x);
+        const offset=this.pressSide*.55;
+        const x=player.x+(alongZ?Math.sign(player.z-this.position.z)*offset:0);
+        const z=player.z-(alongZ?0:Math.sign(player.x-this.position.x)*offset);
+        this.warnings.push({x,z,rx:alongZ?2.12:4.7,rz:alongZ?4.7:2.12});
+        this.quarterHint=this.beat?'Seconde presse · quittez les bandes':'Presse levée · sortez du cadre';
+      }else{
+        const mark={x:player.x,z:player.z,radius:1.95};
+        this.trace.push(mark);
+        this.warnings.push(mark);
+        const echo=this.previousTrace[this.beat];
+        if(this.patternPhase===3&&echo)this.warnings.push({...echo,echo:true});
+        this.quarterHint='Poinçon '+(this.beat+1)+'/3 · '+(this.warnings.length===2?'évitez cercle et hachures':'quittez le cercle');
+      }
+      // À proximité des murs, sacrifier le rappel puis réduire la zone.
+      // Si aucune sortie n’est possible, l’automate se grippe sans frapper.
+      if(this.warnings.length>1&&!this._hasExit()){
+        this.warnings.pop();
+        this.quarterHint='Poinçon '+(this.beat+1)+'/3 · quittez le cercle';
+      }
+      const mark=this.warnings[0];
+      if(!this._hasExit()){
+        if(press){mark.rx*=.66;mark.rz*=.66;}
+        else mark.radius=1.35;
+        if(!this._hasExit()){this.expose(3);return;}
+      }
+      this.game.ui.subtitle(this.quarterHint,this.windupDuration);
+      this.game.audio.enemy('bell',this.position,player,this.game.camera.yaw);
+    }
+
+    _hasExit(){
+      const {arena,player}=this.game, start=player.position;
+      // Échantillonner la trajectoire entière, volume du joueur inclus.
+      // 3,2 m en moins d’une seconde à la marche, sans esquive obligatoire.
+      const probe=new Vec3();
+      for(let i=0;i<16;i++){
+        const a=i*Math.PI/8,dx=Math.sin(a)*.2,dz=Math.cos(a)*.2;
+        for(let step=1;step<=16;step++){
+          probe.set(start.x+dx*step,start.y,start.z+dz*step);
+          if(arena._positionClear&&!arena._positionClear(probe,player.radius))break;
+          if(!this.warnings.some(mark=>marked(mark,probe,.4)))return true;
+        }
+      }
+      return false;
+    }
+
+    _quarterImpact(){
+      const press=this.type==='foreman';
+      this.attackPulse=1;
+      for(const mark of this.warnings){
+        const point=new Vec3(mark.x,0,mark.z);
+        this.game.spawnAbilityRing(point,mark.echo?0x68c8ff:0xff7531,mark.radius||1.7,.3);
+        this.game.audio.playAt?.(press?'explosion':'bell',point);
+      }
+      // Un seul impact même au croisement de la mémoire et du marquage.
+      const struck=this.warnings.find(mark=>marked(mark,this.game.player.position));
+      if(struck)this.game.damagePlayer(this.damage,new Vec3(struck.x,0,struck.z),.018);
+      this.warnings.length=0;
+      this.beat++;
+      const count=press?(this.patternPhase===3?2:1):3;
+      if(this.beat<count&&!this.game.player.dead){this._quarterMark();return;}
+      if(!press)this.previousTrace=this.trace;
+      this.expose(press?2.45:3.15);
+    }
+
+    _drawWarnings(renderer){
+      const shape=this.warningTransform;
+      const progress=clamp(1-this.stateTimer/this.windupDuration,0,1);
+      const mats=this.warningMaterials;
+      function stripe(x,z,w,d,m){
+        shape.set(x,.064,z,0,0,0,w,.066,d);
+        renderer.draw(renderer.meshes.cube,shape.updateMatrix(),m);
+      }
+      for(const mark of this.warnings){
+        const {x,z,rx,rz,radius,echo}=mark;
+        if(radius){
+          if(echo){
+            for(let i=-4;i<=4;i++){
+              const dz=radius*i/5;
+              stripe(x,z+dz,Math.sqrt(radius*radius-dz*dz)*2,.089,mats.memory);
+            }
+          }else{
+            shape.set(x,.071,z,0,0,0,radius*2,.24,radius*2);
+            renderer.draw(renderer.meshes.torusLow,shape.updateMatrix(),mats.future);
+            const inner=radius*2*(1-progress);
+            if(inner>.15){
+              shape.set(x,.077,z,0,0,0,inner,.22,inner);
+              renderer.draw(renderer.meshes.torusLow,shape.updateMatrix(),mats.timer);
+            }
+          }
+        }else{
+          for(const s of [-1,1]){
+            stripe(x+rx*s,z,.106,rz*2,mats.future);
+            stripe(x,z+rz*s,rx*2,.106,mats.future);
+            if(rx<rz)stripe(x+s*rx*(1-progress),z,.17,rz*2,mats.timer);
+            else stripe(x,z+s*rz*(1-progress),rx*2,.17,mats.timer);
+          }
+        }
+      }
+    }
+
     _updateBoss(dt,dir,distance,speed){
       const ratio=this.health/this.maxHealth;
       const phase=ratio>.66?1:ratio>.33?2:3;
@@ -1142,10 +1513,11 @@
         if(frontal>.28)damage*=1-this.config.frontalArmor;
       }
       if(hit.zone==='head') damage*=hit.headMultiplier||1;
+      if(this.exposureTimer>0)damage*=hit.zone==='head'?2:1.55;
       this.health-=damage;
       this.hitFlash=1;
       this.lastHitZone=hit.zone||'body';
-      if(hit.stun)this.stunTimer=Math.max(this.stunTimer,hit.stun);
+      if(hit.stun&&!this.quarter)this.stunTimer=Math.max(this.stunTimer,hit.stun);
       if(hit.slow){
         if(this.slowTimer<=0)this.slowAmount=0;
         this.slowAmount=Math.max(this.slowAmount,hit.slow);this.slowTimer=Math.max(this.slowTimer,hit.slowDuration||1);
@@ -1171,9 +1543,8 @@
       const bodyCenter=_hitBody.set(this.position.x,baseY+(isArchdeacon ? .52 : (flying ? 0 : this.height*.48)),this.position.z);
       const bodyRadius=this.radius*(this.boss?1.35:1.12);
       let body=raySphere(origin,direction,bodyCenter,bodyRadius);
-      if(isArchdeacon){
-        // Le prélat suspendu n’a pas le torse massif du Gardien : sa sphère héritée
-        // occultait la tête au-dessus des volumes réellement dessinés.
+      if(isArchdeacon||this.quarter){
+        // Les torses étroits laissent les soupapes et les vérins accessibles.
         body=Infinity;
         for(const part of this.bodyParts){
           const x=part.basePosition.x,y=part.basePosition.y,z=part.basePosition.z;
@@ -1182,6 +1553,16 @@
         }
       }
       if(body<nearest&&body<=maxDistance){nearest=body;zone='body';}
+      // Les quatre vérins reprennent leur position de repos dès le blocage.
+      // Un tir sur la fonte froide touche aussi, sans bonus de point faible.
+      if(this.jackSize){
+        for(let i=0;i<4;i++){
+          const x=i<2?-.65:.65,z=i%2?-.54:.54;
+          bodyCenter.set(this.position.x+(x*cos+z*sin)*scale,baseY+.7*scale,this.position.z+(-x*sin+z*cos)*scale);
+          const jack=rayEllipsoid(origin,direction,bodyCenter,this.jackSize,scale,this.yaw);
+          if(jack<nearest&&jack<=maxDistance){nearest=jack;zone=this.exposureTimer>0?'head':'body';}
+        }
+      }
       // Même pose, échelle et dimensions que les pièces visibles ; aucun rayon global élargi.
       if(scale>0)for(const part of this.headParts){
         let x=part.basePosition.x,y=part.basePosition.y,z=part.basePosition.z;
@@ -1193,7 +1574,7 @@
         }else yaw+=Math.sin(this.age*1.4+part.phase)*.12;
         _hitHead.set(this.position.x+(x*cos+z*sin)*scale,baseY+y*scale,this.position.z+(-x*sin+z*cos)*scale);
         const head=rayEllipsoid(origin,direction,_hitHead,part.baseScale,scale,yaw);
-        const headPriority=isArchdeacon&&head<=maxDistance&&head<=body+.5;
+        const headPriority=(isArchdeacon||this.quarter)&&head<=maxDistance&&head<=body+.5;
         if((head<nearest&&head<=maxDistance)||headPriority){nearest=head;zone='head';}
       }
       return {distance:nearest,zone,hit:zone!==null};
@@ -1223,27 +1604,18 @@
         this.state==='charge'||this.state==='lunge'?1:0;
       const cast=this.type==='archdeacon'?clamp(1-this.abilityTimer/.95,0,1):0;
       const strike=slam?slam*2.35:rush?rush*1.35:this.attackPulse*.93+cast*1.14;
+      this.rig.pose(this,walk,strike,secondary);
+      const camera=this.game.camera?.position;
+      const close=camera&&(settings.renderScale??1)>=.8&&this.position.distanceToXZ(camera)<(this.boss?17:9);
       for(const p of this.parts){
         // Rebuild the pose from its authored proportions: drawing must not
         // accumulate breathing scale or depend on frame rate / paused frames.
         p.position.copy(p.basePosition);p.rotation.copy(p.baseRotation);p.scale.copy(p.baseScale);
-        if(p.tag==='legL'||p.tag==='legR'||p.tag==='armL'||p.tag==='armR'){
-          // Axe à la hanche ou à l’épaule, y compris les lames et les brassards.
-          const leg=p.tag==='legL'||p.tag==='legR';
-          const side=p.tag==='legL'||p.tag==='armL'?-1:1;
-          const angle=leg?-side*walk*.48:side*walk*.38-strike;
-          const pivot=p.baseScale.y*(leg ? .48 : .45);
-          p.rotation.x=angle;
-          p.position.y+=pivot*(1-Math.cos(angle));
-          p.position.z-=pivot*Math.sin(angle);
+        if(p.tag==='punch'){
+          if(p.phase===3&&this.exposureTimer>0)p.position.y+=.79;
+          else if(this.state==='punchWindup'&&p.phase===this.beat)p.position.y+=.57*(1-this.stateTimer/this.windupDuration);
+          else if(p.phase===this.beat-1)p.position.y-=.53*this.attackPulse;
         }
-        else if(p.tag==='chain'){
-          // La chaîne reste pendue au poing, y compris pendant la traction.
-          const angle=walk*.38-strike;
-          p.position.z+=.14*(Math.cos(angle)-1)-1.279*Math.sin(angle);
-          p.position.y+=1.279*(1-Math.cos(angle))-.14*Math.sin(angle);
-        }
-        else if(p.tag==='head'||p.tag==='face')p.rotation.y+=Math.sin(this.age*1.4+p.phase)*.12;
         else if(p.tag==='wingL'||p.tag==='wingR')p.rotation.z+=(p.tag==='wingL'?1:-1)*Math.sin(this.age*11)*.55*secondary;
         else if(p.tag==='wheel')p.rotation.z+=time*2.4*secondary-rush*4;
         else if(p.tag==='bell')p.rotation.z+=Math.sin(this.age*4)*.06*this.attackPulse*secondary;
@@ -1258,7 +1630,7 @@
         else if(p.tag==='crown')p.rotation.y+=Math.sin(this.age*.8+p.phase)*.05*secondary;
         if(p.tag==='torso'||p.tag==='body'||p.tag==='core')p.scale.y*=1+Math.sin(this.age*2.2+p.phase)*.025;
         this.localTransform.position.copy(p.position);this.localTransform.rotation.copy(p.rotation);this.localTransform.scale.copy(p.scale);this.localTransform.updateMatrix();
-        mat4Multiply(p.worldMatrix,this.rootTransform.matrix,this.localTransform.matrix);
+        mat4Multiply(p.worldMatrix,p.bone.world,this.localTransform.matrix);
         const baseMaterial=contrast
           ? (p.tag==='head'||p.tag==='choirHead'?contrast.head:contrast.byMaterial.get(p.material)||p.material)
           : p.material;
@@ -1267,14 +1639,17 @@
           (p.tag==='lancets'&&rush>.08)||(p.tag==='wheel'&&rush>.08)||
           (p.tag==='diadem'&&cast>.15)||(p.tag==='clapper'&&this.attackPulse>.1)
         );
-        renderer.draw(p.mesh,p.worldMatrix,hitMaterial||(aglow?this.materials.ritual:baseMaterial));
+        const exposed=this.exposureTimer>0&&(p.tag==='head'||p.tag==='piston'||p.tag==='legL'||p.tag==='legR'||(p.tag==='punch'&&p.phase===3));
+        const material=exposed?this.warningMaterials.exposed:aglow?this.materials.ritual:baseMaterial;
+        renderer.draw(close&&p.mesh?.close?p.mesh.close:p.mesh,p.worldMatrix,hitMaterial||material);
       }
+      if(this.warnings?.length)this._drawWarnings(renderer);
       if(this.elite){
-        const ring=new Transform(new Vec3(this.position.x,(this.config.flying?this.position.y:0)+.05,this.position.z),new Vec3(0,time*.8,0),new Vec3(this.radius*3.4,1,this.radius*3.4));
+        const ring=new Transform(new Vec3(this.position.x,this.position.y+.05,this.position.z),new Vec3(0,time*.8,0),new Vec3(this.radius*3.4,1,this.radius*3.4));
         ring.updateMatrix();renderer.draw(renderer.meshes.torusLow,ring.matrix,contrast?.ritual||this.materials.ritual);
       }
       if(this.objectiveMarked){
-        const markerY=(this.config.flying?this.position.y:this.height)+.8+Math.sin(time*3+this.phase)*.12;
+        const markerY=this.position.y+(this.config.flying?0:this.height)+.8+Math.sin(time*3+this.phase)*.12;
         const marker=new Transform(new Vec3(this.position.x,markerY,this.position.z),new Vec3(Math.PI/2,time*1.4,0),new Vec3(this.radius*2.5,this.radius*2.5,this.radius*2.5));
         marker.updateMatrix();renderer.draw(renderer.meshes.torusLow,marker.matrix,contrast?.ritual||this.materials.ritual);
       }
@@ -1318,11 +1693,13 @@
         this.game.particles.spawn({position:this.position,velocity:new Vec3(randRange(-.2,.2),randRange(-.1,.2),randRange(-.2,.2)),color:this.color,size:this.type === 'grenade' ? .11 : .08,life:.3,gravity:0,drag:2,alpha:.7});
       }
       if(this.type==='grenade'){
-        if(this.position.y<=.12){this.position.y=.12;if(this.velocity.y<0){this.velocity.y=-this.velocity.y*.55;this.velocity.x*=.82;this.velocity.z*=.82;}}
+        const floor=(this.game.arena.floorHeight?.(this.position.x,this.position.z) ?? 0)+.12;
+        if(this.position.y<=floor){this.position.y=floor;if(this.velocity.y<0){this.velocity.y=-this.velocity.y*.55;this.velocity.x*=.82;this.velocity.z*=.82;}}
         const travel=_vA.copy(this.position).sub(this.previous),distance=travel.length();
         if(distance>.0001){
           const direction=travel.scale(1/distance);
-          const hit=this.game.arena.raycastWorld(this.previous,direction,distance+this.radius);
+          // La grenade rebondit déjà à son rayon de garde sur le plan incliné.
+          const hit=this.game.arena.raycastWorld(this.previous,direction,distance+this.radius,false);
           if(hit.hit){
             this.position.copy(this.previous).addScaled(direction,Math.max(0,hit.distance-this.radius*.5));
             if(this.bounces>0){
@@ -1372,7 +1749,7 @@
 
   class Pickup {
     constructor(game,type,position,amount=0){
-      this.game=game;this.type=type;this.position=position.clone();this.position.y=.35;this.amount=amount;
+      this.game=game;this.type=type;this.position=position.clone();this.position.y=(game.arena?.floorHeight?.(position.x,position.z) ?? 0)+.35;this.amount=amount;
       this.life=20;this.age=Math.random()*10;this.alive=true;
       const colors={health:0xd84949,armor:0x58aebe,ammo:0xd69a55,essence:0xb75a90};
       this.color=colors[type]||0xffffff;
@@ -1396,7 +1773,7 @@
       const bob=Math.sin(this.age*2.8)*.14;
       this.transform.position.set(this.position.x,this.position.y+bob,this.position.z);this.transform.rotation.set(time, time*1.5,0);this.transform.scale.set(.38,.38,.38);this.transform.updateMatrix();
       renderer.draw(this.type==='ammo'?renderer.meshes.cube:renderer.meshes.sphere8,this.transform.matrix,this.material);
-      this.ring.position.set(this.position.x,.045,this.position.z);this.ring.rotation.set(0,time,0);this.ring.scale.set(1.15,1.15,1.15);this.ring.updateMatrix();
+      this.ring.position.set(this.position.x,this.position.y-.305,this.position.z);this.ring.rotation.set(0,time,0);this.ring.scale.set(1.15,1.15,1.15);this.ring.updateMatrix();
       renderer.draw(renderer.meshes.torusLow,this.ring.matrix,this.material);
     }
   }

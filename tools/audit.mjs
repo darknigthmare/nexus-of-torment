@@ -39,6 +39,8 @@ const requiredFiles = [
   'tools/browser-bindings-audit.mjs', 'tools/browser-storage-audit.mjs', 'tools/browser-shell-audit.mjs',
   'docs/GAMEPLAY_POLISH_1.2.1.md',
   'src/game/story.js', 'src/game/progression.js',
+  'src/core/playtest.js', 'tools/browser-quarter.mjs', 'tools/quarter-smoke.mjs', 'tools/organic-smoke.mjs', 'tools/quarter-arenas-smoke.mjs', 'tools/volume-smoke.mjs', 'tools/spatial-smoke.mjs',
+  'src/game/quarter-arenas.js', 'src/game/quarter-art.js', 'src/game/quarter.js',
   'tools/story-data-smoke.mjs', 'tools/progression-contract-smoke.mjs', 'tools/story-gameplay-smoke.mjs', 'tools/browser-story-audit.mjs', 'docs/STORY_CANON.md',
   'tools/browser-story-storage-audit.mjs',
   'tools/browser-upgrade-storage-audit.mjs', 'docs/CONTENT_AUDIT_1.3.md',
@@ -215,6 +217,11 @@ if (releaseAudit) {
       const file = path.join(root, relative);
       return browserEvidence.storyEvidence?.[name] === relative && fs.existsSync(file) && fs.statSync(file).size > 0;
     }), 'Preuve locale : sept captures narratives présentes et référencées');
+    const qEvidence=['clavier-foreman','clavier-clock','tactile-foreman','tactile-clock','journal'];
+    expect(qEvidence.every(name=>fs.existsSync(path.join(root,'docs/screenshots/v1.6-'+name+'.png'))) &&
+      ['clavier','tactile'].every(device=>['rechargement et reprise hors ligne','victoire assistée et extraction','journal et gravures hors ligne'].every(label=>
+        browserChecks.some(result=>result.passed && result.name==='Quart fantôme · '+device+' · '+label))),
+      'Preuve locale : deux parcours du Quart et cinq captures');
     const samples = Array.isArray(performance.samples) ? performance.samples : [];
     const median = samples.length === 3 && samples.every(Number.isFinite)
       ? [...samples].sort((a, b) => a - b)[1] : 0;

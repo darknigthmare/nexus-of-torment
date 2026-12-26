@@ -1,5 +1,12 @@
 # Provenance des visuels originaux
 
+## Le Quart fantôme · 1.6.0
+
+- Quatre environnements géométriques propres au jeu dans [quarter-arenas.js](../src/game/quarter-arenas.js).
+- Quinze gravures vectorielles originales générées en code dans [quarter-art.js](../src/game/quarter-art.js). Quatre paysages, huit pièces du dossier, deux boss et le ruban de fin.
+- Treize modèles articulés par pivots dans [entities.js](../src/game/entities.js). Les volumes de combat sont traités séparément des pièces de rendu.
+- Les sons proviennent du graphe Web Audio local. Les transmissions de la version sont écrites. Aucun enregistrement de comédien ni échantillon tiers embarqué.
+
 ## Les veilleurs de fer · 1.5.0
 
 Les onze modèles de créatures, leurs mouvements, les six armes articulées, les arches et les potences sont des géométries procédurales originales du jeu. Les nouvelles ombres, la patine, les poussières et l’iris sont produits en temps réel à partir des données locales. La fiche de secteur réemploie les paysages de la planche `chapters.webp`. Cette édition conserve les huit planches et les quatre matières de la 1.4 sans ajout de ressources tierces. Aucun rendu de galerie n’est utilisé en remplacement du modèle en combat.

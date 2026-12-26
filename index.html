@@ -48,7 +48,7 @@
             </div>
 
             <div class="run-config-grid">
-              <label><span>Mode d’intervention</span><select id="mode"><option value="story" selected>Histoire — Les voix du Nœud</option><option value="campaign">Intervention sectorielle</option><option value="endless">Survie sans fin</option></select></label>
+              <label><span>Mode d’intervention</span><select id="mode"><option value="story" selected>Histoire — Les voix du Nœud</option><option value="quarter">Histoire — Le Quart fantôme</option><option value="campaign">Intervention sectorielle</option><option value="endless">Survie sans fin</option></select></label>
               <label><span>Secteur d’entrée</span><select id="sector"><option value="">Synchronisation…</option></select></label>
               <label><span>Niveau de brèche</span><select id="difficulty"><option value="containment">Confinement local</option><option value="unstable" selected>Brèche instable</option><option value="red">Liturgie rouge</option><option value="nexus">Nexus ouvert</option></select></label>
             </div>
@@ -132,7 +132,7 @@
         <div class="briefing-grid">
           <article><h3>01 · Briser la horde</h3><p>Les déplacements, le tir et la visée utilisent vos commandes indiquées ci-dessus. Les touches ZQSD / WASD sont actives par défaut. <kbd data-binding="reload">R</kbd> recharge, <kbd data-binding="melee">V</kbd> repousse au corps-à-corps et <kbd data-binding="ability">C</kbd> active votre doctrine.</p><p>Sur écran tactile : stick à gauche, glissement à droite pour regarder, boutons FEU et VISÉE. Le bouton ARME parcourt les armes possédées.</p></article>
           <article><h3>02 · Lire l’office</h3><p><b>Purge :</b> éliminez toutes les signatures. <b>Maintien :</b> restez dans le sceau lumineux puis éliminez les survivants. <b>Chasse :</b> neutralisez les cibles marquées puis nettoyez la zone.</p><p><b>Relais :</b> stabilisez les trois sceaux dans l’ordre. <b>Transport :</b> prenez le témoin avec Interagir, puis livrez-le au sceau ; la charge ralentit la marche. Le HUD indique la direction et la distance.</p></article>
-          <article><h3>03 · Préparer la suite</h3><p>Récupérez l’Essence au sol. Près d’une station, <kbd data-binding="interact">E</kbd> achète soins, munitions ou armes. Une greffe améliore chaque vague terminée ; les fragments du bilan achètent les améliorations permanentes du Codex.</p><p>Entre deux vagues : 20 secondes de préparation, ou <kbd data-binding="nextWave">Entrée / F</kbd> pour continuer. Boss aux offices 5 et 10. Après le dernier boss, rejoignez puis tenez le sceau d’extraction.</p></article>
+          <article><h3>03 · Préparer la suite</h3><p>Récupérez l’Essence au sol. Près d’une station, <kbd data-binding="interact">E</kbd> achète soins, munitions ou armes. Une greffe améliore chaque vague terminée ; les fragments du bilan achètent les améliorations permanentes du Codex.</p><p>Entre deux vagues : 20 secondes de préparation, ou <kbd data-binding="nextWave">Entrée / F</kbd> pour continuer. Boss aux offices 5 et 10, ou 6 et 12 pour le Quart fantôme. Sur les pointeuses, maintenez la commande d’interaction jusqu’au silence. Après le dernier boss, rejoignez puis tenez le sceau d’extraction.</p></article>
         </div>
         <p class="briefing-save"><b>Manette standard</b> · Stick gauche pour marcher, droit pour regarder. LT vise et RT tire. L3 court, R3 frappe, LB active la doctrine et RB lance une grenade. A saute, B interagit, X recharge et Y change d’arme. La croix parcourt les armes et sa flèche haute lance l’office. Menu met en pause. Dans les menus, naviguez à la croix, validez avec A, revenez avec B et faites défiler au stick droit.</p>
         <p class="briefing-save"><b>Histoire — Les voix du Nœud :</b> dix offices, du Sanctuaire à la Nef puis à l’Ossuaire. Les décisions après les offices 3 et 6 changent votre équipement et l’épilogue. Six archives facultatives sont à récupérer sur place avec Interagir : leur emplacement est indiqué dans le Journal, accessible en pause. Les autres modes restent indépendants.</p>
@@ -158,6 +158,8 @@
       <label><span>Taille du HUD</span><select id="hud-scale"><option value="0.85">Compacte</option><option value="1" selected>Normale</option><option value="1.15">Grande</option></select></label>
       <label><span>Intensité des secousses <b id="shake-intensity-value">100%</b></span><input id="shake-intensity" type="range" min="0" max="1" step="0.1" value="1"></label>
       <label class="toggle-row"><span>Balancement de caméra</span><input id="head-bob" type="checkbox" checked></label>
+      <label class="toggle-row"><span>Rayons volumétriques adaptatifs</span><input id="volumetric-light" type="checkbox"></label>
+      <label class="toggle-row"><span>Ambiance spatialisée</span><input id="spatial-audio" type="checkbox"></label>
       <label class="toggle-row"><span>Flashs réduits</span><input id="reduced-flashes" type="checkbox"></label>
       <label class="toggle-row"><span>Mouvements réduits</span><input id="reduced-motion" type="checkbox"></label>
       <label class="toggle-row"><span>Gore procédural</span><input id="gore" type="checkbox" checked></label>
@@ -190,6 +192,9 @@
   <script src="src/core/audio.js"></script>
   <script src="src/game/data.js"></script>
   <script src="src/game/story.js"></script>
+  <script src="src/game/quarter-arenas.js"></script>
+  <script src="src/game/quarter-art.js"></script>
+  <script src="src/game/quarter.js"></script>
   <script src="src/game/progression.js"></script>
   <script src="src/game/arena.js"></script>
   <script src="src/game/entities.js"></script>
@@ -198,5 +203,6 @@
   <script src="src/game/game.js"></script>
   <script src="src/main.js"></script>
   <script src="src/core/gamepad.js"></script>
+  <script src="src/core/playtest.js"></script>
 </body>
 </html>

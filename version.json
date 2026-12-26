@@ -1,9 +1,10 @@
 {
   "name": "Nexus of Torment",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "buildDate": "2026-12-26",
   "runtime": "WebGL2 + Web Audio",
   "dependencies": 0,
+  "quarter": {"sectors":4,"missions":12,"bosses":2,"archives":8,"objectives":3,"endings":1},
   "content": {
     "classes": 3,
     "weapons": 6,

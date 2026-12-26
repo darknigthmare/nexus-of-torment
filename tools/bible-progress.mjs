@@ -5,30 +5,70 @@ import vm from 'node:vm';
 const url = file => new URL('../' + file, import.meta.url);
 const read = file => readFileSync(url(file), 'utf8').replace(/\r\n?/g, '\n');
 const context = vm.createContext({window:{}});
-for (const name of ['data','story','progression']) {
-  vm.runInContext(read('src/game/' + name + '.js'), context);
+for (const name of ['core/math','core/engine','game/data','game/story','game/progression','game/entities','game/quarter-arenas','game/quarter-art','game/quarter']) {
+  vm.runInContext(read('src/' + name + '.js'), context, {filename:name});
 }
-const {Data:D, Story:S, Progression:P} = context.window.NT;
-const {version} = JSON.parse(read('version.json'));
+const {Data:D, Story:S, Progression:P, Quarter:Q, QuarterSectors:maps, QuarterBosses:machines, quarterArt} = context.window.NT;
+const {version,quarter} = JSON.parse(read('version.json'));
 const bible = read('docs/BIBLE_DU_JEU.md');
 assert.ok(bible.includes('Édition ' + version), 'Réviser la bible pour cette version.');
-const proposed = [...bible.matchAll(/^\| (Q\d\d) ·/gm)].map(match=>match[1]);
-assert.deepEqual(proposed, Array.from({length:12},(_,i)=>'Q'+String(i+1).padStart(2,'0')));
+const documented = [...bible.matchAll(/^\| (Q\d\d) · ([^|]+?) \|/gm)].map(([,id,title])=>id+' · '+title);
+assert.deepEqual(documented,Array.from(Q.missions,m=>m.id+' · '+m.title),'Titres du Quart à synchroniser');
 const keys = Object.keys;
 const bosses = Object.values(D.ENEMIES).filter(e=>e.boss);
-const targets = [
-  ['Secteurs',keys(D.SECTORS).length,3,7,'4 lieux, de la Chapelle au Cœur'],
-  ['Offices narratifs',S.MISSIONS.length,10,22,'Q01 à Q12'],
-  ['Boss distincts',bosses.length,2,4,'Contremaître de fonte et Pointeuse'],
-  ['Archives physiques',S.ARCHIVES.length,6,14,'Deux pièces par nouveau secteur'],
-  ['Armes',keys(D.WEAPONS).length,6,9,'Scie, lance-grenades et Lunette d’écho'],
-  ['Objectifs hors boss et sortie',new Set(S.MISSIONS.map(m=>m.objective.type).filter(t=>t!=='boss')).size,5,8,'Rupture sélective, Dérivation et Contretemps']
-];
-const totals = targets.map(([name,actual,base,goal,next])=>{
-  assert.ok(actual>=base && actual<=goal, 'Cible à revoir pour ' + name);
-  return '| '+[name,actual+' / '+base,actual+' / '+goal,(100*actual/goal).toFixed(1).replace('.',',')+' %',goal-actual,next].join(' | ')+' |';
+const actions = new Set(S.MISSIONS.map(m=>m.objective.type).filter(type=>type!=='boss'));
+const additions = new Set(Q.missions.map(m=>m.type).filter(type=>type!=='boss'&&!actions.has(type)));
+assert.deepEqual([...additions].sort(),['counter','divert','rupture']);
+const bossIds = [];
+for(const [index,m] of Q.missions.entries()){
+  assert.equal(m.id,'Q'+String(index+1).padStart(2,'0'));
+  assert.ok(m.speaker&&m.text&&maps[m.sectorId]);
+  assert.equal(m.sectorId,Q.sectorFor(index+1));
+  if(m.type==='boss')bossIds.push(Q.bossType(index+1));
+}
+assert.deepEqual(bossIds,keys(machines));
+assert.ok(Object.values(machines).every(m=>m.boss&&!D.ENEMIES[m.id]&&bible.includes(m.name)));
+for(const [id,sector] of Object.entries(maps)){
+  assert.ok(!D.SECTORS[id]&&bible.includes(sector.name));
+  assert.equal(typeof sector.build,'function');
+  assert.equal(Q.missions.filter(m=>m.sectorId===id).length,3);
+  assert.equal(Q.archives.filter(a=>a.sectorId===id).length,2);
+  assert.equal(sector.points.archives.length,2);
+}
+for(const entry of [...Q.archives,Q.ending])assert.ok(entry.text&&bible.includes(entry.title),entry.title);
+const quarterCounts = {
+  sectors:keys(maps).length, missions:Q.missions.length, bosses:bossIds.length,
+  archives:Q.archives.length, objectives:additions.size, endings:Q.ending?.id?1:0
+};
+assert.deepEqual(quarterCounts,quarter,'Synchroniser version.json et les registres du Quart');
+const plates = [...keys(maps),...bossIds,...Q.archives.map(a=>a.id),Q.ending.id];
+assert.equal(new Set(plates).size,15);
+const drawings = plates.map(id=>{
+  const svg=quarterArt(id);
+  assert.match(svg,/^<svg [^>]+viewBox="0 0 640 360"[^>]*>.*<path .*<\/svg>$/s,id);
+  assert.doesNotMatch(svg,/NaN|undefined|<script|<image|Infinity/,id);
+  return svg;
 });
-const css = read('styles.css'), sw = read('sw.js');
+assert.equal(new Set(drawings).size,plates.length,'Gravures dupliquées');
+const targets = [
+  ['Secteurs',keys(D.SECTORS).length,quarterCounts.sectors,7],
+  ['Offices narratifs',S.MISSIONS.length,quarterCounts.missions,22],
+  ['Boss distincts',bosses.length,quarterCounts.bosses,4],
+  ['Archives physiques',S.ARCHIVES.length,quarterCounts.archives,14],
+  ['Épilogues',keys(S.ENDINGS).length,quarterCounts.endings,4],
+  ['Objectifs hors boss et sortie',actions.size,quarterCounts.objectives,8],
+  ['Armes partagées',keys(D.WEAPONS).length,0,9]
+];
+const totals = targets.map(([name,base,added,goal])=>{
+  const actual=base+added;
+  assert.ok(actual<=goal, 'Cible à revoir pour ' + name);
+  return '| '+[name,base,added,actual+' / '+goal,(100*actual/goal).toFixed(1).replace('.',',')+' %',goal-actual].join(' | ')+' |';
+});
+const css = read('styles.css'), sw = read('sw.js'), html=read('index.html');
+for(const id of ['quarter','quarter-arenas','quarter-art']){
+  const file='src/game/'+id+'.js';
+  assert.ok(html.includes('src="'+file+'"')&&sw.includes("'./"+file+"'"),'Chargement et précache de '+file);
+}
 const groups = [
   ['faces',keys(D.CLASSES).length + 3,'Doctrines et interlocuteurs'],
   ['bestiary',keys(D.ENEMIES).length + 1,'Castes et polyèdre'],
@@ -61,25 +101,35 @@ const result = `# État de production · Nexus of Torment ${version}
 
 ## Ce que couvre le jeu
 
-**Les voix du Nœud** possède sa campagne entière. **Le quart fantôme** reste une proposition de la section 8 de la bible. Les pourcentages comparent les unités présentes dans les registres du jeu aux cibles des deux campagnes réunies. Ces ratios mesurent le volume de contenu, sans estimer les coûts, le temps restant ni une certification commerciale.
+**Les voix du Nœud** et **Le Quart fantôme** sont deux campagnes jouables. Le tableau distingue le socle initial et les ajouts du Quart. Les six armes disponibles se partagent entre les deux parcours. La Scie de dépose, le Lance-grenades de confinement et la Lunette d’écho restent à l’étude. Les ratios comparent les registres aux cibles de la bible. Ils ne mesurent ni la durée des parties ni la qualité commerciale.
 
-| Famille | Présent / cible initiale | Présent / cible élargie | Couverture élargie | Écart | À produire pour la suite |
+| Famille | Socle initial | Ajouts du Quart | Total / cible | Couverture | Écart |
 |---|---:|---:|---:|---:|---|
 ${totals.join('\n')}
 
-Les ${bosses.length} boss font partie des ${keys(D.ENEMIES).length} castes. Les mêmes offices rejoués en ${keys(D.DIFFICULTIES).length} difficultés restent dix offices. Le mode sectoriel et la survie prolongent la boucle sans créer de chapitre narratif.
+Les ${bosses.length+bossIds.length} boss font partie des ${keys(D.ENEMIES).length+bossIds.length} castes. Rejouer les offices dans les ${keys(D.DIFFICULTIES).length} difficultés ne change pas leur nombre. Les quatre modes réunissent deux histoires, l’intervention sectorielle et la survie sans fin.
 
-## Réalisation de la 1.5
+## Du premier pointage à l’extraction
 
-Les ${keys(D.ENEMIES).length} silhouettes de combat et les ${keys(D.WEAPONS).length} armes de vue ont été reconstruites en 3D. Les ${keys(D.SECTORS).length} secteurs disposent chacun d’une architecture et d’une implantation lumineuse propres. Ces refontes conservent les mêmes identifiants de sauvegarde. Le directeur dispose de ${D.WAVE_MODIFIERS.length - 1} anomalies en plus de Standard, dont Veille, Répons et Pénitence. La navigation à la manette couvre l’entrée, les menus et le combat. Le contrôle automatisé utilise une manette simulée.
+| Secteur du Quart | Offices | Pièces | Dernier office du secteur |
+|---|---|---|---|
+${Object.values(maps).map(sector=>{
+  const missions=Q.missions.filter(m=>m.sectorId===sector.id);
+  const archives=Q.archives.filter(a=>a.sectorId===sector.id);
+  return '| '+[sector.name,missions[0].id+' à '+missions.at(-1).id,archives.map(a=>a.title).join(' · '),missions.at(-1).title].join(' | ')+' |';
+}).join('\n')}
 
-Le détail des essais se trouve dans [le rapport](QA_REPORT.md). La validation sur appareil mobile, avec une manette physique et par des joueurs découvrant la campagne reste ouverte.
+La Rupture sélective, la Dérivation et le Contretemps s’ajoutent aux cinq gestes de la première campagne. Les boss du Quart disposent de trois phases chacun. Le levier et la console prolongent l’ouverture des points faibles. Le joueur peut aussi gagner au tir seul.
+
+Les ${plates.length} [gravures SVG originales](../src/game/quarter-art.js) représentent ${keys(maps).length} secteurs, ${bossIds.length} boss, ${Q.archives.length} archives et l’épilogue **${Q.ending.title}**. Le générateur vérifie les titres, le rattachement des offices aux cartes, les entrées de version.json, le caractère distinct des SVG et l’inscription des scripts dans le précache. Le rendu de proximité utilise des pièces articulées et deux niveaux de détail. Les effets existants sont spatialisés et les transmissions restent écrites.
+
+Le [rapport de QA](QA_REPORT.md) précise les scénarios exécutés. La validation sur téléphone physique, avec une manette réelle, au casque et par des joueurs découvrant la campagne reste ouverte.
 
 ## De la version 1.3 à la version ${version}
 
 La 1.3 avait déjà les trois modes, ${S.CHOICES.length} décisions et ${keys(S.ENDINGS).length} fins. Les deux variantes mixtes partagent une entrée. La 1.4 a ajouté les planches et les matières suivantes. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
 
-| Nouveaux supports | Cases ou matières | Octets WebP |
+| Supports WebP de la 1.4 | Cases ou matières | Octets WebP |
 |---|---:|---:|
 ${art.join('\n')}
 
@@ -87,13 +137,15 @@ ${art.join('\n')}
 
 ## Progression personnelle
 
-Ouvrir **Codex & greffes**, puis **Accomplissements**. Le pourcentage principal dépend des ${P.ACHIEVEMENTS.length} accomplissements. Les six jauges détaillent séparément le plus haut office atteint, les pièces, les issues, les castes abattues, les doctrines ayant réussi une extraction et le cap des vingt offices terminés en Sans fin. Un portrait de boss visible ne compte pas comme un boss vaincu. La jauge de campagne peut atteindre 10 avant l’extraction. L’épilogue confirme la sortie.
+Ouvrir **Codex & greffes**, puis **Accomplissements** pour consulter les ${P.ACHIEVEMENTS.length} accomplissements du socle initial. Les six jauges détaillent séparément le plus haut office atteint, les pièces, les issues, les castes abattues, les doctrines ayant réussi une extraction et le cap des vingt offices terminés en Sans fin.
+
+L’onglet **Quart fantôme** indique séparément le plus haut des ${Q.missions.length} offices atteints, les ${Q.archives.length} pièces retrouvées et l’état du ruban. Atteindre Q12 ouvre la dernière transmission. Seule l’extraction déverrouille le dénouement.
 
 ## Prochaines décisions
 
-1. Observer des parties sans assistance au premier boss, puis pendant le transport. Relever les réserves, les achats, les causes de décès et les erreurs de lecture de la borne.
-2. Tester Q02 dans la Chapelle. La gaine doit indiquer la fixation active sans texte. Une erreur laisse une deuxième tentative sans munitions obligatoires.
-3. Vérifier la lisibilité et la stabilité sur téléphone physique, puis étudier le doublage des trois voix avec sous-titres synchronisés.
+1. Observer des premières parties en Q02 puis Q08 avec l’audio coupé. Repérer l’indice qui fait reconnaître la bonne conduite et le quatrième temps.
+2. Mesurer la marge d’esquive en Q06 et Q12 sur téléphone et avec une manette physique. Comparer les tentatives avec et sans usage des machines.
+3. Essayer les trois concepts d’armes avant de fixer leur prix et leur mode d’accès dans les six emplacements disponibles.
 
 ## Reproduire les chiffres
 
@@ -101,4 +153,4 @@ Lancer **npm run progress** après une modification des registres, des images ou
 `;
 if (process.argv.includes('--check')) assert.equal(read('docs/PROGRESSION.md'),result,'Relancer npm run progress');
 else writeFileSync(url('docs/PROGRESSION.md'),result);
-console.log(totals.join('\n'), '\nPlanches :',slots,'cases et 4 matières,',bytes,'octets.');
+console.log(totals.join('\n'), '\n',slots,'cases WebP et 4 matières,',bytes,'octets.',plates.length,'gravures SVG distinctes.');

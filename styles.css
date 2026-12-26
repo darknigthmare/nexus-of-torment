@@ -650,6 +650,11 @@ body.gamepad-mode :focus { outline:3px solid #ffdfa2; outline-offset:3px; }
 #start-button { margin-top:auto; background:linear-gradient(110deg,#8b1f29,#c53832 68%,#9f2b27); border-top:1px solid #ff8061; }
 #start-button small { opacity:.9; }
 #sector-plate .art { margin-bottom:10px; }
+#sector-plate svg,.codex-card svg,#epilogue svg,.epilogue svg { width:100%; height:auto; display:block; max-height:220px; margin:0 auto 10px; }
+#sector-plate svg { max-height:125px; }
+.codex-card .journal-entry svg { max-height:185px; }
+.codex-card + .codex-card { margin-top:10px; }
+.codex-grid .codex-card { margin:0; }
 #sector-intel { color:#e1d5cc; font-size:12px; line-height:1.55; margin:0 0 14px; }
 .dossier-tally { display:flex; align-items:center; justify-content:space-between; gap:4px; padding-block:11px; margin-bottom:16px; border-block:1px solid var(--line); }
 .dossier-tally div { display:grid; gap:4px; text-transform:uppercase; font-size:9px; font-weight:700; letter-spacing:.07em; color:#c6b6ad; }
@@ -721,4 +726,13 @@ body.gamepad-mode :focus { outline:3px solid #ffdfa2; outline-offset:3px; }
 @media (orientation:landscape) and (max-height:520px) {
   .mag-track { display:none; }
   .toast-stack { width:min(238px,34vw); top:61%; right:12px; }
+  body.touch-mode.game-active .hud-top-center {
+    top:calc(16px + var(--safe-top)); left:calc(39vw + var(--safe-left));
+    width:min(24vw,210px); transform:translateX(-50%);
+  }
+  body.touch-mode.game-active .boss-name { font-size:10px; letter-spacing:.09em; line-height:1.2; text-wrap:balance; }
+  body.touch-mode.game-active .hud-top-left { max-width:32vw; }
+  body.touch-mode.game-active .wave-objective { font-size:10px; }
+  body.touch-mode.game-active .touch-actions-secondary { width:min(340px,43vw); }
+  body.touch-mode.game-active .subtitle { width:max(28vw,calc(100vw - 460px)); left:134px; }
 }

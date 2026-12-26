@@ -1,33 +1,43 @@
-# État de production · Nexus of Torment 1.5.0
+# État de production · Nexus of Torment 1.6.0
 
 [Lire la bible du jeu](BIBLE_DU_JEU.md) · [Voir la QA](QA_REPORT.md) · [Consulter les créations originales](ASSET_PROVENANCE.md)
 
 ## Ce que couvre le jeu
 
-**Les voix du Nœud** possède sa campagne entière. **Le quart fantôme** reste une proposition de la section 8 de la bible. Les pourcentages comparent les unités présentes dans les registres du jeu aux cibles des deux campagnes réunies. Ces ratios mesurent le volume de contenu, sans estimer les coûts, le temps restant ni une certification commerciale.
+**Les voix du Nœud** et **Le Quart fantôme** sont deux campagnes jouables. Le tableau distingue le socle initial et les ajouts du Quart. Les six armes disponibles se partagent entre les deux parcours. La Scie de dépose, le Lance-grenades de confinement et la Lunette d’écho restent à l’étude. Les ratios comparent les registres aux cibles de la bible. Ils ne mesurent ni la durée des parties ni la qualité commerciale.
 
-| Famille | Présent / cible initiale | Présent / cible élargie | Couverture élargie | Écart | À produire pour la suite |
+| Famille | Socle initial | Ajouts du Quart | Total / cible | Couverture | Écart |
 |---|---:|---:|---:|---:|---|
-| Secteurs | 3 / 3 | 3 / 7 | 42,9 % | 4 | 4 lieux, de la Chapelle au Cœur |
-| Offices narratifs | 10 / 10 | 10 / 22 | 45,5 % | 12 | Q01 à Q12 |
-| Boss distincts | 2 / 2 | 2 / 4 | 50,0 % | 2 | Contremaître de fonte et Pointeuse |
-| Archives physiques | 6 / 6 | 6 / 14 | 42,9 % | 8 | Deux pièces par nouveau secteur |
-| Armes | 6 / 6 | 6 / 9 | 66,7 % | 3 | Scie, lance-grenades et Lunette d’écho |
-| Objectifs hors boss et sortie | 5 / 5 | 5 / 8 | 62,5 % | 3 | Rupture sélective, Dérivation et Contretemps |
+| Secteurs | 3 | 4 | 7 / 7 | 100,0 % | 0 |
+| Offices narratifs | 10 | 12 | 22 / 22 | 100,0 % | 0 |
+| Boss distincts | 2 | 2 | 4 / 4 | 100,0 % | 0 |
+| Archives physiques | 6 | 8 | 14 / 14 | 100,0 % | 0 |
+| Épilogues | 3 | 1 | 4 / 4 | 100,0 % | 0 |
+| Objectifs hors boss et sortie | 5 | 3 | 8 / 8 | 100,0 % | 0 |
+| Armes partagées | 6 | 0 | 6 / 9 | 66,7 % | 3 |
 
-Les 2 boss font partie des 11 castes. Les mêmes offices rejoués en 4 difficultés restent dix offices. Le mode sectoriel et la survie prolongent la boucle sans créer de chapitre narratif.
+Les 4 boss font partie des 13 castes. Rejouer les offices dans les 4 difficultés ne change pas leur nombre. Les quatre modes réunissent deux histoires, l’intervention sectorielle et la survie sans fin.
 
-## Réalisation de la 1.5
+## Du premier pointage à l’extraction
 
-Les 11 silhouettes de combat et les 6 armes de vue ont été reconstruites en 3D. Les 3 secteurs disposent chacun d’une architecture et d’une implantation lumineuse propres. Ces refontes conservent les mêmes identifiants de sauvegarde. Le directeur dispose de 9 anomalies en plus de Standard, dont Veille, Répons et Pénitence. La navigation à la manette couvre l’entrée, les menus et le combat. Le contrôle automatisé utilise une manette simulée.
+| Secteur du Quart | Offices | Pièces | Dernier office du secteur |
+|---|---|---|---|
+| Chapelle de Chair | Q01 à Q03 | Gant de pointage · Avenant de nuit | En service détaché |
+| Atelier du Supplice | Q04 à Q06 | Gabarit de pesée · Bon de rebut | Le chef de ligne |
+| Galerie des Crochets | Q07 à Q09 | Sangle à quatre nœuds · Registre des retards | Consigne à vide |
+| Cœur du Nexus | Q10 à Q12 | Ruban rabouté · Bordereau de transfert | Fin de validité |
 
-Le détail des essais se trouve dans [le rapport](QA_REPORT.md). La validation sur appareil mobile, avec une manette physique et par des joueurs découvrant la campagne reste ouverte.
+La Rupture sélective, la Dérivation et le Contretemps s’ajoutent aux cinq gestes de la première campagne. Les boss du Quart disposent de trois phases chacun. Le levier et la console prolongent l’ouverture des points faibles. Le joueur peut aussi gagner au tir seul.
 
-## De la version 1.3 à la version 1.5.0
+Les 15 [gravures SVG originales](../src/game/quarter-art.js) représentent 4 secteurs, 2 boss, 8 archives et l’épilogue **Solde de tout compte**. Le générateur vérifie les titres, le rattachement des offices aux cartes, les entrées de version.json, le caractère distinct des SVG et l’inscription des scripts dans le précache. Le rendu de proximité utilise des pièces articulées et deux niveaux de détail. Les effets existants sont spatialisés et les transmissions restent écrites.
+
+Le [rapport de QA](QA_REPORT.md) précise les scénarios exécutés. La validation sur téléphone physique, avec une manette réelle, au casque et par des joueurs découvrant la campagne reste ouverte.
+
+## De la version 1.3 à la version 1.6.0
 
 La 1.3 avait déjà les trois modes, 2 décisions et 3 fins. Les deux variantes mixtes partagent une entrée. La 1.4 a ajouté les planches et les matières suivantes. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
 
-| Nouveaux supports | Cases ou matières | Octets WebP |
+| Supports WebP de la 1.4 | Cases ou matières | Octets WebP |
 |---|---:|---:|
 | [Doctrines et interlocuteurs](../assets/faces.webp) | 6 | 222566 |
 | [Castes et polyèdre](../assets/bestiary.webp) | 12 | 308366 |
@@ -46,13 +56,15 @@ La 1.3 avait déjà les trois modes, 2 décisions et 3 fins. Les deux variantes 
 
 ## Progression personnelle
 
-Ouvrir **Codex & greffes**, puis **Accomplissements**. Le pourcentage principal dépend des 20 accomplissements. Les six jauges détaillent séparément le plus haut office atteint, les pièces, les issues, les castes abattues, les doctrines ayant réussi une extraction et le cap des vingt offices terminés en Sans fin. Un portrait de boss visible ne compte pas comme un boss vaincu. La jauge de campagne peut atteindre 10 avant l’extraction. L’épilogue confirme la sortie.
+Ouvrir **Codex & greffes**, puis **Accomplissements** pour consulter les 20 accomplissements du socle initial. Les six jauges détaillent séparément le plus haut office atteint, les pièces, les issues, les castes abattues, les doctrines ayant réussi une extraction et le cap des vingt offices terminés en Sans fin.
+
+L’onglet **Quart fantôme** indique séparément le plus haut des 12 offices atteints, les 8 pièces retrouvées et l’état du ruban. Atteindre Q12 ouvre la dernière transmission. Seule l’extraction déverrouille le dénouement.
 
 ## Prochaines décisions
 
-1. Observer des parties sans assistance au premier boss, puis pendant le transport. Relever les réserves, les achats, les causes de décès et les erreurs de lecture de la borne.
-2. Tester Q02 dans la Chapelle. La gaine doit indiquer la fixation active sans texte. Une erreur laisse une deuxième tentative sans munitions obligatoires.
-3. Vérifier la lisibilité et la stabilité sur téléphone physique, puis étudier le doublage des trois voix avec sous-titres synchronisés.
+1. Observer des premières parties en Q02 puis Q08 avec l’audio coupé. Repérer l’indice qui fait reconnaître la bonne conduite et le quatrième temps.
+2. Mesurer la marge d’esquive en Q06 et Q12 sur téléphone et avec une manette physique. Comparer les tentatives avec et sans usage des machines.
+3. Essayer les trois concepts d’armes avant de fixer leur prix et leur mode d’accès dans les six emplacements disponibles.
 
 ## Reproduire les chiffres
 

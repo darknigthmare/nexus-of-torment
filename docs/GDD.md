@@ -1,8 +1,8 @@
 # Game Design Document — Nexus of Torment
 
-**Version 1.5.0 · Liturgie nerveuse**
+**Version 1.6.0 · Liturgie nerveuse**
 
-La [bible du jeu](BIBLE_DU_JEU.md) détaille les chapitres, les personnages, les choix et la direction artistique. Le [suivi des contenus](PROGRESSION.md) distingue les éléments jouables de la proposition de deuxième campagne.
+La [bible du jeu](BIBLE_DU_JEU.md) détaille les chapitres, les personnages, les choix et la direction artistique. Le [suivi des contenus](PROGRESSION.md) détaille les deux campagnes et les équipements envisagés.
 
 **Genre :** FPS 3D / horde survival horror / progression roguelite  
 **Mode :** solo  
@@ -25,9 +25,10 @@ La violence est stylisée et procédurale. Le jeu privilégie l’identité des 
 
 ### 2.1 Déploiement
 
-Le joueur choisit une doctrine, une difficulté et l’un des trois modes :
+Le joueur choisit une doctrine, une difficulté et l’un des quatre modes.
 
 - **Histoire — Les voix du Nœud** : dix offices dans trois secteurs successifs, deux décisions aux contreparties explicites, six archives facultatives et trois épilogues ;
+- **Histoire — Le Quart fantôme** suit la trace d’heures volées. Douze offices, quatre arènes, huit pièces et deux combats de certification. Voir [la partition complète](BIBLE_DU_JEU.md).
 - **Intervention sectorielle** : dix vagues dans le secteur choisi, deux offices de boss, extraction et victoire ;
 - **Survie sans fin** : progression sans extraction finale.
 
@@ -72,7 +73,7 @@ Un boss apparaît toutes les cinq vagues :
 - vagues 5, 15, 25… : **Gardien du Seuil** ;
 - vagues 10, 20, 30… : **Archidiacre des Nerfs**.
 
-En campagne, la mort de l’Archidiacre à la vague 10 ouvre un sceau d’extraction. Le joueur doit le maintenir pendant 3,2 secondes pour obtenir la victoire. Depuis l’écran de victoire, il peut prolonger la tentative en survie sans fin ; les valeurs continuent alors d’augmenter avec un scaling contrôlé.
+Dans Les voix du Nœud et en intervention, la mort de l’Archidiacre à la vague 10 ouvre un sceau d’extraction. Le joueur doit le maintenir pendant 3,2 secondes pour obtenir la victoire. Depuis l’écran de victoire, il peut prolonger la tentative en survie sans fin ; les valeurs continuent alors d’augmenter avec un scaling contrôlé. Dans le Quart fantôme, la Pointeuse ouvre la sortie au douzième office.
 
 ### 2.6 Fin de tentative
 
@@ -250,8 +251,12 @@ Les achats utilisent l’Essence de la tentative et ne sont pas persistants.
 | Sanctuaire de Fer | Cour de confinement autour d’un autel mécanique | Encerclement et alternance courte/moyenne portée |
 | Nef des Sutures | Axe long, piliers-côtes et couvertures latérales | Tirs croisés et progression longitudinale |
 | Ossuaire des Crochets | Anneau funéraire et croisements centraux | Fermeture des lignes de fuite et attaques convergentes |
+| Chapelle de Chair | Autels et galeries de service | Rupture sélective et chasse |
+| Atelier du Supplice | Convoyeur et presse | Dérivation et Contremaître |
+| Galerie des Crochets | Paliers et rampe | Transport puis deux contretemps |
+| Cœur du Nexus | Anneaux et accès radial | Relais, Pointeuse et extraction |
 
-Chaque secteur instancie ses propres limites, géométries, colliders, couvertures, piliers, stations, points d’apparition, position de départ et ancrages de maintien/extraction. Le directeur conserve les mêmes contrats de données entre les trois espaces.
+Chaque secteur instancie ses propres limites, géométries, colliders, couvertures, piliers, stations, points d’apparition, position de départ et ancrages de maintien/extraction. Le directeur conserve les mêmes contrats de données entre les sept espaces.
 
 ## 8. Progression roguelite
 

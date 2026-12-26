@@ -65,18 +65,15 @@ Cette édition retravaille les trois arènes, les onze silhouettes ennemies et l
 - Regroupement des éléments fixes de chaque arène par matériau.
 - [Bible du jeu](BIBLE_DU_JEU.md) et [état de production reproductible](PROGRESSION.md).
 
-La section 8 de la bible développe les axes suivants en une proposition de douze offices, **Le quart fantôme**. Son premier essai recommandé est Q02, pour évaluer la lecture des gaines en combat.
+### 1.6.0 — Le Quart fantôme
 
-Les axes ci-dessous restent des extensions possibles, pas du contenu annoncé comme livré.
+La deuxième campagne est jouable depuis le menu. Les [comptes de la bible](PROGRESSION.md) distinguent le contenu livré des trois armes envisagées.
 
-## Axe 1 — Secteurs supplémentaires
+## Axe 1 — Vérifications sur appareils
 
-- **Chapelle de Chair** : nef étroite, autels destructibles et voies latérales.
-- **Atelier du Supplice** : convoyeurs, presses et machines réactivables.
-- **Galerie des Crochets** : verticalité, plateformes et zones de suspension.
-- **Cœur du Nexus** : géométrie instable et boss final inédit.
+Observer Q02 sans expliquer les gaines. Faire reprendre Q07 hors ligne avec une sauvegarde antérieure, puis faire terminer le contretemps sans audio. Confronter les décisions des joueurs aux [mesures de leur session](ESSAIS_APPAREILS.md). La lisibilité sur appareil et le réglage de la difficulté doivent précéder l’ajout de nouveaux secteurs.
 
-Chaque futur secteur devra conserver les contrats de stations, points d’apparition, positions sûres et ancrages d’objectif déjà utilisés par les trois secteurs 1.2.
+Les autres axes restent des extensions possibles.
 
 ## Axe 2 — Variantes d’objectifs
 

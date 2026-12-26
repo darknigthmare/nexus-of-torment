@@ -386,6 +386,10 @@
         if(hit.hit)hits.push({enemy,distance:hit.distance,zone:hit.zone});
       }
       hits.sort((a,b)=>a.distance-b.distance);
+      if(this.game.modeId==='quarter'){
+        const position=NT.Quarter.hit(this.game,origin,direction,hits[0]?.distance??maxDistance);
+        if(position)return {hit:true,damage:0,position};
+      }
       const maxTargets=1+config.penetration+this.player.modifiers.penetration;
       let damageDone=0,hitAny=false,lastPosition=null;
       for(let index=0;index<Math.min(maxTargets,hits.length);index++){
@@ -438,6 +442,10 @@
       this.game.audio.melee?.();
       cameraBasis(this.game.camera.yaw,this.game.camera.pitch,this.aimForward,this.aimRight,this.aimUp);
       const origin=this.game.camera.position.clone();
+      if(this.game.modeId==='quarter'){
+        const block=this.game.arena.raycastWorld(origin,this.aimForward,2.65);
+        if(NT.Quarter.hit(this.game,origin,this.aimForward,block.hit?block.distance:2.65,true))return true;
+      }
       let target=null,best=2.65;
       for(const enemy of this.game.enemies){
         if(!enemy.alive||enemy.spawnTimer>.65)continue;

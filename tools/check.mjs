@@ -10,6 +10,7 @@ const files = [
   'src/core/audio.js',
   'src/game/data.js',
   'src/game/story.js',
+  'src/game/quarter-arenas.js', 'src/game/quarter-art.js', 'src/game/quarter.js',
   'src/game/progression.js',
   'src/game/arena.js',
   'src/game/entities.js',
@@ -17,7 +18,8 @@ const files = [
   'src/game/ui.js',
   'src/game/game.js',
   'src/main.js',
-  'src/core/gamepad.js'
+  'src/core/gamepad.js',
+  'src/core/playtest.js'
 ];
 let failed = false;
 for (const relative of files) {

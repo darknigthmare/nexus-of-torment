@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "product": "NEXUS OF TORMENT — Liturgie nerveuse",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "target": "local-build",
   "scope": "complete",
-  "executedAt": "2026-12-26T07:32:55.082Z",
-  "url": "http://127.0.0.1:60619/",
+  "executedAt": "2026-12-26T08:28:21.950Z",
+  "url": "http://127.0.0.1:60620/",
   "browser": {
     "engine": "Chromium",
     "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -44,7 +44,7 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.31827536283684316,
+        "cameraYaw": -0.31490716368078747,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
@@ -57,12 +57,12 @@
       }
     },
     {
-      "name": "Menu complet: 3 classes, 4 difficultés, 3 modes, 3 secteurs",
+      "name": "Menu complet: 3 classes, 4 difficultés, 4 modes, 3 secteurs",
       "passed": true,
       "details": {
         "classes": 3,
         "difficulties": 4,
-        "modes": 3,
+        "modes": 4,
         "sectors": 3,
         "lang": "fr",
         "title": "NEXUS OF TORMENT"
@@ -74,7 +74,7 @@
       "details": {
         "classes": 3,
         "difficulties": 4,
-        "modes": 3,
+        "modes": 4,
         "sectors": 3,
         "lang": "fr",
         "title": "NEXUS OF TORMENT"
@@ -430,9 +430,9 @@
         "buffer": "1280x720",
         "fallbackHidden": true,
         "drawCalls": 58,
-        "triangles": 27662,
-        "enemies": 4,
-        "queued": 7
+        "triangles": 26516,
+        "enemies": 2,
+        "queued": 9
       }
     },
     {
@@ -451,9 +451,9 @@
         "buffer": "1280x720",
         "fallbackHidden": true,
         "drawCalls": 58,
-        "triangles": 27662,
-        "enemies": 4,
-        "queued": 7
+        "triangles": 26516,
+        "enemies": 2,
+        "queued": 9
       }
     },
     {
@@ -464,11 +464,11 @@
       "name": "Cadence jouable à 1280x720 sur trois échantillons",
       "passed": true,
       "details": {
-        "median": 31.6,
+        "median": 40.7,
         "samples": [
-          33.7,
-          31.6,
-          31
+          41.2,
+          40.7,
+          34.7
         ],
         "thresholds": {
           "median": 30,
@@ -507,8 +507,8 @@
       "details": {
         "state": "playing",
         "wave": 1,
-        "distance": 0.6480218064530909,
-        "forward": 0.6480218064530909
+        "distance": 0.7291384641983676,
+        "forward": 0.7291384641983676
       }
     },
     {
@@ -628,7 +628,7 @@
         "alive": 46,
         "boss": "archdeacon",
         "lamps": 10,
-        "instances": 299,
+        "instances": 313,
         "batches": 53,
         "draws": 135,
         "error": 0,
@@ -794,10 +794,10 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 48,
-        "triangles": 19004,
-        "enemies": 2,
-        "queued": 7
+        "drawCalls": 46,
+        "triangles": 18500,
+        "enemies": 0,
+        "queued": 9
       }
     },
     {
@@ -828,10 +828,10 @@
       "name": "Service worker et cache installés",
       "passed": true,
       "details": {
-        "scope": "http://127.0.0.1:60619/",
+        "scope": "http://127.0.0.1:60620/",
         "controlled": true,
         "caches": [
-          "nexus-of-torment-build-2249e364451222dd53dd7d057825099f970e546c0119a10ffe2a83baffc4fdb5"
+          "nexus-of-torment-build-c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54"
         ]
       }
     },
@@ -910,7 +910,7 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.3407458898389553,
+        "cameraYaw": -0.3326678128085237,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
@@ -1352,10 +1352,10 @@
         "renderScale": 1,
         "buffer": "682x1477",
         "fallbackHidden": true,
-        "drawCalls": 49,
-        "triangles": 22400,
-        "enemies": 0,
-        "queued": 12
+        "drawCalls": 58,
+        "triangles": 23666,
+        "enemies": 1,
+        "queued": 11
       }
     },
     {
@@ -1526,8 +1526,8 @@
         },
         "moved": {
           "state": "playing",
-          "z": 12.941601476339866,
-          "yaw": 0.08258252648019118,
+          "z": 12.978523799975887,
+          "yaw": 0.04155214807852457,
           "mag": 29
         }
       }
@@ -1545,6 +1545,259 @@
       "passed": true,
       "details": {
         "errors": []
+      }
+    },
+    {
+      "name": "Quart fantôme · clavier · chargement du secteur imposé",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · clavier · retour au sélecteur historique",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · clavier · Q1 · pièce 1",
+      "passed": true,
+      "details": "RECUEILLIR · Gant de pointage"
+    },
+    {
+      "name": "Quart fantôme · clavier · Q1 · pièce 2",
+      "passed": true,
+      "details": "RECUEILLIR · Avenant de nuit"
+    },
+    {
+      "name": "Quart fantôme · clavier · Q4 · pièce 1",
+      "passed": true,
+      "details": "RECUEILLIR · Gabarit de pesée"
+    },
+    {
+      "name": "Quart fantôme · clavier · Q4 · pièce 2",
+      "passed": true,
+      "details": "RECUEILLIR · Bon de rebut"
+    },
+    {
+      "name": "Quart fantôme · clavier · Q7 · pièce 1",
+      "passed": true,
+      "details": "RECUEILLIR · Sangle à quatre nœuds"
+    },
+    {
+      "name": "Quart fantôme · clavier · Q7 · pièce 2",
+      "passed": true,
+      "details": "RECUEILLIR · Registre des retards"
+    },
+    {
+      "name": "Quart fantôme · clavier · Q10 · pièce 1",
+      "passed": true,
+      "details": "RECUEILLIR · Ruban rabouté"
+    },
+    {
+      "name": "Quart fantôme · clavier · Q10 · pièce 2",
+      "passed": true,
+      "details": "RECUEILLIR · Bordereau de transfert"
+    },
+    {
+      "name": "Quart fantôme · clavier · huit pièces et reprise Q08",
+      "passed": true,
+      "details": {
+        "key": "gallery",
+        "wave": 8,
+        "count": 8
+      }
+    },
+    {
+      "name": "Quart fantôme · clavier · rechargement et reprise hors ligne",
+      "passed": true,
+      "details": {
+        "ok": true,
+        "wave": 8,
+        "id": "gallery",
+        "archives": true,
+        "controller": true
+      }
+    },
+    {
+      "name": "Quart fantôme · clavier · contretemps sans audio par maintien",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · clavier · boss Q6",
+      "passed": true,
+      "details": {
+        "id": "works",
+        "type": "foreman",
+        "gl": 0,
+        "field": 2
+      }
+    },
+    {
+      "name": "Quart fantôme · clavier · boss Q12",
+      "passed": true,
+      "details": {
+        "id": "heart",
+        "type": "clock",
+        "gl": 0,
+        "field": 2
+      }
+    },
+    {
+      "name": "Quart fantôme · clavier · victoire assistée et extraction",
+      "passed": true,
+      "details": {
+        "state": "victory",
+        "closed": true,
+        "gl": 0,
+        "save": null
+      }
+    },
+    {
+      "name": "Quart fantôme · clavier · carnet local, jeu visible et victoire sans déclaration manuelle",
+      "passed": true,
+      "details": {
+        "intervals": 368,
+        "durationMs": 6585.1,
+        "meanFps": 55.88,
+        "p50Ms": 16.7,
+        "p95Ms": 33.3,
+        "maxMs": 83.4,
+        "over30FpsBudget": 10,
+        "over50Ms": 4,
+        "over100Ms": 0
+      }
+    },
+    {
+      "name": "Quart fantôme · clavier · export JSON local",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · clavier · journal et gravures hors ligne",
+      "passed": true,
+      "details": {
+        "plates": 13,
+        "text": true,
+        "width": 1280
+      }
+    },
+    {
+      "name": "Quart fantôme · tactile · chargement du secteur imposé",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · retour au sélecteur historique",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · Q1 · pièce 1",
+      "passed": true,
+      "details": "RECUEILLIR · Gant de pointage"
+    },
+    {
+      "name": "Quart fantôme · tactile · Q1 · pièce 2",
+      "passed": true,
+      "details": "RECUEILLIR · Avenant de nuit"
+    },
+    {
+      "name": "Quart fantôme · tactile · Q4 · pièce 1",
+      "passed": true,
+      "details": "RECUEILLIR · Gabarit de pesée"
+    },
+    {
+      "name": "Quart fantôme · tactile · Q4 · pièce 2",
+      "passed": true,
+      "details": "RECUEILLIR · Bon de rebut"
+    },
+    {
+      "name": "Quart fantôme · tactile · Q7 · pièce 1",
+      "passed": true,
+      "details": "RECUEILLIR · Sangle à quatre nœuds"
+    },
+    {
+      "name": "Quart fantôme · tactile · Q7 · pièce 2",
+      "passed": true,
+      "details": "RECUEILLIR · Registre des retards"
+    },
+    {
+      "name": "Quart fantôme · tactile · Q10 · pièce 1",
+      "passed": true,
+      "details": "RECUEILLIR · Ruban rabouté"
+    },
+    {
+      "name": "Quart fantôme · tactile · Q10 · pièce 2",
+      "passed": true,
+      "details": "RECUEILLIR · Bordereau de transfert"
+    },
+    {
+      "name": "Quart fantôme · tactile · huit pièces et reprise Q08",
+      "passed": true,
+      "details": {
+        "key": "gallery",
+        "wave": 8,
+        "count": 8
+      }
+    },
+    {
+      "name": "Quart fantôme · tactile · rechargement et reprise hors ligne",
+      "passed": true,
+      "details": {
+        "ok": true,
+        "wave": 8,
+        "id": "gallery",
+        "archives": true,
+        "controller": true
+      }
+    },
+    {
+      "name": "Quart fantôme · tactile · contretemps sans audio par maintien",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · boss Q6",
+      "passed": true,
+      "details": {
+        "id": "works",
+        "type": "foreman",
+        "gl": 0,
+        "field": 2
+      }
+    },
+    {
+      "name": "Quart fantôme · tactile · barre de vie dégagée Q6",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · boss Q12",
+      "passed": true,
+      "details": {
+        "id": "heart",
+        "type": "clock",
+        "gl": 0,
+        "field": 2
+      }
+    },
+    {
+      "name": "Quart fantôme · tactile · barre de vie dégagée Q12",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · victoire assistée et extraction",
+      "passed": true,
+      "details": {
+        "state": "victory",
+        "closed": true,
+        "gl": 0,
+        "save": null
+      }
+    },
+    {
+      "name": "Quart fantôme · tactile · carnet désactivé par défaut",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · journal et gravures hors ligne",
+      "passed": true,
+      "details": {
+        "plates": 13,
+        "text": true,
+        "width": 844
       }
     },
     {
@@ -1588,7 +1841,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-26.json",
-        "bytes": 2738
+        "bytes": 3051
       }
     },
     {
@@ -1642,8 +1895,8 @@
       "passed": true,
       "details": {
         "status": 200,
-        "files": 32,
-        "revision": "nexus-of-torment-build-2249e364451222dd53dd7d057825099f970e546c0119a10ffe2a83baffc4fdb5"
+        "files": 36,
+        "revision": "nexus-of-torment-build-c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54"
       }
     },
     {
@@ -1652,7 +1905,7 @@
       "details": {
         "alteredRequests": 1,
         "status": 503,
-        "cachedFiles": 30
+        "cachedFiles": 34
       }
     },
     {
@@ -1660,7 +1913,7 @@
       "passed": true,
       "details": {
         "status": 200,
-        "count": 32
+        "count": 36
       }
     },
     {
@@ -1730,7 +1983,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-26.json",
-        "bytes": 4740
+        "bytes": 5083
       }
     },
     {
@@ -1872,7 +2125,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60619/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:60620/assets/endings.webp\")"
         ]
       }
     },
@@ -1984,7 +2237,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60619/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:60620/assets/endings.webp\")"
         ]
       }
     },
@@ -2096,7 +2349,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60619/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:60620/assets/endings.webp\")"
         ]
       }
     },
@@ -2208,7 +2461,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60619/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:60620/assets/endings.webp\")"
         ]
       }
     },
@@ -2224,7 +2477,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60619/assets/chapters.webp\")"
+          "url(\"http://127.0.0.1:60620/assets/chapters.webp\")"
         ]
       }
     },
@@ -2236,7 +2489,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60619/assets/faces.webp\")"
+          "url(\"http://127.0.0.1:60620/assets/faces.webp\")"
         ]
       }
     },
@@ -2248,7 +2501,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60619/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:60620/assets/evidence.webp\")"
         ]
       }
     },
@@ -2260,7 +2513,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60619/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:60620/assets/endings.webp\")"
         ]
       }
     },
@@ -2272,7 +2525,7 @@
         "distinct": 11,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60619/assets/bestiary.webp\")"
+          "url(\"http://127.0.0.1:60620/assets/bestiary.webp\")"
         ]
       }
     },
@@ -2288,7 +2541,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60619/assets/weapons.webp\")"
+          "url(\"http://127.0.0.1:60620/assets/weapons.webp\")"
         ]
       }
     },
@@ -2300,7 +2553,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60619/assets/meta.webp\")"
+          "url(\"http://127.0.0.1:60620/assets/meta.webp\")"
         ]
       }
     },
@@ -2374,7 +2627,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:60619/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:60620/assets/evidence.webp\")"
         ]
       }
     },
@@ -2489,7 +2742,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-26.json",
-        "bytes": 4594
+        "bytes": 4908
       }
     },
     {
@@ -2536,16 +2789,16 @@
     "arsenal": "docs/screenshots/v1.4-arsenal.png",
     "mobile-archive": "docs/screenshots/v1.4-mobile-archive.png"
   },
-  "buildRevision": "nexus-of-torment-build-2249e364451222dd53dd7d057825099f970e546c0119a10ffe2a83baffc4fdb5",
+  "buildRevision": "nexus-of-torment-build-c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54",
   "performance": {
     "viewport": "1280x720",
-    "averageFps": 31.6,
+    "averageFps": 40.7,
     "drawCalls": 58,
-    "triangles": 27662,
+    "triangles": 26516,
     "samples": [
-      33.7,
-      31.6,
-      31
+      41.2,
+      40.7,
+      34.7
     ],
     "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "renderScale": 1,
@@ -2555,7 +2808,7 @@
   "expectedRecoverySignals": [
     {
       "type": "recovery-console",
-      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:60619/src/main.js:79:35)",
+      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:60620/src/main.js:79:35)",
       "expectedOffline": false,
       "expectedRecovery": true
     },
@@ -2575,7 +2828,7 @@
     }
   ],
   "summary": {
-    "passed": 182,
+    "passed": 221,
     "failed": 0
   }
 }
