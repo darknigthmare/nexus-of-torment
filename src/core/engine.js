@@ -518,6 +518,10 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128,128,128,255]));
       gl.activeTexture(gl.TEXTURE0);
+      // Les images file: de Chrome sont opaques pour WebGL. L’édition autonome
+      // fournit les mêmes octets en URL data. Le dossier brut garde le pixel neutre.
+      const inline = window.location?.protocol === 'file:' ? NT.portableTextures?.[name] : null;
+      if (window.location?.protocol === 'file:' && !inline) return;
       const image = new Image();
       image.onload = () => {
         if ((!unit && name !== this.sectorSurface) || gl.isContextLost() || !gl.isTexture(texture)) return;
@@ -528,7 +532,7 @@
         gl.activeTexture(gl.TEXTURE0);
         this[flag] = true;
       };
-      image.src = 'assets/' + name + '.webp';
+      image.src = inline || 'assets/' + name + '.webp';
     }
     _createMeshes() {
       const gl = this.gl;

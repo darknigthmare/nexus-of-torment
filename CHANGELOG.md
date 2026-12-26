@@ -2,6 +2,7 @@
 
 ## 1.4.0 — Les dossiers du Nœud
 
+- Fichier HTML autonome avec les douze ressources intégrées pour le jeu sans réseau et sans serveur. L’ouverture du dossier brut utilise le rendu de secours pour les textures WebGL.
 - Six jauges de carrière, objectifs individuels et dossiers illustrés au fil des découvertes.
 - 62 portraits, objets et scènes sur huit planches, trois revêtements de secteur et une matière commune aux armes, disponibles hors ligne.
 - Modèle du WARD-9 retravaillé et présentation compacte des greffes sur téléphone.

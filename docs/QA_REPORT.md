@@ -23,7 +23,7 @@ La commande de publication est `npm run qa:release`. Les preuves actives se trou
 | Progression, accomplissements et migration | 65/65 |
 | Histoire jouable, décisions et complétion intégrale | 31/31 |
 | Chargement des matières et changements de secteur | 6/6 |
-| Géométrie, regroupement des décors et libération GPU et champ de vision | 6/6 |
+| Géométrie, regroupement des décors, libération GPU et champ de vision | 6/6 |
 | Serveur HTTP local | 5/5 |
 | Build et intégrité de révision | 9/9 |
 | Chrome réel, parcours desktop/mobile/PWA/histoire | 175/175 |
@@ -32,6 +32,12 @@ La commande de publication est `npm run qa:release`. Les preuves actives se trou
 Les quatorze suites comportementales totalisent **621 contrôles**. Un contrôle peut couvrir plusieurs variantes. Les audits statiques et de publication se recoupent et sont comptabilisés séparément.
 
 ## Ce qui est réellement testé
+
+### Édition autonome et reprise après mise à jour
+
+La commande `npm run portable` exécutée après le build produit un fichier HTML unique et vérifie son démarrage hors ligne dans Chrome. L’affiche, les huit planches et les quatre matières sont intégrées. Le dossier brut ouvert en double-cliquant sur `index.html` garde la matière de secours du shader. Les deux variantes démarrent sans serveur. Le service worker reste réservé à la version servie.
+
+Un contrôle supplémentaire du HTML autonome en 1 280 × 720 et 390 × 844 avec émulation tactile a vérifié le démarrage de l’histoire et la reprise d’une tentative de test après rechargement. Une vérification séparée sur la même origine locale a remplacé le build 1.3.0 par la 1.4.0, dans un profil Chrome persistant. Le nouveau cache a pris le relais. Hors ligne, le bouton Continuer a restauré l’intermission avant la vague 4 de l’Ossuaire en difficulté Nexus, avec 6 277 points, 67 de santé, 811 d’essence et 18 éliminations. La préparation du point de reprise est assistée. Cette vérification sur serveur local ne valide pas une mise à jour du domaine public.
 
 ### Dossiers illustrés et progression 1.4
 
@@ -91,13 +97,13 @@ Pour une URL de production, Playwright 1.55 nécessite l’activation de son ins
 
 ### Build
 
-Le build comprend 32 fichiers statiques pour 5 821 959 octets. Sa révision est `6522ad0bd3776811cd29a55400b5acbf5541b2a7aaf4204eae471c33a606815b`. Les textes sont normalisés en LF et les binaires restent intacts. Le contrôle compare deux builds et teste le changement du nom de cache après modification de la source.
+Le build comprend 32 fichiers statiques pour 5 822 304 octets. Sa révision est `a58a1a0526fd5c425d36b522cdb6c173c36fa3c7375c8bb225e33fe65b015444`. Les textes sont normalisés en LF et les binaires restent intacts. Le contrôle compare deux builds et teste le changement du nom de cache après modification de la source.
 
 ## Console et performances
 
 Aucune erreur inattendue n’est admise. Les signaux explicitement provoqués sont archivés à part : 503 hors ligne, refus SRI dans le profil de réparation et message exact de perte WebGL volontaire. Les erreurs d’audio ou de pointeur ne sont pas ignorées par une expression générale.
 
-À 1 280 × 720 natif sur Radeon RX 6800 XT, les trois échantillons donnent 52,8 / 36,5 / 32,2 images par seconde, avec une médiane de **36,5**. Seuils locaux de 24 par échantillon et de 30 en médiane. Le relevé de combat dans la Nef indique 86 appels et 9148 triangles. Les mesures portent sur le début de la vague, sans présumer de la cadence des hordes tardives ni d’autres appareils. Le rendu utilise le regroupement des décors, le retrait des ennemis ordinaires hors champ du rendu, le rafraîchissement conditionnel du texte et un tampon sans anticrénelage multisample.
+À 1 280 × 720 natif sur Radeon RX 6800 XT, les trois échantillons donnent 52 / 39,3 / 40,7 images par seconde, avec une médiane de **40,7**. Seuils locaux de 24 par échantillon et de 30 en médiane. Le relevé de combat dans la Nef indique 77 appels et 8864 triangles. Les mesures portent sur le début de la vague, sans présumer de la cadence des hordes tardives ni d’autres appareils. Le rendu utilise le regroupement des décors, le retrait des ennemis ordinaires hors champ du rendu, le rafraîchissement conditionnel du texte et un tampon sans anticrénelage multisample.
 
 La CI Linux utilise explicitement SwANGLE logiciel pour les parcours fonctionnels. Son seuil de cadence adapté ne remplace pas la preuve GPU locale.
 

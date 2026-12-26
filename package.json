@@ -10,6 +10,7 @@
     "audit": "node tools/audit.mjs",
     "audit:release": "node tools/audit.mjs --release",
     "build": "node tools/build.mjs",
+    "portable": "node tools/portable.mjs",
     "qa": "npm test && npm run build && node tools/build-smoke.mjs",
     "qa:browser": "node tools/browser-qa.mjs",
     "qa:production": "node tools/production-smoke.mjs && npm run qa:browser -- https://nexus-of-torment.vercel.app/",

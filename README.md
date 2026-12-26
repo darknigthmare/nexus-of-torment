@@ -10,6 +10,10 @@
 
 ## Lancer le jeu
 
+Pour obtenir un **fichier HTML autonome**, lancer `npm ci`, puis `npm run build` et `npm run portable` avec Chrome installé. Ouvrir `.qa/portable/Nexus-of-Torment-1.4.0.html`. Il embarque les images et les textures de combat, même sans connexion.
+
+L’ouverture directe du dossier brut via `index.html` conserve le rendu procédural avec des matières neutres lorsque le navigateur interdit les images locales dans WebGL. Lancer le serveur local pour la PWA. La sauvegarde dépend de l’origine et du navigateur. Pour changer de support, exporter le dossier depuis les réglages et l’importer dans la destination.
+
 ### Windows
 
 1. Décompressez entièrement l’archive.
