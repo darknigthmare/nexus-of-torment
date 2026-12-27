@@ -12,6 +12,7 @@
   const RUN_MODES = Object.freeze({ campaign:true, endless:true, story:true, quarter:true });
   const isBossWave = g => g.wave % (g.modeId === 'quarter' ? 6 : 5) === 0;
   const bossTypeFor = g => g.modeId === 'quarter' ? NT.Quarter.bossType(g.wave) : g.wave % 10 === 0 ? 'archdeacon' : 'gatekeeper';
+  const standardSlots = D.loadout();
   const ownedId = (map, id) => typeof id === 'string' && Boolean(map) && Object.hasOwn(map, id);
   const ownValue = (map, id, fallback = 0) => map && Object.hasOwn(map, id) ? map[id] : fallback;
   function normalizedYaw(value) {
@@ -47,6 +48,7 @@
     enemyContrast: false,
     volumetricLight: true,
     gateShadows: true,
+    workshop: Object.freeze({ saw:false, capsule:false, echo:false }),
     spatialAudio: true,
     subtitles: true,
     guidedHints: true,
@@ -146,6 +148,7 @@
       this.hallucinations = [];
       this.menuEntities = [];
 
+      this.loadout = D.loadout(this.settings.workshop);
       this.player = new Player(this);
       this.arena = new NT.Arena(this);
       this.weapons = new NT.WeaponSystem(this);
@@ -160,6 +163,9 @@
         ward: new Material({ color:0x2f929a, emissive:0x66f0ef, pattern:3, metallic:.1, alpha:.65, additive:true, depthWrite:false, pulse:1.2 }),
         ghost: new Material({ color:0x633653, emissive:0xd764a4, pattern:4, metallic:0, alpha:.34, additive:true, depthWrite:false, doubleSided:true, pulse:1.4 }),
         explosion: new Material({ color:0xe47739, emissive:0xff7933, pattern:3, metallic:0, alpha:.76, additive:true, depthWrite:false, pulse:1.5 }),
+        saw: new Material({color:0xffb05d,emissive:0xbe5d16,alpha:.67,additive:true,depthWrite:false}),
+        capsule: new Material({color:0x45e9b5,emissive:0x26956e,alpha:.67,additive:true,depthWrite:false}),
+        echo: new Material({color:0xcb9cff,emissive:0x904dde,alpha:.67,additive:true,depthWrite:false}),
         bossWarning: new Material({ color:0xffb666, emissive:0xf49b38, pattern:0, metallic:0, alpha:.48, additive:true, depthWrite:false, pulse:0 })
       };
       this.effectTransform = new Transform();
@@ -497,10 +503,11 @@
       }
     }
 
-    startRun(classId = 'bulwark', difficultyId = 'unstable', modeId = 'campaign', sectorId = 'sanctum') {
+    startRun(classId = 'bulwark', difficultyId = 'unstable', modeId = 'campaign', sectorId = 'sanctum', loadout = D.loadout(this.settings?.workshop)) {
       if (modeId === 'quarter' && (!NT.Quarter || !NT.QuarterSectors || !NT.QuarterBosses)) return false;
       if (modeId === 'story' && !NT.Story?.getMission) { this.ui.toast?.('HISTOIRE INDISPONIBLE','Rechargez le jeu pour retrouver les données du dossier.','error'); return false; }
       this.audio.init();
+      this.loadout = loadout;
       this.lastClassId = ownedId(D.CLASSES, classId) ? classId : 'bulwark';
       this.lastDifficultyId = ownedId(D.DIFFICULTIES, difficultyId) ? difficultyId : 'unstable';
       this.modeId = ownedId(RUN_MODES, modeId) ? modeId : 'campaign';
@@ -578,7 +585,7 @@
     restartRun() {
       if (!this.runFinalized && this.wave > 0) this._finalizeRun('abandon', false);
       this.input.exitLock();
-      this.startRun(this.lastClassId, this.lastDifficultyId, this.modeId, this.sectorId);
+      this.startRun(this.lastClassId, this.lastDifficultyId, this.modeId, this.sectorId, this.loadout);
     }
 
     quitToMenu() {
@@ -606,6 +613,7 @@
       this.hallucinations.length = 0;
       this.particles.clear();
       this.arena.reset();
+      this.weapons.clearVariants?.();
       this.wave = 0;
       this.currentModifier = D.WAVE_MODIFIERS[0];
       this.ui.showMainMenu();
@@ -916,6 +924,7 @@
         if (this.pendingStoryChoice || this.story?.pendingChoiceId || this.wave >= 10) return false;
         this._prepareStoryWave(this.wave + 1);
       }
+      this.weapons.clearVariants?.();
       this.wave++;
       this.pursuit=null;
       this.pursuitHint=null;
@@ -1104,6 +1113,7 @@
       }
       this.waveActive = false;
       this.pendingUpgrade = false;
+      this.weapons.clearVariants?.();
       this.intermissionActive = true;
       this.intermissionTimer = Math.max(5, duration);
       this.intermissionReadyDelay = .65;
@@ -1278,7 +1288,11 @@
           modifiers:{ ...this.player.modifiers },
           upgradeStacks:{ ...this.player.upgradeStacks }
         },
-        weapons:{ currentId:this.weapons.currentId, states:weaponStates }
+        weapons:{
+          currentId:this.weapons.currentId, states:weaponStates,
+          // L'absence de liste est le format historique du paquetage standard.
+          ...(this.loadout?.some((id,i)=>id!==standardSlots[i]) ? {loadout:[...this.loadout]} : {})
+        }
       };
     }
 
@@ -1324,11 +1338,14 @@
       const statKeys = Object.keys(this._newStats());
       const stats = {};
       for (const key of statKeys) stats[key] = number(ownValue(statsSource, key), 0, 1e9, 0);
+      const slots = ownValue(raw.weapons,'loadout',standardSlots);
+      if (!Array.isArray(slots) || slots.length !== standardSlots.length ||
+        !standardSlots.every((_,i)=>Object.hasOwn(slots,i) && ownedId(D.WEAPONS,slots[i]) && D.WEAPONS[slots[i]].slot === i+1)) return null;
       const unlockedWeapons = Array.isArray(player.unlockedWeapons)
-        ? [...new Set(player.unlockedWeapons.filter(id => ownedId(D.WEAPONS, id)))]
-        : ['rifle','shotgun'];
+        ? [...new Set(player.unlockedWeapons.filter(id => slots.includes(id)))]
+        : slots.slice(0,2);
       if (!unlockedWeapons.includes('rifle')) unlockedWeapons.unshift('rifle');
-      if (!unlockedWeapons.includes('shotgun')) unlockedWeapons.push('shotgun');
+      if (!unlockedWeapons.includes(slots[1])) unlockedWeapons.push(slots[1]);
       const modifiers = {};
       const modifierLimits = {
         damageMul:[.1,20], magazineMul:[.1,10], fireRateMul:[.1,10], reloadMul:[.1,5],
@@ -1387,6 +1404,7 @@
           unlockedWeapons, modifiers, upgradeStacks
         },
         weapons:{
+          ...(slots!==standardSlots ? {loadout:[...slots]} : {}),
           currentId:ownedId(D.WEAPONS, raw.weapons?.currentId) && unlockedWeapons.includes(raw.weapons.currentId) ? raw.weapons.currentId : unlockedWeapons[0],
           states
         }
@@ -1401,6 +1419,7 @@
         return false;
       }
       this.audio.init();
+      this.loadout = [...(snapshot.weapons.loadout || standardSlots)];
       this.lastClassId = snapshot.classId;
       this.lastDifficultyId = snapshot.difficultyId;
       this.modeId = snapshot.modeId;
@@ -1981,6 +2000,7 @@
         for (const projectile of this.projectiles) projectile.draw(this.renderer, this.time);
       }
 
+      this._drawWeaponFields();
       this._drawEffects();
       this._drawBossTelegraphs();
       this.particles.draw(this.arena, this.settings.reducedMotion);
@@ -2035,11 +2055,64 @@
       }
     }
 
+    _drawWeaponFields() {
+      const {axis,trap}=this.weapons;
+      if ((!axis && !trap) || this.state==='menu') return;
+      const r=this.renderer, t=this.effectTransform, m=this.effectMaterials;
+      const strength=this.settings.reducedFlashes ? .35 : .72;
+      if (axis) {
+        // Le repère appartient à la scène. Les murs le masquent et le premier impact le borne.
+        m.echo.alpha=strength*Math.min(1,axis.life*4);
+        // Dégager l’œil du joueur lorsque le premier rayon part de la caméra.
+        t.position.copy(axis.start).addScaled(axis.direction,Math.min(.85,axis.distance*.5));
+        modelMatrixBetween(this.effectMatrix,t.position,axis.end,.013);
+        r.draw(r.meshes.cylinder6,this.effectMatrix,m.echo);
+        t.position.copy(axis.end).addScaled(axis.direction,-.04);
+        t.rotation.set(0,0,0);
+        t.scale.set(.115,.115,.115);
+        r.draw(r.meshes.sphere8,t.updateMatrix(),m.echo);
+      }
+      if (!trap) return;
+      const {position:p,radius,delay,life,duration}=trap;
+      m.capsule.alpha=strength*Math.min(1,life*5);
+      t.position.copy(p);
+      t.rotation.set(0,0,0);
+      t.scale.set(.18,.27,.18);
+      r.draw(r.meshes.cylinder8,t.updateMatrix(),m.capsule);
+      if (delay>0) return;
+      // Deux méridiens donnent la portée verticale d'une capsule fixée au mur.
+      m.capsule.alpha*=.48;
+      t.scale.set(2*radius,2*radius,2*radius);
+      for(const angle of [0,Math.PI/2]){
+        t.rotation.set(angle===0 ? Math.PI/2 : 0,0,angle);
+        r.draw(r.meshes.fieldRing,t.updateMatrix(),m.capsule);
+      }
+      const floor=this.arena.floorHeight(p.x,p.z)+.055;
+      const span=radius*radius-(p.y-floor)**2;
+      if(span<=0)return;
+      const diameter=2*Math.sqrt(span);
+      t.position.y=floor;
+      t.rotation.set(0,0,0);
+      t.scale.set(diameter,diameter,diameter);
+      m.capsule.alpha*=1.8;
+      r.draw(r.meshes.fieldRing,t.updateMatrix(),m.capsule);
+      if(!this.settings.reducedMotion){
+        const pulse=diameter*(.25+.75*(life/duration));
+        t.scale.set(pulse,pulse,pulse);
+        m.capsule.alpha*=.58;
+        r.draw(r.meshes.fieldRing,t.updateMatrix(),m.capsule);
+      }
+    }
+
     _drawEffects() {
       for (const tracer of this.tracers) {
         const alpha = clamp(tracer.life / tracer.maxLife,0,1);
-        const material = tracer.color === 0x65e4e8 ? this.effectMaterials.tracerCyan : this.effectMaterials.tracerRed;
-        material.alpha = .82 * alpha;
+        const m=this.effectMaterials;
+        const material = tracer.color === 0x65e4e8 ? m.tracerCyan :
+          tracer.color === D.WEAPONS.saw.tracerColor ? m.saw :
+          tracer.color === D.WEAPONS.capsule.tracerColor ? m.capsule :
+          tracer.color === D.WEAPONS.echo.tracerColor ? m.echo : m.tracerRed;
+        material.alpha = (this.settings.reducedFlashes ? .27 : .82) * alpha;
         modelMatrixBetween(tracer.matrix, tracer.a, tracer.b, tracer.width * (0.65 + alpha*.35));
         this.renderer.draw(this.renderer.meshes.cylinder6, tracer.matrix, material);
       }

@@ -52,6 +52,7 @@
       this.unavailable = false;
       this.lastError = null;
       this.compressor = null;
+      this.weaponTimers = new Map();
     }
     init() {
       if (this.context) {
@@ -63,6 +64,7 @@
       if (!AudioContextClass || this.unavailable) { this.unavailable = true; return false; }
       try {
         this.context = new AudioContextClass();
+        this.weaponTimers.clear();
         this.master = this.context.createGain();
         this.sfx = this.context.createGain();
         this.ambient = this.context.createGain();
@@ -193,7 +195,7 @@
       }
       return this.context.createGain();
     }
-    _noise({ duration = .12, gain = .15, filter = 1000, q = .7, type = 'bandpass', pan = 0, attack = .002, destination = this.sfx } = {}) {
+    _noise({ duration = .12, gain = .15, filter = 1000, q = .7, type = 'bandpass', pan = 0, attack = .002, destination = this.sfx, offset } = {}) {
       if (!this.context) return;
       const now = this.context.currentTime;
       const source = this.context.createBufferSource();
@@ -206,12 +208,12 @@
       envelope.gain.linearRampToValueAtTime(gain, now + attack);
       envelope.gain.exponentialRampToValueAtTime(.0001, now + duration);
       source.connect(biquad); biquad.connect(envelope); envelope.connect(panner); panner.connect(destination);
-      source.start(now, Math.random() * Math.max(.01, 2 - duration), duration + .02);
+      source.start(now, offset ?? Math.random() * Math.max(.01, 2 - duration), duration + .02);
       source.stop(now + duration + .04);
     }
-    _tone({ frequency = 220, endFrequency = null, duration = .14, gain = .1, type = 'sine', pan = 0, attack = .002, destination = this.sfx, detune = 0 } = {}) {
+    _tone({ frequency = 220, endFrequency = null, duration = .14, gain = .1, type = 'sine', pan = 0, attack = .002, destination = this.sfx, detune = 0, delay = 0 } = {}) {
       if (!this.context) return;
-      const now = this.context.currentTime;
+      const now = this.context.currentTime + delay;
       const oscillator = this.context.createOscillator();
       const envelope = this.context.createGain();
       const panner = this._panNode(pan);
@@ -330,7 +332,76 @@
       else if (kind === 'error') { this._tone({ frequency: 120, endFrequency: 70, duration: .18, gain: .09, type: 'sawtooth' }); }
       else { this._tone({ frequency: 410, endFrequency: 330, duration: .055, gain: .035, type: 'square' }); }
     }
-    gun(id, pan = 0) {
+    // Horloge audio, sans temporisateur JS ni tirage dans le hasard du combat.
+    // Le moteur de la scie peut pulser plus vite que le retour d'une mécanique.
+    _weaponPulse(id, gap) {
+      if (!this.volume || !this.init() || this.context.state !== 'running') return false;
+      const now = this.context.currentTime;
+      if (now < this.weaponTimers.get(id)) return false;
+      this.weaponTimers.set(id, now + gap);
+      return true;
+    }
+    weaponCue(kind, position) {
+      const {pan, attenuation} = this.spatialPan(position, this.listenerPosition, this.listenerYaw);
+      switch(kind) {
+        case 'sawStrip':
+          if (!this._weaponPulse(kind, .16)) return;
+          this._noise({offset:.52, duration:.15, filter:2640, q:2.4, gain:.19});
+          this._tone({frequency:1230, endFrequency:240, duration:.16, gain:.075, type:'square', delay:.026});
+          break;
+        case 'sawJam':
+          if (!this._weaponPulse(kind, .4)) return;
+          this._tone({frequency:285, endFrequency:32, duration:.31, gain:.14, type:'sawtooth'});
+          this._tone({frequency:114, endFrequency:55, duration:.12, gain:.095, type:'square', delay:.11});
+          break;
+        case 'sawReady':
+          if (!this._weaponPulse(kind, .28)) return;
+          this._noise({offset:.39, duration:.055, filter:3400, q:2, gain:.1});
+          this._tone({frequency:310, endFrequency:750, duration:.12, gain:.085, type:'triangle', delay:.045});
+          break;
+        case 'capsuleOpen':
+          if (!this._weaponPulse(kind, .24)) return;
+          this._noise({offset:1.04, duration:.43, attack:.025, filter:1650, q:.7, gain:.22*attenuation, pan});
+          this._tone({frequency:125, endFrequency:442, duration:.35, gain:.13*attenuation, type:'triangle', pan});
+          break;
+        case 'capsuleEnd':
+          if (!this._weaponPulse(kind, .24)) return;
+          this._tone({frequency:442, endFrequency:86, duration:.28, gain:.10*attenuation, type:'triangle', pan});
+          break;
+        case 'echoMark':
+          if (!this._weaponPulse(kind, .25)) return;
+          this._tone({frequency:1030, endFrequency:1070, duration:.22, gain:.066, delay:.095});
+          break;
+        case 'echoHit':
+          if (!this._weaponPulse(kind, .25)) return;
+          this._tone({frequency:1070, endFrequency:390, duration:.19, gain:.10, delay:.065});
+          this._tone({frequency:1064, endFrequency:320, duration:.26, gain:.07, delay:.155});
+          break;
+      }
+    }
+    gun(id, pan = 0, heat = 0) {
+      if (id === 'saw') {
+        if (!this._weaponPulse(id, .042)) return;
+        const load = clamp(heat, 0, 1);
+        const motor = 102 + 112*load;
+        this._tone({frequency:motor, endFrequency:motor*1.35, duration:.14, gain:.105, type:'sawtooth', pan});
+        this._noise({offset:this.context.currentTime%1, duration:.09, filter:970+1630*load, q:2.2, gain:.14, pan});
+        return;
+      }
+      if (id === 'capsule') {
+        if (!this._weaponPulse(id, .16)) return;
+        this._noise({offset:.71, duration:.21, filter:590, type:'lowpass', gain:.32, pan});
+        this._tone({frequency:156, endFrequency:38, duration:.31, gain:.24, type:'triangle', pan});
+        this._tone({frequency:465, endFrequency:195, duration:.085, gain:.062, type:'square', delay:.045, pan});
+        return;
+      }
+      if (id === 'echo') {
+        if (!this._weaponPulse(id, .16)) return;
+        this._noise({offset:.91, duration:.125, filter:2850, gain:.18, q:1.4, pan});
+        this._tone({frequency:610, endFrequency:67, duration:.18, gain:.18, type:'sawtooth', pan});
+        this._tone({frequency:186, endFrequency:65, duration:.24, gain:.11, delay:.028, pan});
+        return;
+      }
       this.init();
       if (!this.context) return;
       if (id === 'shotgun') {

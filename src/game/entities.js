@@ -31,7 +31,7 @@
       this.essence = 0;
       this.maxGrenades = 2;
       this.grenades = 2;
-      this.unlockedWeapons = new Set(['rifle','shotgun']);
+      this.unlockedWeapons = new Set(['rifle',this.game.loadout?.[1] || 'shotgun']);
       this.abilityCooldown = 0;
       this.abilityActive = 0;
       this.invulnerable = 0;
@@ -79,7 +79,7 @@
       this.essence = scavenger * 35;
       this.maxGrenades = 2;
       this.grenades = 2;
-      this.unlockedWeapons = new Set(['rifle','shotgun']);
+      this.unlockedWeapons = new Set(['rifle',this.game.loadout?.[1] || 'shotgun']);
       this.position.set(0,0,10);
       this.velocity.set(0,0,0);
       this.hitVelocity.set(0,0,0);
@@ -1106,7 +1106,8 @@
       const toPlayer=_vA.copy(player.position).sub(this.position);
       const distanceXZ=toPlayer.lengthXZ();
       const dir=distanceXZ>.001?toPlayer.clone().normalizeXZ():new Vec3(0,0,1);
-      const slow=this.slowTimer>0?1-this.slowAmount:1;
+      // La capsule cesse d'agir dès la sortie du champ. Vesper conserve son propre délai.
+      const slow=1-Math.max(this.slowTimer>0?this.slowAmount:0, this.game.weapons?.confines?.(this) ? .58 : 0);
       const buff=this.buffTimer>0?1.25:1;
       let moveSpeed=this.speed*slow*buff*(this.boss&&this.health/this.maxHealth<.33?1.28:1);
       if(this.game.currentModifier?.id==='vigil' && !this.boss && !this.config.flying && this.state==='seek'){
@@ -1647,6 +1648,7 @@
       const camera=this.game.camera?.position;
       const close=camera&&(renderer.scaled??settings.renderScale??1)>=.8&&this.position.distanceToXZ(camera)<(this.boss?17:9);
       for(const p of this.parts){
+        if(this.stripped && (p.tag==='reliquary'||p.tag==='lancets'||p.tag==='seal'))continue;
         // Rebuild the pose from its authored proportions: drawing must not
         // accumulate breathing scale or depend on frame rate / paused frames.
         p.position.copy(p.basePosition);p.rotation.copy(p.baseRotation);p.scale.copy(p.baseScale);

@@ -38,7 +38,13 @@
           <div class="panel loadout-panel">
             <div class="panel-title-row">
               <div><div class="eyebrow">OPÉRATEUR</div><h2>Choisir une doctrine</h2></div>
-              <div id="meta-shards" class="currency-chip" title="Fragments persistants">◆ 0</div>
+              <div class="equipment-actions">
+                <button id="loadout-button" class="secondary-button" aria-haspopup="dialog" aria-controls="codex-screen">
+                  <svg width="20" height="16" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h20v11H2zM8 5V2h8v3M2 10h20M6 8v5m12-5v5"/></svg>
+                  <span>Arsenal</span><b id="loadout-total" class="hidden"></b>
+                </button>
+                <div id="meta-shards" class="currency-chip" title="Fragments persistants">◆ 0</div>
+              </div>
             </div>
 
             <div id="class-selector" class="class-selector" role="radiogroup" aria-label="Classe">
@@ -96,7 +102,7 @@
         <div class="resource-row corruption-row"><span class="resource-icon">◈</span><div><label>SOUILLURE <b id="corruption-text">0%</b></label><div class="bar"><i id="corruption-bar"></i></div></div></div>
         <div id="ability-widget" class="ability-widget ready"><span class="keycap" data-binding="ability">C</span><div><label id="ability-name">ÉGIDE CINÉTIQUE</label><div class="ability-meter"><i id="ability-fill"></i></div></div></div>
       </div>
-      <div class="hud-bottom-right"><div class="weapon-name" id="weapon-name">WARD-9</div><div class="ammo-line"><strong id="ammo-mag">30</strong><span>/</span><em id="ammo-reserve">180</em></div><div class="mag-track" aria-hidden="true"><i id="mag-fill"></i></div><div class="weapon-state" id="weapon-state">AUTO · BALISTIQUE</div><div class="grenade-state"><span class="keycap" data-binding="grenade">G</span> GRENADE <b id="grenade-count">2</b></div><div class="grenade-state"><span class="keycap" data-binding="melee">V</span> COUP DE CROSSE</div><div id="weapon-slots" class="weapon-slots"></div></div>
+      <div class="hud-bottom-right"><div class="weapon-name" id="weapon-name">WARD-9</div><div class="ammo-line"><strong id="ammo-mag">30</strong><span>/</span><em id="ammo-reserve">180</em></div><div class="mag-track" aria-hidden="true"><i id="mag-fill"></i></div><div id="weapon-feedback" class="weapon-feedback hidden"><span id="weapon-signal"></span><i id="weapon-meter" aria-hidden="true"></i></div><div class="weapon-state" id="weapon-state">AUTO · BALISTIQUE</div><div class="grenade-state"><span class="keycap" data-binding="grenade">G</span> GRENADE <b id="grenade-count">2</b></div><div class="grenade-state"><span class="keycap" data-binding="melee">V</span> COUP DE CROSSE</div><div id="weapon-slots" class="weapon-slots"></div></div>
       <div id="crosshair" class="crosshair"><i class="crosshair-top"></i><i class="crosshair-right"></i><i class="crosshair-bottom"></i><i class="crosshair-left"></i><b id="hitmarker"></b></div>
       <div id="bearing" class="bearing hidden" aria-hidden="true"><i></i></div>
       <div id="damage-direction" class="damage-direction"></div>

@@ -1,10 +1,42 @@
-# Rapport QA — 1.8.0
+# Rapport QA — 1.9.0 · L’atelier de dépose
+
+27 décembre 2026 · Chrome 159.0.8154.113 sur Windows · WebGL 2 sur Radeon RX 6800 XT.
+
+## Version vérifiée localement
+
+La commande `npm run qa:release` a validé 38 fichiers pour 6 186 850 octets. La révision du build est `nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb`. Le nom du [rapport Chrome](QA_BROWSER_1.2.json) est historique. Les [mesures de fidélité, du mixage et des reprises](QA_1.9.json) complètent les parcours du navigateur.
+
+| Contrôle | Constat |
+|---|---|
+| Jeu et dossier | 72 comportements, 65 contrôles de progression, 73 de résilience et 51 de stockage et PWA réussis |
+| Entrées et affichage | 87 assertions d’entrée et 60 contrôles UI. 33 de rendu et 33 de présentation |
+| Atelier | Les huit équipements ont les bonnes armureries dans les sept secteurs. Contrôles de contact, blocage et refroidissement, Q02 à la crosse, boss, pente, mur, remplacement de la zone et second tir d’écho |
+| Campagne du Quart | Q01 à Q12 avec onze rechargements dans chacune des quatre difficultés, en simulation assistée |
+| HTTP et build | 5 et 9 contrôles réussis |
+| Chrome | 281 sur 281, dont 70 sur le Quart et 27 sur l’atelier. Aucune erreur inattendue |
+| Audit final | 158 contrôles sur 158. `npm audit` ne signalait aucune vulnérabilité connue |
+
+Sur trois échantillons de 60 images à 1280 × 720, la cadence du combat initial atteint 58, 57,1 et 55,3 images/s. La médiane vaut 57,1. Cette mesure est spécifique au matériel et à cette scène.
+
+[Arsenal](screenshots/v1.9-arsenal.png) · [Portrait](screenshots/v1.9-portrait.png) · [Scie](screenshots/v1.9-saw.png) · [Confinement](screenshots/v1.9-capsule.png) · [Écho](screenshots/v1.9-echo.png) · [Paysage tactile](screenshots/v1.9-tactile.png)
+
+## Ce que vérifient les comparaisons
+
+- **Géométrie et image.** Les six armes historiques sont isolées du décor et du HUD avec la même graine et la même caméra que dans le HTML 1.8.0. Repos, visée, recharge, tir, mêlée et tir avec effets réduits sont comparés à 1280 × 720 et 390 × 844. Les 72 tampons RGBA sont identiques, sur 180 109 440 octets. Ce résultat exclut les animations entre les poses. Les trois nouveaux modèles disposent de vues propres. Au repos, ils nécessitent respectivement 16, 14 et 13 appels de dessin.
+- **Son.** Le banc Web Audio dans Chrome couvre 17 mesures dont la stéréo, le gain et le silence. Le niveau de crête du tir de confinement passe de 0,15361 à 0,07682 entre 70 et 35 %. Le mélange simultané testé atteint 0,311. La séquence assistée avec cibles préparées produit les 15 tirs et les 7 signaux attendus.
+- **Atelier et reprise.** La sélection, le lancement, la sélection directe ou le cycle, le tir et la reprise utilisent les commandes du navigateur. Les deux achats sont préparés à l’office 5 avec 1 180 unités d’Essence. La simulation avance à pas fixe pour comparer les jauges. Les chargeurs contiennent 28, 3 et 7 munitions après la reprise, malgré le changement de l’emplacement 2 au menu. La page provient du service worker et son accès direct au réseau échoue.
+- **Migration locale.** Le profil de test commence avec le build 1.6.0 issu de `6080422e`. Après installation et fermeture du client, les 37 URL du cache 1.9 correspondent à l’inventaire. La licence et le worker sont hors précache et la racine est également conservée. Le dossier est repris hors connexion dans l’Ossuaire, difficulté Nexus, avant l’office 4. Le score de 6 277, la santé de 67, les 811 unités d’Essence et les 18 éliminations sont conservés sans réparation.
+- **HTML autonome.** Le fichier de 7 986 578 octets démarre sans réseau. Les sept secteurs chargent leurs matériaux. Les deux formats de reprise contrôlés sont 1280 × 720 et 390 × 844.
+
+Le matériel tactile et la manette sont émulés. Les scénarios assistés couvrent notamment mort, reprise, boss, victoire et prolongation sans fin. Une session longue sur téléphone, un essai à la manette physique, l’écoute au casque et les parcours sans aide de nouveaux joueurs restent à mesurer. La simulation économique de 640 scénarios conserve le paquetage standard pour comparer les versions. Elle ne classe pas les huit équipements en combat humain.
+
+# Historique — 1.8.0
 
 27 décembre 2026 · Chrome 159 sur Windows · WebGL 2 sur Radeon RX 6800 XT.
 
 ## Résultats locaux
 
-`npm run qa:release` a validé le build de 37 fichiers (6 019 646 octets). Sa révision est `31efdffc238ea1816f93249cc91cdae37160e92f8354e4094242ded77f400217`. Le [rapport Chrome](QA_BROWSER_1.2.json) garde son nom historique. Les [mesures de lumière, de cadence et de reprise](QA_1.8.json) concernent la même version.
+`npm run qa:release` a validé le build de 37 fichiers (6 019 646 octets). Sa révision est `31efdffc238ea1816f93249cc91cdae37160e92f8354e4094242ded77f400217`. Le [rapport Chrome archivé de la 1.8](https://github.com/darknigthmare/nexus-of-torment/blob/b8dc2d9ca9cf5ea7aa2aad18dbf87aa35c2cb6ca/docs/QA_BROWSER_1.2.json) garde son nom historique. Les [mesures de lumière, de cadence et de reprise](QA_1.8.json) concernent la même version.
 
 | Parcours | Résultat |
 |---|---|

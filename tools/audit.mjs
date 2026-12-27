@@ -39,7 +39,7 @@ const requiredFiles = [
   'tools/browser-bindings-audit.mjs', 'tools/browser-storage-audit.mjs', 'tools/browser-shell-audit.mjs',
   'docs/GAMEPLAY_POLISH_1.2.1.md',
   'src/game/story.js', 'src/game/progression.js',
-  'src/core/playtest.js', 'tools/browser-quarter.mjs', 'tools/quarter-smoke.mjs', 'tools/organic-smoke.mjs', 'tools/quarter-arenas-smoke.mjs', 'tools/volume-smoke.mjs', 'tools/spatial-smoke.mjs',
+  'src/core/playtest.js', 'tools/browser-quarter.mjs', 'tools/browser-workshop.mjs', 'tools/variants-smoke.mjs', 'tools/weapon-sfx-smoke.mjs', 'assets/variants.webp', 'tools/quarter-smoke.mjs', 'tools/organic-smoke.mjs', 'tools/quarter-arenas-smoke.mjs', 'tools/volume-smoke.mjs', 'tools/spatial-smoke.mjs',
   'src/game/quarter-arenas.js', 'src/game/quarter-art.js', 'src/game/quarter.js',
   'tools/story-data-smoke.mjs', 'tools/progression-contract-smoke.mjs', 'tools/story-gameplay-smoke.mjs', 'tools/browser-story-audit.mjs', 'docs/STORY_CANON.md',
   'tools/browser-story-storage-audit.mjs',
@@ -112,7 +112,7 @@ if (releaseAudit) {
     const requiredBrowserChecks = [
       'Trois portraits de doctrine distincts chargés',
       'Texture acier liée au shader et aux surfaces de la Nef',
-      'Douze planches et textures WebP décodées hors ligne',
+      'Treize planches et textures WebP décodées hors ligne',
       'Matière de secteur chargée sur le GPU · iron',
       'Matière de secteur chargée sur le GPU · sutures',
       'Matière de secteur chargée sur le GPU · grate',
@@ -218,6 +218,11 @@ if (releaseAudit) {
       return browserEvidence.storyEvidence?.[name] === relative && fs.existsSync(file) && fs.statSync(file).size > 0;
     }), 'Preuve locale : sept captures narratives présentes et référencées');
     expect(browserChecks.some(t=>t.passed && t.name==='Carte d’ombres du secteur chargée'),'Preuve locale : ombres projetées en WebGL 2');
+    expect(['clavier','tactile'].every(device=>['équipement restauré hors ligne','trois signaux de combat'].every(label=>
+      browserChecks.some(result=>result.passed && result.name==='Atelier · '+device+' · '+label))) &&
+      ['arsenal','portrait','saw','capsule','echo','tactile'].every(name=>
+        fs.existsSync(path.join(root,'docs/screenshots/v1.9-'+name+'.png'))),
+      'Atelier accessible en combat, en tactile et après reprise');
     const qEvidence=['clavier-foreman','clavier-clock','tactile-foreman','tactile-clock','journal','portrait'];
     expect(qEvidence.every(name=>fs.existsSync(path.join(root,'docs/screenshots/v1.8-'+name+'.png'))) &&
       ['clavier','tactile'].every(device=>['rechargement et reprise hors ligne','victoire assistée et extraction','journal et gravures hors ligne'].every(label=>
@@ -312,8 +317,12 @@ if (data) {
   expect(stationCount === versionJson.content.stations, 'Inventaire stations', `${stationCount}/${versionJson.content.stations}`);
   expect(versionJson.content.waveObjectives === 5 && versionJson.content.campaignWaves === 10, 'Contrat cinq objectifs et campagne dix offices');
 
-  const weaponSlots = Object.values(data.WEAPONS).map((weapon) => weapon.slot);
-  expect(new Set(weaponSlots).size === weaponSlots.length, 'Emplacements d’armes uniques');
+  const kits = Array.from({length:8},(_,mask) =>
+    data.loadout({saw:Boolean(mask&1), capsule:Boolean(mask&2), echo:Boolean(mask&4)}));
+  expect(new Set(kits.map(ids => ids.join(','))).size === 8 &&
+    kits.every(ids => ids.length === 6 && ids.every((id,i) => data.WEAPONS[id]?.slot === i+1)) &&
+    new Set(kits.flat()).size === Object.keys(data.WEAPONS).length,
+    'Huit équipements de six emplacements uniques couvrent tout l’arsenal');
   expect(Object.values(data.WEAPONS).every((weapon) => weapon.damage > 0 && weapon.magazine > 0 && weapon.reserve >= 0), 'Arsenal correctement paramétré');
   expect(Object.values(data.ENEMIES).filter((enemy) => enemy.boss).length >= 2, 'Roster de boss distincts');
   expect(Object.values(data.ENEMIES).filter((enemy) => !enemy.boss).every((enemy) => enemy.cost > 0 && enemy.weight > 0), 'Castes standards compatibles avec le directeur de vagues');

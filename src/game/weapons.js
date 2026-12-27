@@ -8,6 +8,8 @@
   const { Vec3, clamp, damp, lerp, randRange, chance, mat4, mat4Multiply, mat4FromTransform, cameraBasis } = M;
   const { Transform, Material } = E;
   const { Projectile } = NT.Entities;
+  const wheelHub=[-.218,.04,-.738], wheelYaw=.63;
+  const spindleX=-.103, spindleY=.023-.103;
 
   function impactNormal(position, direction, collider, height) {
     if (collider?.tag === 'floor') {
@@ -81,6 +83,9 @@
         brass:new Material({color:0xaa6233,emissive:0x160803,pattern:6,metallic:.83}),
         teal:new Material({color:0x175659,emissive:0x051615,pattern:6,metallic:.66}),
         oxblood:new Material({color:0x67131c,emissive:0x120304,pattern:6,metallic:.45}),
+        bladeHeat:new Material({color:0x663617,emissive:0xffb05d,metallic:.5}),
+        charge:new Material({color:0x174f47,emissive:0x45e9b5,metallic:.45}),
+        resonance:new Material({color:0x472966,emissive:0xcb9cff,metallic:.4}),
         void:new Material({color:0x050506,metallic:.12}),
         glove:new Material({color:0x241e1b,emissive:0x060504,pattern:6,metallic:.08}),
         muzzle:new Material({color:0xffa84d,emissive:0xff8d2d,pattern:3,metallic:0,alpha:.86,additive:true,depthWrite:false,pulse:1.4}),
@@ -107,10 +112,11 @@
         const ribs=(s,x,y,from,n,step,w,h,d,joint='frame')=>{
           for(let i=0;i<n;i++)box(s,[x,y,from-i*step],[w,h,d],'rib',flat,joint);
         };
-        const compact=id==='smg', heavy=id==='chainlance'||id==='nailgun', pump=id==='shotgun';
+        const saw=id==='saw', drum=id==='capsule', scope=id==='echo';
+        const compact=id==='smg', heavy=id==='chainlance'||id==='nailgun'||drum, pump=id==='shotgun';
         const radius=heavy?.123:compact?.081:.098;
         const stock=pump?m.brown:m.dark;
-        const support=compact?-.325:pump?-.515:-.465;
+        const support=compact?-.325:pump||drum?-.515:-.465;
 
         // Culasse à pans coupés, fenêtre d’éjection et clavettes latérales.
         add(mesh.cylinder8, pump?m.brown:m.steel,[0,0,-.112],[radius*2.15,.49,radius*1.94],'body',[half,Math.PI/8,0]);
@@ -129,11 +135,42 @@
           box(m.brass,[x*.88,.06,-.022],[.012,.013,.16],'trim');
           box(m.dark,[side*.056,-.052,.152],[.026,.092,.102],'catch');
         }
+        if(saw||scope||drum){
+          const accent=saw?m.brass:light;
+          box(m.steel,[.006,-.065,.306],[radius*1.72,.193,.038],'pad',[-.08,0,0]);
+          box(m.dark,[.006,-.066,.332],[radius*1.77,.199,.027],'end',[-.08,0,0]);
+          for(let i=0;i<5;i++){
+            box(m.steel,[-.052,-.15-i*.029,-.006+i*.008],[.009,.013,.105],'tread',[-.27,0,0]);
+            box(m.steel,[-radius*.75,-.048,.159+.026*i],[.018,.073,.011],'splint',[-.14,0,.03]);
+          }
+          box(accent,[-radius*.74,-.023,.209],[.019,.011,.158],'mark');
+          box(m.steel,[0,-.174,-.086],[.043,.021,.131],'bow');
+          box(m.steel,[0,-.137,-.138],[.043,.096,.018],'bow',[.2,0,0]);
+          box(m.brass,[0,-.141,-.087],[.017,.047,.015],'trigger',[.38,0,0]);
+        }
         // La ligne de mire compense le déport latéral de .035 en visée.
         const sightX=-.035;
         const sightBase=radius*.85+.029;
         box(m.steel,[sightX,sightBase+.009,.005],[.13,.027,.077],'sightBase');
-        for(const side of [-1,1]){
+        if(scope){
+          // Optique ouverte : aucun verre opaque ni disque dans l’axe d’écran.
+          for(const [z,d] of [[.031,.196],[-.275,.247]]){
+            add(mesh.torus,m.dark,[sightX,height,z],[d,.157,d],'aperture',barrel);
+            add(mesh.torus,m.brass,[sightX,height,z+.016],[d*.94,.048,d*.94],'bezel',barrel);
+            box(m.steel,[sightX,height-d*.50,z],[.074,.042,.062],'collar');
+            for(let i=0;i<12;i++){
+              const a=i*Math.PI/6, r=d*.362;
+              box(i%3?m.steel:light,[sightX-Math.sin(a)*r,height+Math.cos(a)*r,z+.022],
+                [.007,i%3?.012:.019,.008],'graduation',[0,0,a]);
+            }
+          }
+          for(const s of [-1,1]){
+            box(m.steel,[sightX+s*.096,height,-.122],[.022,.032,.347],'bridge');
+            box(light,[sightX+s*.108,height,-.144],[.004,.012,.196],'filament');
+          }
+          add(mesh.cylinder12,m.steel,[sightX,height+.106,.031],[.05,.029,.05],'turret');
+          add(mesh.cylinder12,m.brass,[sightX,height+.122,.031],[.045,.007,.045],'dial');
+        }else for(const side of [-1,1]){
           const x=sightX+side*.046;
           box(m.dark,[x,(height+sightBase)/2,.005],[.022,height-sightBase+.016,.05],'sight',[0,0,side*.1]);
           box(light,[x,height-.011,.031],[.012,.009,.006],'sightDot');
@@ -149,6 +186,7 @@
         tube(m.brass,-.08,.019,.125,.02,.023);
         tube(m.brass,.08,.019,.125,.02,.023);
 
+        let mount;
         if(id==='rifle'||compact){
           tube(m.dark,0,.01,-.436,.136,.303,'shroud');
           tube(m.steel,0,.01,-length+.153,.073,.278,'barrel');
@@ -180,6 +218,79 @@
             add(mesh.cylinder8,m.brass,[-.114,.049,z],[.06,.023,.06],'rim',[0,0,-.17],'feed');
           }
           box(m.dark,[-.13,-.018,-.077],[.04,.04,.27],'keeper');
+        } else if(saw){
+          // La roue et les dents sont assemblées dans le repère du moyeu.
+          mount=mat4FromTransform(mat4(),new Vec3(...wheelHub),new Vec3(0,wheelYaw,0),new Vec3(1,1,1));
+          tube(m.dark,0,.002,-.565,.144,.503,'shaft');
+          tube(m.brass,0,.002,-.552,.157,.062,'coupling');
+          for(let i=0;i<6;i++)tube(m.steel,0,.002,-.352-i*.025,.156,.013,'vent');
+          const first=parts.length;
+          add(mesh.cylinder12,m.steel,[.144,0,0],[.169,.145,.169],'motor',axle);
+          add(mesh.cylinder8,m.brass,[.079,0,0],[.129,.118,.129],'axle',axle);
+          add(mesh.cylinder12,m.dark,[0,0,0],[.315,.026,.315],'blade',axle,'wheel');
+          add(mesh.torusLow,m.brass,[-.014,0,0],[.28,.031,.28],'rim',axle,'wheel');
+          for(let i=0;i<18;i++){
+            const a=i*Math.PI/9, c=Math.cos(a), s=Math.sin(a);
+            box(m.steel,[0,c*.16,s*.16],[.029,.064,.033],'tooth',[a+.39,0,0],'wheel');
+            if(!(i%3))box(m.steel,[-.014,c*.092,s*.092],[.005,.088,.011],'spoke',[a,0,0],'wheel');
+          }
+          add(mesh.cylinder8,m.brass,[-.02,0,0],[.089,.024,.089],'hub',axle);
+          pin(-.034,0,0,.048,light);
+          // Le carter recouvre uniquement l’arc qui revient vers la main.
+          for(let i=0;i<5;i++){
+            const a=.39+i*.305;
+            box(i%2?m.dark:m.brass,[0,Math.cos(a)*.204,Math.sin(a)*.204],
+              [.072,.018,.069],'guard',[a,0,0]);
+          }
+          box(m.steel,[.036,0,.109],[.031,.041,.217],'brace');
+          for(const p of parts.slice(first))if(p.joint==='frame')mat4Multiply(p.matrix,mount,p.matrix);
+          box(m.steel,[-.068,.025,-.773],[.14,.112,.205],'bracket');
+          box(m.dark,[-.126,-.047,-.133],[.083,.126,.343],'battery',flat,'feed');
+          ribs(m.brass,-.17,-.05,-.001,7,.044,.009,.099,.016,'feed');
+          box(light,[-.115,.029,-.094],[.035,.013,.235],'temperature');
+          ribs(m.dark,-.115,.036,-.018,5,.04,.039,.005,.006);
+        } else if(drum){
+          tube(m.dark,0,.023,-.589,.182,.503,'barrel');
+          tube(m.steel,0,.023,-.723,.21,.206,'bell');
+          for(let i=0;i<5;i++)tube(i===4?m.brass:m.dark,0,.023,-.633-i*.044,.226,.018,'band');
+          tube(light,0,.023,-.775,.218,.019,'seal');
+          // Quatre chambres autour d’un axe situé sous le canon.
+          tube(m.dark,0,0,-.16,.258,.313,'spindle','feed');
+          for(let i=0;i<4;i++){
+            const a=i*half+half*.5, x=Math.sin(a)*.146, y=Math.cos(a)*.146;
+            tube(m.steel,x,y,-.15,.127,.327,'chamber','feed');
+            for(let k=0;k<4;k++)tube(m.dark,x,y,-.05-k*.042,.138,.015,'cooler','feed');
+            tube(m.dark,x,y,.005,.135,.034,'rim','feed');
+            tube(light,x,y,.024,.092,.008,'primer','feed');
+            tube(m.steel,x,y,.03,.046,.009,'cap','feed');
+            tube(light,x,y,-.242,.136,.029,'vial','feed');
+            box(light,[x-.064,y,-.118],[.009,.024,.186],'window',flat,'feed');
+          }
+          tube(m.steel,0,0,.013,.124,.045,'hub','feed');
+          tube(m.dark,0,0,.038,.099,.009,'retainer','feed');
+          tube(light,0,0,.044,.03,.005,'cell','feed');
+          box(m.brass,[-.233,-.041,-.342],[.114,.221,.042],'carrier');
+          for(const s of [-1,1]){
+            box(m.steel,[s*.136,-.095,-.351],[.097,.208,.044],'carrier');
+            box(m.brass,[s*.142,-.088,-.377],[.052,.137,.012],'brace');
+            box(m.dark,[s*.096,.035,-.539],[.024,.048,.193],'flange');
+          }
+        } else if(scope){
+          tube(m.steel,0,.018,-.77,.079,.849,'barrel');
+          tube(m.dark,0,.018,-.555,.123,.446,'shroud');
+          tube(m.dark,0,.018,-1.078,.119,.242,'suppressor');
+          for(let i=0;i<5;i++)tube(i===0?m.brass:m.steel,0,.018,-.978-i*.047,.125,.012,'baffle');
+          for(const s of [-1,1]){
+            tube(m.brass,s*.068,.031,-.511,.043,.423,'resonator');
+            tube(light,s*.068,.031,-.623,.044,.115,'window');
+            box(m.dark,[s*.096,.033,-.423],[.034,.095,.152],'mount');
+          }
+          box(m.dark,[0,-.208,-.169],[.085,.237,.153],'mag',[-.08,0,0],'feed');
+          for(let i=0;i<3;i++)box(m.brass,[-.042,-.208,-.194+i*.039],[.006,.122,.009],'clip',[-.08,0,0],'feed');
+          ribs(m.steel,-.062,.02,-.52,6,.043,.018,.052,.019);
+          box(m.brass,[0,-.306,-.162],[.094,.038,.158],'heel',[-.08,0,0],'feed');
+          box(m.steel,[-.133,.049,-.094],[.033,.061,.163],'slider',flat,'bolt');
+          pin(-.158,.048,-.034,.05,m.steel,'bolt');
         } else if(id==='nailgun'){
           tube(m.dark,0,.023,-.631,.127,.65,'barrel');
           tube(m.cyan,0,.023,-.745,.136,.209,'coil');
@@ -227,13 +338,15 @@
         }
 
         // Poignets, renforts, phalanges et pouce sur le fût et la poignée.
-        const palmX=-.096, palmY=pump?-.133:-.096;
+        const palmX=-.096, palmY=pump||drum?-.133:-.096;
         // Les anneaux restent centrés sur l’axe du bras même pendant le pompage.
         const sleeve=[half+.691,0,.56];
         const cuff=(s,t,d,h,tag)=>add(mesh.cylinder12,s,[
           -.208-.531*t,palmY-.18-.54*t,support+.169+.652*t
         ],[d,h,d],tag,sleeve,'support');
-        cuff(m.glove,0,.155,.58,'armL');
+        // Le coude des variantes doit sortir du cadre quand la main cherche la recharge.
+        if(saw||scope||drum)cuff(m.glove,.18,.155,.94,'armL');
+        else cuff(m.glove,0,.155,.58,'armL');
         cuff(m.dark,-.139,.173,.082,'cuff');
         for(let i=0;i<4;i++)cuff(m.dark,-.059+i*.064,.17,.021,'seam');
         cuff(m.brass,-.139,.18,.009,'buckle');
@@ -251,12 +364,14 @@
         for(let i=0;i<3;i++)add(mesh.sphere6,m.glove,[.002,-.224+.042*i,-.041],[.133,.044,.081],'finger');
 
         const groups=[];
-        for(const name of ['frame','support','feed','bolt','gauge']){
+        for(const name of ['frame','support','feed','bolt','gauge','wheel']){
           const members=parts.filter(p=>p.joint===name);
+          if(!members.length)continue;
           // La géométrie reste en mémoire pendant toute la durée de la partie.
           groups.push({name,draws:renderer.batchStatic?.(members)??members,transform:new Transform(),world:mat4()});
         }
-        return {parts,groups,height,muzzle:new Vec3(0,.023,-length)};
+        const muzzle=saw?M.transformPointMat4(new Vec3(),new Vec3(0,0,-.19),mount):new Vec3(0,.023,-length);
+        return {parts,groups,height,muzzle,mount};
       };
       return {
         rifle:make('rifle',.84,.184,m.red),
@@ -264,7 +379,10 @@
         smg:make('smg',.701,.152,m.cyan),
         nailgun:make('nailgun',.982,.192,m.amber),
         chainlance:make('chainlance',1.158,.204,m.violet),
-        exorcist:make('exorcist',.965,.167,m.cyan)
+        exorcist:make('exorcist',.965,.167,m.cyan),
+        saw:make('saw',.995,.213,m.bladeHeat),
+        capsule:make('capsule',.84,.186,m.charge),
+        echo:make('echo',1.199,.244,m.resonance)
       };
     }
 
@@ -274,8 +392,57 @@
       this.currentId='rifle';
       this.cooldown=0;this.reloading=false;this.reloadTimer=0;this.ads=0;this.weaponKick=0;this.switchTimer=0;this.muzzleFlash=0;this.meleeCooldown=0;this.meleeTimer=0;
       this.weaponKickSide=0;this.swayX=0;this.swayY=0;
-      this.ensureWeapon('rifle');this.ensureWeapon('shotgun');
+      this.slots=this.game.loadout || D.loadout();
+      this.ensureWeapon(this.slots[0]);this.ensureWeapon(this.slots[1]);
+      this.clearVariants();
       this.shotsFired=0;this.shotsHit=0;
+    }
+
+    clearVariants(){
+      this.trap=null;this.axis=null;
+      this.heat=0;this.jam=0;this.cutting=false;this.sawAngle=0;
+      this.chain=0;this.contact=null;this.strippedTime=0;this.resonance=0;
+    }
+
+    get captured(){return this.trap?.targets.size ?? 0;}
+    confines(enemy){return this.trap?.targets.has(enemy) ?? false;}
+
+    _updateVariants(dt){
+      this.resonance=Math.max(0,this.resonance-dt);
+      this.strippedTime=Math.max(0,this.strippedTime-dt);
+      if(this.axis && (this.axis.life-=dt)<=0)this.axis=null;
+      if(this.jam>0){
+        this.jam=Math.max(0,this.jam-dt);
+        this.heat=this.jam/1.4;
+        if(!this.jam && this.currentId==='saw')this.game.audio.weaponCue?.('sawReady');
+      }else if(!this.cutting)this.heat=Math.max(0,this.heat-dt*.75);
+      if(this.cutting&&!this.jam)this.sawAngle=(this.sawAngle+dt*13)%M.TAU;
+      else {this.chain=0;this.contact=null;}
+
+      const trap=this.trap;
+      if(!trap)return;
+      if(trap.delay>0){
+        const delay=trap.delay;
+        trap.delay=Math.max(0,delay-dt);
+        if(trap.delay>0)return;
+        dt-=delay;
+        this.game.audio.weaponCue?.('capsuleOpen',trap.position);
+      }
+      if((trap.life-=dt)<=0){
+        this.game.audio.weaponCue?.('capsuleEnd',trap.position);
+        this.trap=null;return;
+      }
+      // Recalculer les présences sans prolonger les autres ralentissements du monstre.
+      trap.targets.clear();
+      const center=trap.center;
+      for(const enemy of this.game.enemies){
+        if(!enemy.alive||enemy.boss||enemy.spawnTimer>0)continue;
+        center.copy(enemy.position);
+        if(!enemy.config.flying)center.y+=enemy.height*.48;
+        if(center.distanceTo(trap.position)<=trap.radius&&!this.game.arena.lineBlocked(trap.position,center)){
+          trap.targets.add(enemy);
+        }
+      }
     }
 
     ensureWeapon(id){
@@ -289,13 +456,14 @@
     state(){return this.states[this.currentId];}
 
     switchTo(id,force=false){
-      if(!D.WEAPONS[id]||!this.player.unlockedWeapons.has(id))return false;
+      if(!this.slots.includes(id)||!this.player.unlockedWeapons.has(id))return false;
       if(id===this.currentId&&!force)return false;
+      this.cutting=false;this.chain=0;this.contact=null;
       this.cancelReload();this.currentId=id;this.ensureWeapon(id);this.switchTimer=.42;this.weaponKick=.2;this.game.audio.ui('select');
       return true;
     }
     cycle(direction){
-      const ids=Object.values(D.WEAPONS).sort((a,b)=>a.slot-b.slot).filter(w=>this.player.unlockedWeapons.has(w.id)).map(w=>w.id);
+      const ids=this.slots.filter(id=>this.player.unlockedWeapons.has(id));
       const index=ids.indexOf(this.currentId);if(index<0)return;
       this.switchTo(ids[(index+direction+ids.length)%ids.length]);
     }
@@ -314,16 +482,16 @@
       this.swayY=damp(this.swayY,clamp(input.mouseDY*.00045,-.045,.045),12,dt);
       this.ads=damp(this.ads,input.mouse(2)?1:0,10,dt);
 
-      if(input.consume('Digit1'))this.switchTo('rifle');
-      if(input.consume('Digit2'))this.switchTo('shotgun');
-      if(input.consume('Digit3'))this.switchTo('smg');
-      if(input.consume('Digit4'))this.switchTo('nailgun');
-      if(input.consume('Digit5'))this.switchTo('chainlance');
-      if(input.consume('Digit6'))this.switchTo('exorcist');
+      for(let i=0;i<this.slots.length;i++)if(input.consume('Digit'+(i+1)))this.switchTo(this.slots[i]);
       if(input.wheel!==0)this.cycle(input.wheel>0?1:-1);
       if(input.consume('KeyR'))this.startReload();
       if(input.consume('KeyG'))this.throwGrenade();
       if(input.consume('KeyV'))this.melee();
+
+      const combatReady=typeof input.combatReady==='function'?input.combatReady():input.pointerLocked;
+      this.cutting=this.currentId==='saw'&&!this.jam&&!this.switchTimer&&!this.reloading&&!this.meleeTimer&&
+        this.state().mag>0&&combatReady&&input.mouse(0);
+      this._updateVariants(dt);
 
       if(this.reloading){
         this.reloadTimer-=dt;
@@ -333,7 +501,6 @@
       if(this.switchTimer>0)return;
       const config=this.current();
       const wantsFire=config.automatic?input.mouse(0):input.consumeMouse(0);
-      const combatReady=typeof input.combatReady==='function'?input.combatReady():input.pointerLocked;
       if(wantsFire&&this.game.state==='playing'&&combatReady)this.fire();
     }
 
@@ -363,12 +530,21 @@
     fire(){
       const config=this.current(),state=this.state();
       if(this.cooldown>0||this.reloading||this.switchTimer>0)return false;
+      const saw=config.id==='saw';
+      if(saw&&(this.jam>0||this.meleeTimer>0))return false;
       if(state.mag<=0){this.game.audio.dryFire();this.cooldown=.16;this.startReload();return false;}
       state.mag--;this.cooldown=1/(config.fireRate*this.player.fireRateMultiplier());
-      this.muzzleFlash=1;this.weaponKick=Math.min(.42,this.weaponKick+config.kick);this.weaponKickSide+=randRange(-config.kick*.14,config.kick*.14);
+      this.muzzleFlash=saw?0:1;this.weaponKick=Math.min(.42,this.weaponKick+config.kick);this.weaponKickSide+=randRange(-config.kick*.14,config.kick*.14);
       this.player.addRecoil(config.recoil*this.player.modifiers.recoilMul,randRange(-config.recoil*.28,config.recoil*.28)*this.player.modifiers.recoilMul);
       this.player.shake(config.id === 'shotgun' ? .16 : .055, config.id === 'shotgun' ? .16 : .09);
-      this.game.audio.gun(config.id);
+      if(saw){
+        this.heat=Math.min(1,this.heat+1/12);
+        this.game.audio.gun(config.id,0,this.heat);
+        if(this.heat>=1){
+          this.jam=1.4;this.cutting=false;
+          this.game.audio.weaponCue?.('sawJam');
+        }
+      }else this.game.audio.gun(config.id);
       this.shotsFired++;this.game.stats.shots++;
 
       cameraBasis(this.game.camera.yaw,this.game.camera.pitch,this.aimForward,this.aimRight,this.aimUp);
@@ -386,17 +562,68 @@
       }
       if(shotHit){this.shotsHit++;this.game.stats.hits++;}
       if(totalDamage>0&&this.player.modifiers.lifesteal>0)this.player.heal(Math.min(12,totalDamage*this.player.modifiers.lifesteal));
-      const muzzle=this.getMuzzleWorldPosition();
-      const tracerColor=config.tracerColor??(config.id==='shotgun'?0xffb05d:0xff6a55);
-      const tracerWidth=config.id === 'nailgun' ? .085 : config.id === 'chainlance' ? .095 : config.id === 'exorcist' ? .052 : .035;
-      if(firstImpact)this.game.spawnTracer(muzzle,firstImpact,tracerColor,tracerWidth);
-      this.game.particles.burst(muzzle,{count:config.id==='shotgun'?12:config.id==='chainlance'?10:5,color:tracerColor,speedMin:1.3,speedMax:3.6,sizeMin:.035,sizeMax:.10,lifeMin:.08,lifeMax:.20,gravity:0,spray:'muzzle',direction:this.aimForward,settings:this.game.settings});
+      if(!saw){
+        const muzzle=this.getMuzzleWorldPosition();
+        const tracerColor=config.tracerColor??(config.id==='shotgun'?0xffb05d:0xff6a55);
+        const tracerWidth=config.id === 'nailgun' ? .085 : config.id === 'chainlance' ? .095 : config.id === 'exorcist' ? .052 : .035;
+        if(firstImpact)this.game.spawnTracer(muzzle,firstImpact,tracerColor,tracerWidth);
+        this.game.particles.burst(muzzle,{count:config.id==='shotgun'?12:config.id==='chainlance'?10:5,color:tracerColor,speedMin:1.3,speedMax:3.6,sizeMin:.035,sizeMax:.10,lifeMin:.08,lifeMax:.20,gravity:0,spray:'muzzle',direction:this.aimForward,settings:this.game.settings});
+      }
       if(state.mag<=0&&state.reserve>0)setTimeout(()=>{if(this.game.state==='playing'&&this.state()===state)this.startReload();},120);
       return true;
     }
 
+    _cutPlate(hit,direction){
+      const enemy=hit?.enemy;
+      const front=enemy?.type==='flayed'&&!enemy.boss&&!enemy.stripped&&hit.zone==='body'&&
+        -(direction.x*Math.sin(enemy.yaw)+direction.z*Math.cos(enemy.yaw))>.28;
+      if(!front){this.contact=null;this.chain=0;return;}
+      this.chain=this.contact===enemy?this.chain+.25:.25;
+      this.contact=enemy;
+      if(this.chain<1)return;
+      // Les Écorchés partagent la fiche de la caste. Seule cette cible perd son blindage.
+      enemy.config={...enemy.config,frontalArmor:0};enemy.stripped=true;
+      this.contact=null;this.chain=0;this.strippedTime=.75;
+      this.game.audio.weaponCue?.('sawStrip');
+      return true;
+    }
+
+    _placeTrap(position,direction,collider){
+      const normal=impactNormal(position,direction,collider,this.game.arena.sector?.floorHeight);
+      this.trap={position:position.clone().addScaled(normal,.04),radius:3.8,delay:.32,life:3.2,duration:3.2,
+        targets:new Set(),center:new Vec3()};
+    }
+
+    _matchEcho(origin,direction,distance,enemy){
+      const axis=this.axis;
+      this.resonance=0;
+      if(!axis){
+        this.axis={start:origin.clone(),end:origin.clone().addScaled(direction,distance),
+          direction:direction.clone(),distance,life:4,duration:4};
+        this.game.audio.weaponCue?.('echoMark');
+        return false;
+      }
+      this.axis=null;
+      // Le deuxième tir doit lui aussi toucher la cible. Une silhouette derrière un mur
+      // ou seulement proche du premier axe ne déclenche jamais le bonus.
+      if(!enemy?.raycast(axis.start,axis.direction,axis.distance).hit)return false;
+      this.resonance=.75;
+      this.game.audio.weaponCue?.('echoHit');
+      return true;
+    }
+
     _trace(origin,direction,config){
-      const world=this.game.arena.raycastWorld(origin,direction,config.range);
+      const arena=this.game.arena;
+      let world=arena.raycastWorld(origin,direction,config.range);
+      const saw=config.id==='saw',capsule=config.id==='capsule',echo=config.id==='echo';
+      // La rampe possède son propre rayon de collision. Les sols plats sont décoratifs
+      // pour les balles ordinaires, mais doivent pouvoir accueillir une capsule.
+      if((capsule||echo||saw)&&direction.y<0&&!arena.sector?.floorRay){
+        const distance=-origin.y/direction.y;
+        if(distance>=0&&distance<=config.range&&(!world.hit||distance<world.distance)){
+          world={hit:true,distance,collider:{tag:'floor'}};
+        }
+      }
       const maxDistance=world.hit?Math.min(config.range,world.distance):config.range;
       const hits=[];
       for(const enemy of this.game.enemies){
@@ -407,20 +634,30 @@
       hits.sort((a,b)=>a.distance-b.distance);
       if(this.game.modeId==='quarter'){
         const position=NT.Quarter.hit(this.game,origin,direction,hits[0]?.distance??maxDistance);
-        if(position)return {hit:true,damage:0,position};
+        if(position){
+          if(saw)this._cutPlate(null,direction);
+          if(capsule)this._placeTrap(position,direction);
+          if(echo)this._matchEcho(origin,direction,maxDistance);
+          return {hit:true,damage:0,position};
+        }
       }
-      const maxTargets=1+config.penetration+this.player.modifiers.penetration;
+      const strip=saw&&this._cutPlate(hits[0],direction);
+      const resonant=echo&&this._matchEcho(origin,direction,maxDistance,hits[0]?.enemy);
+      const maxTargets=saw||capsule?1:1+config.penetration+this.player.modifiers.penetration;
       let damageDone=0,hitAny=false,lastPosition=null;
       for(let index=0;index<Math.min(maxTargets,hits.length);index++){
         const hit=hits[index],distance=hit.distance;
         const falloff = distance <= config.falloffStart ? 1 : (distance >= config.falloffEnd ? .55 : lerp(1, .55, (distance - config.falloffStart) / (config.falloffEnd - config.falloffStart)));
         const headMultiplier=hit.zone==='head'?config.headMultiplier*this.player.modifiers.headMul:1;
         let damage=config.damage*this.player.damageMultiplier()*falloff*Math.pow(.78,index);
+        if(resonant&&index===0)damage*=2.5;
         if(config.special==='purifier'){
           damage*=1+this.player.corruption*.62;
           if(hit.enemy.type==='choir'||hit.enemy.type==='archdeacon'||hit.enemy.config.flying)damage*=1.24;
         }
         const hitPosition=origin.clone().addScaled(direction,distance);
+        if(strip)this.game.spawnTracer(this.getMuzzleWorldPosition(),hitPosition,config.tracerColor,.035);
+        if(capsule)this._placeTrap(hitPosition,direction);
         const result=hit.enemy.takeDamage(damage,{zone:hit.zone,headMultiplier,direction,weapon:config.id,source:'weapon',stun:config.special === 'chain_pull' ? .32 : config.special === 'purifier' ? .05 : 0,slow:config.special === 'chain_pull' ? .42 : 0,slowDuration:config.special === 'chain_pull' ? 1.65 : 0});
         if(config.special==='chain_pull'){
           this.game.spawnArc(origin,hitPosition,config.tracerColor);
@@ -441,6 +678,7 @@
       }
       if(!hitAny){
         const position=origin.clone().addScaled(direction,maxDistance);
+        if(capsule&&world.hit)this._placeTrap(position,direction,world.collider);
         if(world.hit) this._impact(position,direction,null,5,world.collider);
         return {hit:false,damage:0,position};
       }
@@ -481,7 +719,8 @@
       let target=null,best=2.65;
       for(const enemy of this.game.enemies){
         if(!enemy.alive||enemy.spawnTimer>.65)continue;
-        const center=new Vec3(enemy.position.x,enemy.config.flying?enemy.position.y:enemy.height*.52,enemy.position.z);
+        const center=enemy.position.clone();
+        if(!enemy.config.flying)center.y+=enemy.height*.52;
         const to=center.clone().sub(origin),distance=to.length();
         if(distance>best||distance<.001)continue;
         const facing=to.clone().scale(1/distance);
@@ -506,13 +745,20 @@
 
     _chainArc(source,damage){
       let nearest=null,dist=5.8;
+      const start=source.position.clone(),end=new Vec3(),point=new Vec3();
+      if(!source.config.flying)start.y+=source.height*.48;
       for(const enemy of this.game.enemies){
-        if(enemy===source||!enemy.alive)continue;
-        const d=enemy.position.distanceTo(source.position);if(d<dist){dist=d;nearest=enemy;}
+        if(enemy===source||!enemy.alive||enemy.spawnTimer>.65)continue;
+        const d=enemy.position.distanceTo(source.position);
+        if(d>=dist)continue;
+        point.copy(enemy.position);
+        if(!enemy.config.flying)point.y+=enemy.height*.48;
+        if(this.game.arena.lineBlocked(start,point))continue;
+        dist=d;nearest=enemy;end.copy(point);
       }
       if(nearest){
-        nearest.takeDamage(damage,{zone:'body',headMultiplier:1,stun:.18,source:'chain'});
-        this.game.spawnArc(source.position,nearest.position,0x69e3e8);
+        nearest.takeDamage(damage,{zone:'body',headMultiplier:1,stun:nearest.boss?0:.18,source:'chain'});
+        this.game.spawnArc(start,end,0x69e3e8);
       }
     }
 
@@ -569,6 +815,19 @@
     drawViewmodel(renderer,time){
       this._buildViewRoot();
       const visual=this.visuals[this.currentId];
+      // Témoins continus pilotés par la simulation, sans pulsation ni tirage aléatoire.
+      if(this.currentId==='saw'){
+        const heat=this.jam>0?1:clamp(this.heat||0,0,1);
+        this.materials.bladeHeat.emissive[1]=.69-.64*heat;
+        this.materials.bladeHeat.emissive[2]=.36*(1-heat);
+      }else if(this.currentId==='echo'){
+        this.materials.resonance.emissive[0]=this.axis ? 1 : .52;
+        this.materials.resonance.emissive[1]=this.axis ? .8 : .26;
+      }else if(this.currentId==='capsule'){
+        const open=this.trap?.delay<=0;
+        this.materials.charge.emissive[1]=open ? .94 : .8;
+        this.materials.charge.emissive[2]=open ? .54 : .65;
+      }
       const reducedMotion=this.game.settings?.reducedMotion;
       const motion=reducedMotion?.22:1;
       const reload=this.reloading?clamp(1-this.reloadTimer/this.reloadDuration,0,1):0;
@@ -582,7 +841,7 @@
         if(group.name!=='frame'){
           const local=group.transform;
           if(group.name==='support'){
-            const lowFeed=this.currentId==='rifle'||this.currentId==='smg'||this.currentId==='nailgun';
+            const lowFeed=this.currentId==='rifle'||this.currentId==='smg'||this.currentId==='nailgun'||this.currentId==='echo';
             local.set(-.031*reach,-(lowFeed?.239:.105)*feed,.274*reach+.118*pump,-.061*reach,0,-.165*reach);
           } else if(group.name==='gauge'){
             // Une seule barre derrière quatre caches fixes suit le chargeur réel.
@@ -590,10 +849,19 @@
             if(state?.mag===0)continue;
             const ratio=state?clamp(state.mag/this.magazineSize(this.currentId),0,1):1;
             local.set(-.045*(1-ratio),0,0,0,0,0,ratio,1,1);
+          } else if(group.name==='wheel'){
+            mat4Multiply(group.world,parent,visual.mount);
+            parent=group.world;
+            local.set(0,0,0,reducedMotion ? 0 : this.sawAngle||0);
           } else if(group.name==='bolt'){
             local.set(0,0,this.muzzleFlash*.068*motion,0,0,0);
+          } else if(this.currentId==='capsule'){
+            // Le barillet sort à gauche pour le rechargement. Un tir avance d’un cran.
+            const indexing=clamp(this.cooldown*this.current().fireRate*3-2,0,1);
+            const angle=reducedMotion ? 0 : -Math.PI*.5*indexing;
+            local.set(spindleX-.157*feed,spindleY-.05*feed,.052*feed,0,0,angle);
           } else {
-            const sideFeed=this.currentId==='shotgun'||this.currentId==='exorcist';
+            const sideFeed=this.currentId==='shotgun'||this.currentId==='exorcist'||this.currentId==='saw';
             local.set(-feed*(sideFeed?.163:.037),-feed*(sideFeed?.043:.283),.018*feed,0,0,-.094*feed);
           }
           mat4Multiply(group.world,parent,local.updateMatrix());
@@ -620,7 +888,25 @@
 
     hud(){
       const config=this.current(),state=this.state();
-      return {id:config.id,name:config.name,subtitle:config.subtitle,mag:state?.mag||0,reserve:state?.reserve||0,reloading:this.reloading,reloadProgress:this.reloading?1-this.reloadTimer/this.reloadDuration:0};
+      let signal='',meter=0,alert=false,bonus=false;
+      const seconds=t=>(Math.ceil(t*10)/10).toFixed(1).replace('.',',')+' s';
+      if(config.id==='saw'){
+        meter=this.heat;alert=this.heat>=.8||this.jam>0;
+        if(this.jam>0)signal='BLOCAGE '+seconds(this.jam);
+        else if(this.strippedTime>0){signal='DÉPOSÉ';bonus=true;}
+        else if(this.chain)signal='DÉPOSE '+this.chain*4+'/4';
+        else signal='CHALEUR '+Math.round(this.heat*100)+' %';
+      }else if(config.id==='capsule'&&this.trap){
+        const t=this.trap;
+        signal=t.delay>0?'AMORÇAGE':'ENTRAVE '+seconds(t.life);
+        meter=t.delay>0?1-t.delay/.32:t.life/t.duration;bonus=this.captured>0;
+      }else if(config.id==='echo'){
+        if(this.axis){signal='AXE '+seconds(this.axis.life);meter=this.axis.life/this.axis.duration;}
+        else if(this.resonance>0){signal='ÉCHO ×2,5';meter=1;bonus=true;}
+      }
+      return {id:config.id,name:config.name,subtitle:config.subtitle,mag:state?.mag||0,reserve:state?.reserve||0,
+        reloading:this.reloading,reloadProgress:this.reloading?1-this.reloadTimer/this.reloadDuration:0,
+        signal,meter,alert,bonus};
     }
   }
 

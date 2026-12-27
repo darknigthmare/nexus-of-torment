@@ -1,5 +1,9 @@
 # Provenance des visuels originaux
 
+## L’atelier de dépose · 1.9.0
+
+Les trois armes de la [planche de l’atelier](../assets/variants.webp) sont des vues des [modèles WebGL du jeu](../src/game/weapons.js). La commande `node tools/weapon-plates.mjs` permet de la recalculer avec Chrome et les textures locales. La planche réunit la Scie de dépose, le Lance-grenades de confinement et la Lunette d’écho dans cet ordre. Les effets de zone et la ligne de visée utilisent la géométrie du moteur. Les trois tirs et sept signaux de mécanique sont synthétisés par [Web Audio](../src/core/audio.js).
+
 ## Le Quart fantôme · 1.6.0
 
 - Quatre environnements géométriques propres au jeu dans [quarter-arenas.js](../src/game/quarter-arenas.js).

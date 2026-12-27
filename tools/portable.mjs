@@ -63,7 +63,7 @@ try {
         }
         return sources.size;
       });
-      assert.equal(decoded,9,'Affiche et huit planches décodables');
+      assert.equal(decoded,10,'Affiche et neuf planches décodables');
     }
     await page.locator('#start-button').click();
     for (const [sector,surface] of [['sanctum','iron'],['nave','sutures'],['ossuary','grate'],['chapel','sutures'],['works','grate'],['gallery','grate'],['heart','iron']]) {

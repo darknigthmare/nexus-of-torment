@@ -1,0 +1,1105 @@
+{
+  "version": "1.9.0",
+  "revision": "nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb",
+  "chrome": "159.0.8154.113",
+  "automated": true,
+  "sourceComparison": {
+    "reference": "707680744f2594c77b738507b7a4aec62ada6f10d11d71909fc1e49dda70a222",
+    "candidateWeapons": "ca112c16672f3de29e54179e891ab51bde8e63e2526722ffdf7c3e80c1ab93d1",
+    "scope": "Six armes de la 1.8.0 isolées dans WebGL, hors HUD et décor. Comparaison exacte des tableaux RGBA.",
+    "seed": 1369099842,
+    "camera": {
+      "x": 0,
+      "y": 1.72,
+      "z": 8,
+      "yaw": 0.13,
+      "pitch": -0.08,
+      "fov": 82,
+      "time": 2.2
+    },
+    "poses": {
+      "rest": {},
+      "ads": {
+        "ads": 1
+      },
+      "reload": {
+        "reloading": true,
+        "reloadDuration": 2,
+        "reloadTimer": 1.04
+      },
+      "fire": {
+        "muzzleFlash": 0.92,
+        "weaponKick": 0.11,
+        "weaponKickSide": 0.014
+      },
+      "melee": {
+        "meleeTimer": 0.215
+      },
+      "calm": {
+        "reducedMotion": true,
+        "reducedFlashes": true,
+        "muzzleFlash": 0.84,
+        "weaponKick": 0.1
+      }
+    },
+    "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "summary": {
+      "count": 72,
+      "identical": 72,
+      "rgbaBytes": 180109440,
+      "minVisible": 61814,
+      "maxVisible": 185089
+    },
+    "errors": [],
+    "frames": [
+      [
+        "rifle",
+        "rest",
+        "1280x720",
+        91088,
+        "776623b8c727f6d546ff2133f7c15dfc2fdc8fd5897816780474ceb7ee22d357",
+        "776623b8c727f6d546ff2133f7c15dfc2fdc8fd5897816780474ceb7ee22d357",
+        0
+      ],
+      [
+        "rifle",
+        "ads",
+        "1280x720",
+        84689,
+        "4fb61d137cf09687d75b8b5c615dd8fa357bf9ac14b56d94d4472e75bfa2ac7c",
+        "4fb61d137cf09687d75b8b5c615dd8fa357bf9ac14b56d94d4472e75bfa2ac7c",
+        0
+      ],
+      [
+        "rifle",
+        "reload",
+        "1280x720",
+        169091,
+        "4783e1fb5df89061959c074563de3bb2d5384dbec2949cc5337b58bb5a40c5e0",
+        "4783e1fb5df89061959c074563de3bb2d5384dbec2949cc5337b58bb5a40c5e0",
+        0
+      ],
+      [
+        "rifle",
+        "fire",
+        "1280x720",
+        101525,
+        "1f0b419875503eebed745249857cf10549e151f8a4675720326afbf507c645ac",
+        "1f0b419875503eebed745249857cf10549e151f8a4675720326afbf507c645ac",
+        0
+      ],
+      [
+        "rifle",
+        "melee",
+        "1280x720",
+        91543,
+        "622810622312382160f497d083aeec58db4ec32deccbd0f3ba705a66ae6e19bb",
+        "622810622312382160f497d083aeec58db4ec32deccbd0f3ba705a66ae6e19bb",
+        0
+      ],
+      [
+        "rifle",
+        "calm",
+        "1280x720",
+        91645,
+        "feeb5233260d4040830e1ffd939596eee4ba857be81cf760aa6e8cfe5e2b0dce",
+        "feeb5233260d4040830e1ffd939596eee4ba857be81cf760aa6e8cfe5e2b0dce",
+        0
+      ],
+      [
+        "shotgun",
+        "rest",
+        "1280x720",
+        93834,
+        "b05a6b977fce5125ac64d702ee3ac7c639dd03362fe5d3e5d9394e875bc989af",
+        "b05a6b977fce5125ac64d702ee3ac7c639dd03362fe5d3e5d9394e875bc989af",
+        0
+      ],
+      [
+        "shotgun",
+        "ads",
+        "1280x720",
+        92756,
+        "cf5b3a98fea0257160b447657abfbffb50917b9c3eb681251fde572a8b829432",
+        "cf5b3a98fea0257160b447657abfbffb50917b9c3eb681251fde572a8b829432",
+        0
+      ],
+      [
+        "shotgun",
+        "reload",
+        "1280x720",
+        162850,
+        "52fe4db3ca0677697f350651accdaa02cbabc650c0198dafb2148c85b0b82aca",
+        "52fe4db3ca0677697f350651accdaa02cbabc650c0198dafb2148c85b0b82aca",
+        0
+      ],
+      [
+        "shotgun",
+        "fire",
+        "1280x720",
+        103921,
+        "aa6da5abbf3106f81372c19b6beed5a3358a9dc564354a1f72eab5c72c67bdb1",
+        "aa6da5abbf3106f81372c19b6beed5a3358a9dc564354a1f72eab5c72c67bdb1",
+        0
+      ],
+      [
+        "shotgun",
+        "melee",
+        "1280x720",
+        89003,
+        "bc1d7b85c5bc7dec285da6f422a1f3835f6eddd80ff12a618fa6e35b462925c4",
+        "bc1d7b85c5bc7dec285da6f422a1f3835f6eddd80ff12a618fa6e35b462925c4",
+        0
+      ],
+      [
+        "shotgun",
+        "calm",
+        "1280x720",
+        94523,
+        "6758c165dcb7fb1ee67d8eb1091ab034a129f5c92901541cd63e25213a650f2d",
+        "6758c165dcb7fb1ee67d8eb1091ab034a129f5c92901541cd63e25213a650f2d",
+        0
+      ],
+      [
+        "smg",
+        "rest",
+        "1280x720",
+        83731,
+        "f76b0bcb4fcf79e54fbf56def9c4b95528f9af7d7834202717075a54563cccbb",
+        "f76b0bcb4fcf79e54fbf56def9c4b95528f9af7d7834202717075a54563cccbb",
+        0
+      ],
+      [
+        "smg",
+        "ads",
+        "1280x720",
+        90093,
+        "6ea1df1bd850e05783a268cb64ce1cc23398cbe1353e8ea8c0d0b62deffe6593",
+        "6ea1df1bd850e05783a268cb64ce1cc23398cbe1353e8ea8c0d0b62deffe6593",
+        0
+      ],
+      [
+        "smg",
+        "reload",
+        "1280x720",
+        146520,
+        "db0475a0574b16eef1a2854cf81d9536d1d6773e18803fee59f0410f75001b53",
+        "db0475a0574b16eef1a2854cf81d9536d1d6773e18803fee59f0410f75001b53",
+        0
+      ],
+      [
+        "smg",
+        "fire",
+        "1280x720",
+        94276,
+        "ff9ed08466489f18ddcc2b0607a56b47a28c7cb10e50b1f5b3450e6f5dad4d61",
+        "ff9ed08466489f18ddcc2b0607a56b47a28c7cb10e50b1f5b3450e6f5dad4d61",
+        0
+      ],
+      [
+        "smg",
+        "melee",
+        "1280x720",
+        89961,
+        "ff65507090b3bffca8f8139d7c7782c016a3fd743a83d4c1d3d9005dd92b4013",
+        "ff65507090b3bffca8f8139d7c7782c016a3fd743a83d4c1d3d9005dd92b4013",
+        0
+      ],
+      [
+        "smg",
+        "calm",
+        "1280x720",
+        84208,
+        "5c2911498c43c3559eafa0e6102bdc75f38e7170e2f6fab6684455fb6aefe3fe",
+        "5c2911498c43c3559eafa0e6102bdc75f38e7170e2f6fab6684455fb6aefe3fe",
+        0
+      ],
+      [
+        "nailgun",
+        "rest",
+        "1280x720",
+        107798,
+        "f11ccc9e3eb61380e2e432fe136e9c8d35e3a369a2b66719093e2a0d3a55ba89",
+        "f11ccc9e3eb61380e2e432fe136e9c8d35e3a369a2b66719093e2a0d3a55ba89",
+        0
+      ],
+      [
+        "nailgun",
+        "ads",
+        "1280x720",
+        98115,
+        "a9b6f381c9634258b2ee56e5d3b553140735a832cc2666c74b5f9e9747ac5bc6",
+        "a9b6f381c9634258b2ee56e5d3b553140735a832cc2666c74b5f9e9747ac5bc6",
+        0
+      ],
+      [
+        "nailgun",
+        "reload",
+        "1280x720",
+        179706,
+        "d6a91aae70ac841ce48cd880a14a1c5400d324d3c04741466f16bc144037df22",
+        "d6a91aae70ac841ce48cd880a14a1c5400d324d3c04741466f16bc144037df22",
+        0
+      ],
+      [
+        "nailgun",
+        "fire",
+        "1280x720",
+        118485,
+        "42b2aa959e28085050d6235ffcc2013546dcd0e3478e2dc5bd5afe3da09e3ec1",
+        "42b2aa959e28085050d6235ffcc2013546dcd0e3478e2dc5bd5afe3da09e3ec1",
+        0
+      ],
+      [
+        "nailgun",
+        "melee",
+        "1280x720",
+        98571,
+        "f03cee5c6c689008e08eae29fe5808ed5c79752b51a56de7cea9a9bea9c92a6b",
+        "f03cee5c6c689008e08eae29fe5808ed5c79752b51a56de7cea9a9bea9c92a6b",
+        0
+      ],
+      [
+        "nailgun",
+        "calm",
+        "1280x720",
+        108556,
+        "93666d69d90ec6b39805e16671072732697af90dc55b45902af000ae4f692ec3",
+        "93666d69d90ec6b39805e16671072732697af90dc55b45902af000ae4f692ec3",
+        0
+      ],
+      [
+        "chainlance",
+        "rest",
+        "1280x720",
+        105710,
+        "55c6f4b39a02cedc31d30611cfcaeed3ac204caf8311f641bebd961cdb06d205",
+        "55c6f4b39a02cedc31d30611cfcaeed3ac204caf8311f641bebd961cdb06d205",
+        0
+      ],
+      [
+        "chainlance",
+        "ads",
+        "1280x720",
+        101879,
+        "532e84f7ffb4a0f804d6ad6f6d182913d074b9732721e2ad25047c1f27bc1fde",
+        "532e84f7ffb4a0f804d6ad6f6d182913d074b9732721e2ad25047c1f27bc1fde",
+        0
+      ],
+      [
+        "chainlance",
+        "reload",
+        "1280x720",
+        185089,
+        "6f1f6680e825130e51fc0dd4356e64dc432624513d24b8ca32834e71e56bf2b4",
+        "6f1f6680e825130e51fc0dd4356e64dc432624513d24b8ca32834e71e56bf2b4",
+        0
+      ],
+      [
+        "chainlance",
+        "fire",
+        "1280x720",
+        116398,
+        "bef63af91db740e4f519b6b8e7b7fdccb589e9d603eba49148f0a51344adccc1",
+        "bef63af91db740e4f519b6b8e7b7fdccb589e9d603eba49148f0a51344adccc1",
+        0
+      ],
+      [
+        "chainlance",
+        "melee",
+        "1280x720",
+        94890,
+        "c9a387895365b0cfcf541fd7e2db735bf4bb6063a73b7bbe2c2dbeeaaf0dafb8",
+        "c9a387895365b0cfcf541fd7e2db735bf4bb6063a73b7bbe2c2dbeeaaf0dafb8",
+        0
+      ],
+      [
+        "chainlance",
+        "calm",
+        "1280x720",
+        106632,
+        "7cf4076f9610fb5d138c793cfb2b31b77c32de58307433e28c51927b25e37747",
+        "7cf4076f9610fb5d138c793cfb2b31b77c32de58307433e28c51927b25e37747",
+        0
+      ],
+      [
+        "exorcist",
+        "rest",
+        "1280x720",
+        91682,
+        "e08fcf56a1f20536a8876444ce619bb149f249d99e1aafb0b2372da17fa4274e",
+        "e08fcf56a1f20536a8876444ce619bb149f249d99e1aafb0b2372da17fa4274e",
+        0
+      ],
+      [
+        "exorcist",
+        "ads",
+        "1280x720",
+        97173,
+        "ab156d4573c4209c5da1c5d55393562bea044e38aeb331b3bedbc473fd054a00",
+        "ab156d4573c4209c5da1c5d55393562bea044e38aeb331b3bedbc473fd054a00",
+        0
+      ],
+      [
+        "exorcist",
+        "reload",
+        "1280x720",
+        171261,
+        "c304930af20088771e79c8759ff0a92e4e438c96b6f4a0040f33ee18008045c8",
+        "c304930af20088771e79c8759ff0a92e4e438c96b6f4a0040f33ee18008045c8",
+        0
+      ],
+      [
+        "exorcist",
+        "fire",
+        "1280x720",
+        101514,
+        "8291c3b00fc274b2cdebbc0f3266e7ab3f2aa2c3c815c651ef063a4a7f9b0488",
+        "8291c3b00fc274b2cdebbc0f3266e7ab3f2aa2c3c815c651ef063a4a7f9b0488",
+        0
+      ],
+      [
+        "exorcist",
+        "melee",
+        "1280x720",
+        88562,
+        "6af63cdc09b7a0b7be43ddaa2f8b752e5f43a3dbcf99d92919980df8709358f0",
+        "6af63cdc09b7a0b7be43ddaa2f8b752e5f43a3dbcf99d92919980df8709358f0",
+        0
+      ],
+      [
+        "exorcist",
+        "calm",
+        "1280x720",
+        92438,
+        "adcf8f4a356d042e8c9ea51e344d39e66704cf8b1ffb9e72bdbd0f52bf6f358c",
+        "adcf8f4a356d042e8c9ea51e344d39e66704cf8b1ffb9e72bdbd0f52bf6f358c",
+        0
+      ],
+      [
+        "rifle",
+        "rest",
+        "390x844",
+        66584,
+        "509631cd5d83849f945788d12543ed2b857e7a9066a3f807d06cfebc4e4b3fed",
+        "509631cd5d83849f945788d12543ed2b857e7a9066a3f807d06cfebc4e4b3fed",
+        0
+      ],
+      [
+        "rifle",
+        "ads",
+        "390x844",
+        100524,
+        "69b5e73628474f0d864a551a41b0899ec1564e05ff7e6072331e5187725e155a",
+        "69b5e73628474f0d864a551a41b0899ec1564e05ff7e6072331e5187725e155a",
+        0
+      ],
+      [
+        "rifle",
+        "reload",
+        "390x844",
+        91473,
+        "a8d7d9c7d6f397c14477857f77d5dd410339068cdfc0feb9bd3fd3227e2f33fa",
+        "a8d7d9c7d6f397c14477857f77d5dd410339068cdfc0feb9bd3fd3227e2f33fa",
+        0
+      ],
+      [
+        "rifle",
+        "fire",
+        "390x844",
+        71155,
+        "ab3ca8dbb01e5ca1ac2e96865ce303a9c915206d0b93331308bcb2f80bc4b468",
+        "ab3ca8dbb01e5ca1ac2e96865ce303a9c915206d0b93331308bcb2f80bc4b468",
+        0
+      ],
+      [
+        "rifle",
+        "melee",
+        "390x844",
+        67707,
+        "70bf092863a59ade0478f6be093675c0c753346de2e7e0eae284bc6727631d04",
+        "70bf092863a59ade0478f6be093675c0c753346de2e7e0eae284bc6727631d04",
+        0
+      ],
+      [
+        "rifle",
+        "calm",
+        "390x844",
+        66830,
+        "e8d53f88e35f3547fd110eb25e541382e14ff3cbb645ff6134d12702d94e5190",
+        "e8d53f88e35f3547fd110eb25e541382e14ff3cbb645ff6134d12702d94e5190",
+        0
+      ],
+      [
+        "shotgun",
+        "rest",
+        "390x844",
+        68168,
+        "19f557401b393a71d5a0fe2db6e29e93b4f150480721a99fdbfc2f4f6b1d9da4",
+        "19f557401b393a71d5a0fe2db6e29e93b4f150480721a99fdbfc2f4f6b1d9da4",
+        0
+      ],
+      [
+        "shotgun",
+        "ads",
+        "390x844",
+        105962,
+        "cd78e2089c2558b6a49fc9614d4e36b61c3d7fea06880f887c3fed5559b76790",
+        "cd78e2089c2558b6a49fc9614d4e36b61c3d7fea06880f887c3fed5559b76790",
+        0
+      ],
+      [
+        "shotgun",
+        "reload",
+        "390x844",
+        105520,
+        "75faef9d7473311211c535a85e5ef8c6bf3e2ce6ba536b8e0293fdc239517954",
+        "75faef9d7473311211c535a85e5ef8c6bf3e2ce6ba536b8e0293fdc239517954",
+        0
+      ],
+      [
+        "shotgun",
+        "fire",
+        "390x844",
+        72662,
+        "eceea0d466947b5dcbbcf532e8c9fcfe3d0929d7e323395a6b10efe8dd41f5e4",
+        "eceea0d466947b5dcbbcf532e8c9fcfe3d0929d7e323395a6b10efe8dd41f5e4",
+        0
+      ],
+      [
+        "shotgun",
+        "melee",
+        "390x844",
+        67150,
+        "427be8281bb24a27b0418098f281e99cbbef0803c9f36b2683c8a0d7ef5a21a1",
+        "427be8281bb24a27b0418098f281e99cbbef0803c9f36b2683c8a0d7ef5a21a1",
+        0
+      ],
+      [
+        "shotgun",
+        "calm",
+        "390x844",
+        68591,
+        "2150a3b12e6db5a051a2e8c57e9ca81a6406ac4cd157829e9b281005710e7329",
+        "2150a3b12e6db5a051a2e8c57e9ca81a6406ac4cd157829e9b281005710e7329",
+        0
+      ],
+      [
+        "smg",
+        "rest",
+        "390x844",
+        61814,
+        "ec532a94e700af492c6ee32682e2073cdbb6f23450f5bf6fc72be1ad394ab0d4",
+        "ec532a94e700af492c6ee32682e2073cdbb6f23450f5bf6fc72be1ad394ab0d4",
+        0
+      ],
+      [
+        "smg",
+        "ads",
+        "390x844",
+        100921,
+        "fbd7af8e598be4abe4f925105172e4073503a3c4a40786dba008a98a6102f6a7",
+        "fbd7af8e598be4abe4f925105172e4073503a3c4a40786dba008a98a6102f6a7",
+        0
+      ],
+      [
+        "smg",
+        "reload",
+        "390x844",
+        84418,
+        "5b31362236044ed68fe372c54faeebba8447ca1f5c48aafc4e11d4d65bb38a7d",
+        "5b31362236044ed68fe372c54faeebba8447ca1f5c48aafc4e11d4d65bb38a7d",
+        0
+      ],
+      [
+        "smg",
+        "fire",
+        "390x844",
+        66993,
+        "afdd1ad7f80620372b8aec6d14993f622ed04753af7faa73fe22effa004c00bb",
+        "afdd1ad7f80620372b8aec6d14993f622ed04753af7faa73fe22effa004c00bb",
+        0
+      ],
+      [
+        "smg",
+        "melee",
+        "390x844",
+        66100,
+        "8b6a02c3381ed6ec380859c0c6ae1471102c12a40d37398ee8db25bdcee0869c",
+        "8b6a02c3381ed6ec380859c0c6ae1471102c12a40d37398ee8db25bdcee0869c",
+        0
+      ],
+      [
+        "smg",
+        "calm",
+        "390x844",
+        61937,
+        "8fdf41fe0c93ca83ba91585422cbd60143c63db4c7c058c51909947ae2d872bc",
+        "8fdf41fe0c93ca83ba91585422cbd60143c63db4c7c058c51909947ae2d872bc",
+        0
+      ],
+      [
+        "nailgun",
+        "rest",
+        "390x844",
+        75429,
+        "0c51c2da6dc2c40249a3e77e1aed7128b1b7f6a553e086c28afb08e31173eae8",
+        "0c51c2da6dc2c40249a3e77e1aed7128b1b7f6a553e086c28afb08e31173eae8",
+        0
+      ],
+      [
+        "nailgun",
+        "ads",
+        "390x844",
+        114571,
+        "dab9f2054a48cb4141745f1ef0d064c69d194ebf49e45819d2b39654f55e457d",
+        "dab9f2054a48cb4141745f1ef0d064c69d194ebf49e45819d2b39654f55e457d",
+        0
+      ],
+      [
+        "nailgun",
+        "reload",
+        "390x844",
+        106140,
+        "82f226da16b230e00599e9ca7deafcb846d55006d10882dafec2086ab6d7abbb",
+        "82f226da16b230e00599e9ca7deafcb846d55006d10882dafec2086ab6d7abbb",
+        0
+      ],
+      [
+        "nailgun",
+        "fire",
+        "390x844",
+        78220,
+        "44688ecb9dc651f1e546d52da904524ab2193d8f06c8f0b3680c88fa5273f80f",
+        "44688ecb9dc651f1e546d52da904524ab2193d8f06c8f0b3680c88fa5273f80f",
+        0
+      ],
+      [
+        "nailgun",
+        "melee",
+        "390x844",
+        74542,
+        "b094c8c83908d19bd3fe7e00b13073d53ed323443668c70cc389bfa730691299",
+        "b094c8c83908d19bd3fe7e00b13073d53ed323443668c70cc389bfa730691299",
+        0
+      ],
+      [
+        "nailgun",
+        "calm",
+        "390x844",
+        75699,
+        "763a80fda02270d714aff5506536dfbe33abf2141f720293d9a558c9890ebb1c",
+        "763a80fda02270d714aff5506536dfbe33abf2141f720293d9a558c9890ebb1c",
+        0
+      ],
+      [
+        "chainlance",
+        "rest",
+        "390x844",
+        81407,
+        "734d138f4f54b6efb32b0cb72afcb6a6954c980950b132a7c05d024858a4b264",
+        "734d138f4f54b6efb32b0cb72afcb6a6954c980950b132a7c05d024858a4b264",
+        0
+      ],
+      [
+        "chainlance",
+        "ads",
+        "390x844",
+        120773,
+        "abcebe52fa52429e4cae637f109946e2cff59796cfcfb62fc80ae410007bd98c",
+        "abcebe52fa52429e4cae637f109946e2cff59796cfcfb62fc80ae410007bd98c",
+        0
+      ],
+      [
+        "chainlance",
+        "reload",
+        "390x844",
+        113220,
+        "7782aba75db895bdb3dcf1815858b59a554c82719baa9c78ae3c109d5a6cfcf5",
+        "7782aba75db895bdb3dcf1815858b59a554c82719baa9c78ae3c109d5a6cfcf5",
+        0
+      ],
+      [
+        "chainlance",
+        "fire",
+        "390x844",
+        83057,
+        "910efe0d97628c90cd1adfc4f58d329a8baad1c9899ac2d58bf52886bbb77c9c",
+        "910efe0d97628c90cd1adfc4f58d329a8baad1c9899ac2d58bf52886bbb77c9c",
+        0
+      ],
+      [
+        "chainlance",
+        "melee",
+        "390x844",
+        71377,
+        "f2be3bd293985fb66a7c52aac9c1dabd02385e7bd962b488075c430d066b0404",
+        "f2be3bd293985fb66a7c52aac9c1dabd02385e7bd962b488075c430d066b0404",
+        0
+      ],
+      [
+        "chainlance",
+        "calm",
+        "390x844",
+        81742,
+        "6f2d23acb13097fa3a85e94f091cc401178104e093ed8bc159f5b2d1d7bd5fb1",
+        "6f2d23acb13097fa3a85e94f091cc401178104e093ed8bc159f5b2d1d7bd5fb1",
+        0
+      ],
+      [
+        "exorcist",
+        "rest",
+        "390x844",
+        70817,
+        "07648b2bbc8bb6d01b0ce0b6322ffc4962b640088edd4748e349a67626c1ff45",
+        "07648b2bbc8bb6d01b0ce0b6322ffc4962b640088edd4748e349a67626c1ff45",
+        0
+      ],
+      [
+        "exorcist",
+        "ads",
+        "390x844",
+        110630,
+        "9a8ef9386640f51124877e3c29d0ad729ed33c352f191eeb63fee26e66a25161",
+        "9a8ef9386640f51124877e3c29d0ad729ed33c352f191eeb63fee26e66a25161",
+        0
+      ],
+      [
+        "exorcist",
+        "reload",
+        "390x844",
+        107139,
+        "58a96037353c6746eb69c160574a9d69ee5dca1ba57c106933108ab612b12093",
+        "58a96037353c6746eb69c160574a9d69ee5dca1ba57c106933108ab612b12093",
+        0
+      ],
+      [
+        "exorcist",
+        "fire",
+        "390x844",
+        73806,
+        "0bb778bc6870823b746a216e4669b8deb23df3c20d248b090a50be4b3472037b",
+        "0bb778bc6870823b746a216e4669b8deb23df3c20d248b090a50be4b3472037b",
+        0
+      ],
+      [
+        "exorcist",
+        "melee",
+        "390x844",
+        65485,
+        "5f09b8b11d3017fa6852578e77dc035279df959db36cd63e197387965784c838",
+        "5f09b8b11d3017fa6852578e77dc035279df959db36cd63e197387965784c838",
+        0
+      ],
+      [
+        "exorcist",
+        "calm",
+        "390x844",
+        71199,
+        "0fa231b918380e627578a2d0f12caee6fa0b05faab143cee8d0b0a7264bbb596",
+        "0fa231b918380e627578a2d0f12caee6fa0b05faab143cee8d0b0a7264bbb596",
+        0
+      ]
+    ],
+    "columns": [
+      "weapon",
+      "pose",
+      "viewport",
+      "visiblePixels",
+      "v1.8.0 SHA-256",
+      "v1.9.0 SHA-256",
+      "changedPixels"
+    ]
+  },
+  "audio": {
+    "sampleRate": 48000,
+    "results": [
+      {
+        "id": "saw",
+        "l": 0.062303703278303146,
+        "r": 0.062303703278303146,
+        "peak": 0.062303703278303146,
+        "rms": 0.004792424901168053,
+        "state": "running"
+      },
+      {
+        "id": "sawHot",
+        "l": 0.06750697642564774,
+        "r": 0.06750697642564774,
+        "peak": 0.06750697642564774,
+        "rms": 0.004495090531170024,
+        "state": "running"
+      },
+      {
+        "id": "sawStrip",
+        "l": 0.050671353936195374,
+        "r": 0.050671353936195374,
+        "peak": 0.050671353936195374,
+        "rms": 0.006748935012394264,
+        "state": "running"
+      },
+      {
+        "id": "sawJam",
+        "l": 0.08512266725301743,
+        "r": 0.08512266725301743,
+        "peak": 0.08512266725301743,
+        "rms": 0.01173194583019104,
+        "state": "running"
+      },
+      {
+        "id": "sawReady",
+        "l": 0.056496761739254,
+        "r": 0.056496761739254,
+        "peak": 0.056496761739254,
+        "rms": 0.004293991720873917,
+        "state": "running"
+      },
+      {
+        "id": "capsule",
+        "l": 0.15360786020755768,
+        "r": 0.15360786020755768,
+        "peak": 0.15360786020755768,
+        "rms": 0.01898079330501121,
+        "state": "running"
+      },
+      {
+        "id": "capsuleOpen",
+        "l": 0.08948652446269989,
+        "r": 0.08948652446269989,
+        "peak": 0.08948652446269989,
+        "rms": 0.01146398039870022,
+        "state": "running"
+      },
+      {
+        "id": "capsuleEnd",
+        "l": 0.066179059445858,
+        "r": 0.066179059445858,
+        "peak": 0.066179059445858,
+        "rms": 0.007446745211504149,
+        "state": "running"
+      },
+      {
+        "id": "echo",
+        "l": 0.11879664659500122,
+        "r": 0.11879664659500122,
+        "peak": 0.11879664659500122,
+        "rms": 0.013112186384743065,
+        "state": "running"
+      },
+      {
+        "id": "echoMark",
+        "l": 0.044688377529382706,
+        "r": 0.044688377529382706,
+        "peak": 0.044688377529382706,
+        "rms": 0.005560237180781529,
+        "state": "running"
+      },
+      {
+        "id": "echoHit",
+        "l": 0.06767994165420532,
+        "r": 0.06767994165420532,
+        "peak": 0.06767994165420532,
+        "rms": 0.01024318546892908,
+        "state": "running"
+      },
+      {
+        "id": "mix",
+        "l": 0.31097128987312317,
+        "r": 0.31097128987312317,
+        "peak": 0.31097128987312317,
+        "rms": 0.03406971457573299,
+        "state": "running"
+      },
+      {
+        "id": "left",
+        "l": 0.10373200476169586,
+        "r": 0,
+        "peak": 0.10373200476169586,
+        "rms": 0.009806202792942127,
+        "state": "running"
+      },
+      {
+        "id": "right",
+        "l": 6.351754074081883e-18,
+        "r": 0.10373200476169586,
+        "peak": 0.10373200476169586,
+        "rms": 0.009826971025978825,
+        "state": "running"
+      },
+      {
+        "id": "center",
+        "l": 0.07334960997104645,
+        "r": 0.07334960997104645,
+        "peak": 0.07334960997104645,
+        "rms": 0.009525998770194593,
+        "state": "running"
+      },
+      {
+        "id": "half",
+        "l": 0.07682082802057266,
+        "r": 0.07682082802057266,
+        "peak": 0.07682082802057266,
+        "rms": 0.009630913189218132,
+        "state": "running"
+      },
+      {
+        "id": "mute",
+        "l": 0,
+        "r": 0,
+        "peak": 0,
+        "rms": 0,
+        "state": "running"
+      }
+    ],
+    "chrome": "159.0.8154.113",
+    "errors": []
+  },
+  "weaponTriggers": {
+    "log": [
+      {
+        "id": "saw",
+        "ok": true,
+        "at": 0
+      },
+      {
+        "id": "saw",
+        "ok": true,
+        "at": 0.112
+      },
+      {
+        "id": "saw",
+        "ok": true,
+        "at": 0.232
+      },
+      {
+        "id": "saw",
+        "ok": true,
+        "at": 0.36
+      },
+      {
+        "id": "sawStrip",
+        "ok": true,
+        "at": 0.36
+      },
+      {
+        "id": "saw",
+        "ok": true,
+        "at": 0.49066666666666664
+      },
+      {
+        "id": "saw",
+        "ok": true,
+        "at": 0.6106666666666667
+      },
+      {
+        "id": "saw",
+        "ok": true,
+        "at": 0.7413333333333333
+      },
+      {
+        "id": "saw",
+        "ok": true,
+        "at": 0.8613333333333333
+      },
+      {
+        "id": "saw",
+        "ok": true,
+        "at": 0.992
+      },
+      {
+        "id": "saw",
+        "ok": true,
+        "at": 1.112
+      },
+      {
+        "id": "saw",
+        "ok": true,
+        "at": 1.24
+      },
+      {
+        "id": "saw",
+        "ok": true,
+        "at": 1.352
+      },
+      {
+        "id": "sawJam",
+        "ok": true,
+        "at": 1.352
+      },
+      {
+        "id": "sawReady",
+        "ok": true,
+        "at": 2.872
+      },
+      {
+        "id": "capsule",
+        "ok": true,
+        "at": 3.32
+      },
+      {
+        "id": "capsuleOpen",
+        "ok": true,
+        "at": 3.6613333333333333
+      },
+      {
+        "id": "capsuleEnd",
+        "ok": true,
+        "at": 6.890666666666666
+      },
+      {
+        "id": "echo",
+        "ok": true,
+        "at": 7.341333333333333
+      },
+      {
+        "id": "echoMark",
+        "ok": true,
+        "at": 7.341333333333333
+      },
+      {
+        "id": "echo",
+        "ok": true,
+        "at": 8.112
+      },
+      {
+        "id": "echoHit",
+        "ok": true,
+        "at": 8.112
+      }
+    ],
+    "stats": {
+      "shots": 15,
+      "hits": 15,
+      "damage": 876,
+      "headshots": 0
+    },
+    "stripped": true,
+    "echo": 0.75,
+    "chrome": "159.0.8154.113",
+    "errors": []
+  },
+  "portable": {
+    "bytes": 7986578,
+    "sha256": "91f94f6c8f8ca6266ab2357feb63d4aea909938d71c0d38d5919053ca2e1434f",
+    "tests": [
+      {
+        "w": 1280,
+        "h": 720,
+        "touch": false,
+        "decoded": 10,
+        "resumed": [
+          "ossuary",
+          "nexus",
+          3,
+          6277,
+          67,
+          811,
+          18,
+          true,
+          "grate"
+        ],
+        "errors": []
+      },
+      {
+        "w": 390,
+        "h": 844,
+        "touch": true,
+        "decoded": 10,
+        "resumed": [
+          "ossuary",
+          "nexus",
+          3,
+          6277,
+          67,
+          811,
+          18,
+          true,
+          "grate"
+        ],
+        "errors": []
+      }
+    ]
+  },
+  "pwaUpgradeLoopback": {
+    "files": [
+      "/",
+      "/assets/bestiary.webp",
+      "/assets/chapters.webp",
+      "/assets/endings.webp",
+      "/assets/evidence.webp",
+      "/assets/faces.webp",
+      "/assets/grafts.webp",
+      "/assets/grate.webp",
+      "/assets/iron.webp",
+      "/assets/meta.webp",
+      "/assets/nexus-keyart-v1.png",
+      "/assets/receiver.webp",
+      "/assets/sutures.webp",
+      "/assets/variants.webp",
+      "/assets/weapons.webp",
+      "/icons/nexus-icon.svg",
+      "/index.html",
+      "/manifest.webmanifest",
+      "/src/core/audio.js",
+      "/src/core/engine.js",
+      "/src/core/gamepad.js",
+      "/src/core/math.js",
+      "/src/core/playtest.js",
+      "/src/game/arena.js",
+      "/src/game/data.js",
+      "/src/game/entities.js",
+      "/src/game/game.js",
+      "/src/game/progression.js",
+      "/src/game/quarter-arenas.js",
+      "/src/game/quarter-art.js",
+      "/src/game/quarter.js",
+      "/src/game/story.js",
+      "/src/game/ui.js",
+      "/src/game/weapons.js",
+      "/src/main.js",
+      "/styles.css",
+      "/version.json"
+    ],
+    "beforeState": {
+      "version": "1.6.0",
+      "controlled": true,
+      "cache": [
+        "nexus-of-torment-build-c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54"
+      ],
+      "wave": 4,
+      "score": 6277,
+      "repaired": false
+    },
+    "upgraded": {
+      "version": "1.9.0",
+      "controlled": true,
+      "cache": [
+        "nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb"
+      ],
+      "wave": 4,
+      "score": 6277,
+      "repaired": false
+    },
+    "offline": {
+      "version": "1.9.0",
+      "controlled": true,
+      "cache": [
+        "nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb"
+      ],
+      "wave": 4,
+      "score": 6277,
+      "repaired": false
+    },
+    "resumed": [
+      "ossuary",
+      "nexus",
+      3,
+      6277,
+      67,
+      811,
+      18,
+      true,
+      "grate"
+    ]
+  }
+}

@@ -97,8 +97,41 @@
       color:0x273f42, emissive:0x65e6df, tracerColor:0x7ffbf1, special:'purifier',
       mechanic:'Convertit la Souillure en dégâts et brûle les entités psychiques.',
       unlockWave:9, price:1420
+    },
+    saw: {
+      id:'saw', slot:2, name:'SCIE DE DÉPOSE', subtitle:'CONTACT · DÉMONTAGE', icon:'SD',
+      damage:36, fireRate:9, pellets:1, spread:0, movingSpread:0, range:2.45,
+      magazine:36, reserve:180, reload:1.9, recoil:.002, kick:.022, automatic:true,
+      headMultiplier:1.2, penetration:0, falloffStart:2.45, falloffEnd:2.45,
+      color:0x544235, emissive:0xffb05d, tracerColor:0xffb15e, special:'strip',
+      mechanic:'Maintenez quatre contacts sur le plastron de l’Écorché pour le retirer. Relâchez avant le douzième cycle pour éviter 1,4 s de blocage.',
+      unlockWave:1, price:0
+    },
+    capsule: {
+      id:'capsule', slot:3, name:'LANCE-GRENADES DE CONFINEMENT', subtitle:'CAPSULE · ENTRAVE', icon:'LC',
+      damage:108, fireRate:1.4, pellets:1, spread:.004, movingSpread:.006, range:70,
+      magazine:4, reserve:24, reload:2.1, recoil:.05, kick:.137, automatic:false,
+      headMultiplier:1.25, penetration:0, falloffStart:28, falloffEnd:70,
+      color:0x304642, emissive:0x45e9b5, tracerColor:0x45e9b5, special:'contain',
+      mechanic:'Visez le sol ou une cible. Après 0,32 s, une zone de 3,8 m ralentit les ennemis hors boss pendant 3,2 s. Un nouveau tir remplace la zone.',
+      unlockWave:3, price:420
+    },
+    echo: {
+      id:'echo', slot:4, name:'LUNETTE D’ÉCHO', subtitle:'PRÉCISION · RÉSONANCE', icon:'LE',
+      damage:96, fireRate:1.4, pellets:1, spread:.001, movingSpread:.006, range:90,
+      magazine:8, reserve:48, reload:2.25, recoil:.046, kick:.126, automatic:false,
+      headMultiplier:2, penetration:0, falloffStart:60, falloffEnd:90,
+      color:0x443b50, emissive:0xcb9cff, tracerColor:0xcb9cff, special:'echo',
+      mechanic:'Le premier tir garde son axe jusqu’au premier mur pendant 4 s. Touchez une cible sur cet axe au tir suivant pour multiplier ses dégâts par 2,5.',
+      unlockWave:5, price:760
     }
   };
+
+  function loadout(options={}) {
+    const active=id=>options!=null && Object.hasOwn(options,id) && options[id]===true;
+    return ['rifle',active('saw')?'saw':'shotgun',active('capsule')?'capsule':'smg',
+      active('echo')?'echo':'nailgun','chainlance','exorcist'];
+  }
 
   const ENEMIES = {
     sutured: {
@@ -346,5 +379,5 @@
     }
   };
 
-  NT.Data = { COLORS, CLASSES, DIFFICULTIES, WEAPONS, ENEMIES, WAVE_MODIFIERS, UPGRADES, META_UPGRADES, STATIONS, SECTORS };
+  NT.Data = { COLORS, CLASSES, DIFFICULTIES, WEAPONS, loadout, ENEMIES, WAVE_MODIFIERS, UPGRADES, META_UPGRADES, STATIONS, SECTORS };
 })();

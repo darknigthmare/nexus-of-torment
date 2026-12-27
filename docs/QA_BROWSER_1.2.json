@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "product": "NEXUS OF TORMENT — Liturgie nerveuse",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "target": "local-build",
   "scope": "complete",
-  "executedAt": "2026-12-27T03:45:41.506Z",
-  "url": "http://127.0.0.1:55092/",
+  "executedAt": "2026-12-27T05:56:54.089Z",
+  "url": "http://127.0.0.1:49744/",
   "browser": {
     "engine": "Chromium",
     "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -44,7 +44,7 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.3852422976049099,
+        "cameraYaw": -0.3205580387371159,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
@@ -430,7 +430,7 @@
         "buffer": "1280x720",
         "fallbackHidden": true,
         "drawCalls": 58,
-        "triangles": 27662,
+        "triangles": 28676,
         "enemies": 4,
         "queued": 7
       }
@@ -451,7 +451,7 @@
         "buffer": "1280x720",
         "fallbackHidden": true,
         "drawCalls": 58,
-        "triangles": 27662,
+        "triangles": 28676,
         "enemies": 4,
         "queued": 7
       }
@@ -464,11 +464,11 @@
       "name": "Cadence jouable à 1280x720 sur trois échantillons",
       "passed": true,
       "details": {
-        "median": 31.3,
+        "median": 57.1,
         "samples": [
-          24.4,
-          31.3,
-          40.4
+          58,
+          57.1,
+          55.3
         ],
         "thresholds": {
           "median": 30,
@@ -507,8 +507,8 @@
       "details": {
         "state": "playing",
         "wave": 1,
-        "distance": 1.2958964333179424,
-        "forward": 1.2958964333179424
+        "distance": 0.5314481633340975,
+        "forward": 0.5314481633340975
       }
     },
     {
@@ -630,9 +630,9 @@
         "map": 1024,
         "ready": true,
         "lamps": 10,
-        "instances": 288,
-        "batches": 55,
-        "draws": 140,
+        "instances": 329,
+        "batches": 49,
+        "draws": 133,
         "error": 0,
         "pad": "function"
       }
@@ -648,9 +648,9 @@
         "map": 1024,
         "ready": true,
         "lamps": 10,
-        "instances": 288,
-        "batches": 55,
-        "draws": 140,
+        "instances": 329,
+        "batches": 49,
+        "draws": 133,
         "error": 0,
         "pad": "function"
       }
@@ -814,10 +814,10 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 56,
-        "triangles": 20018,
-        "enemies": 3,
-        "queued": 6
+        "drawCalls": 46,
+        "triangles": 18500,
+        "enemies": 0,
+        "queued": 9
       }
     },
     {
@@ -848,15 +848,15 @@
       "name": "Service worker et cache installés",
       "passed": true,
       "details": {
-        "scope": "http://127.0.0.1:55092/",
+        "scope": "http://127.0.0.1:49744/",
         "controlled": true,
         "caches": [
-          "nexus-of-torment-build-31efdffc238ea1816f93249cc91cdae37160e92f8354e4094242ded77f400217"
+          "nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb"
         ]
       }
     },
     {
-      "name": "Douze planches et textures WebP décodées hors ligne",
+      "name": "Treize planches et textures WebP décodées hors ligne",
       "passed": true,
       "details": [
         [
@@ -873,6 +873,11 @@
           "weapons",
           1536,
           1024
+        ],
+        [
+          "variants",
+          1220,
+          1500
         ],
         [
           "grafts",
@@ -930,7 +935,7 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.41186618790875323,
+        "cameraYaw": -0.3609554592625107,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
@@ -1546,9 +1551,9 @@
         },
         "moved": {
           "state": "playing",
-          "z": 12.14719345970499,
-          "yaw": 0.5371330283018854,
-          "mag": 28
+          "z": 12.978761300201056,
+          "yaw": 0.041304813863771675,
+          "mag": 29
         }
       }
     },
@@ -1730,15 +1735,15 @@
       "name": "Quart fantôme · clavier · carnet local, jeu visible et victoire sans déclaration manuelle",
       "passed": true,
       "details": {
-        "intervals": 310,
-        "durationMs": 12458,
-        "meanFps": 24.88,
-        "p50Ms": 18.2,
-        "p95Ms": 111.8,
-        "maxMs": 460.7,
-        "over30FpsBudget": 116,
-        "over50Ms": 75,
-        "over100Ms": 22
+        "intervals": 299,
+        "durationMs": 7452.2,
+        "meanFps": 40.12,
+        "p50Ms": 16.7,
+        "p95Ms": 50.2,
+        "maxMs": 183.4,
+        "over30FpsBudget": 50,
+        "over50Ms": 20,
+        "over100Ms": 6
       }
     },
     {
@@ -1963,6 +1968,252 @@
       }
     },
     {
+      "name": "Atelier · clavier · neuf armes sans débordement",
+      "passed": true
+    },
+    {
+      "name": "Atelier · clavier · trois variantes choisies",
+      "passed": true,
+      "details": [
+        "saw",
+        "capsule",
+        "echo"
+      ]
+    },
+    {
+      "name": "Atelier · clavier · démarrage depuis le cache",
+      "passed": true
+    },
+    {
+      "name": "Atelier · clavier · sélection persistante",
+      "passed": true
+    },
+    {
+      "name": "Atelier · clavier · achats aux deux stations",
+      "passed": true,
+      "details": {
+        "ok": true,
+        "remaining": 0,
+        "slots": [
+          "rifle",
+          "saw",
+          "capsule",
+          "echo",
+          "chainlance",
+          "exorcist"
+        ],
+        "initial": [
+          "rifle",
+          "saw",
+          "capsule",
+          "echo"
+        ]
+      }
+    },
+    {
+      "name": "Atelier · clavier · sélection saw",
+      "passed": true
+    },
+    {
+      "name": "Atelier · clavier · sélection capsule",
+      "passed": true
+    },
+    {
+      "name": "Atelier · clavier · sélection echo",
+      "passed": true
+    },
+    {
+      "name": "Atelier · clavier · trois signaux de combat",
+      "passed": true,
+      "details": [
+        {
+          "text": "CHALEUR 67 %",
+          "clear": true,
+          "gl": 0,
+          "mag": 28,
+          "visible": true,
+          "slots": 6
+        },
+        {
+          "text": "ENTRAVE 3,1 s",
+          "clear": true,
+          "gl": 0,
+          "mag": 3,
+          "visible": true,
+          "slots": 6
+        },
+        {
+          "text": "AXE 3,9 s",
+          "clear": true,
+          "gl": 0,
+          "mag": 7,
+          "visible": true,
+          "slots": 6
+        }
+      ]
+    },
+    {
+      "name": "Atelier · clavier · rejet d’un équipement incohérent",
+      "passed": true
+    },
+    {
+      "name": "Atelier · clavier · page de reprise fournie par le cache",
+      "passed": true
+    },
+    {
+      "name": "Atelier · clavier · réseau coupé dans le service worker",
+      "passed": true
+    },
+    {
+      "name": "Atelier · clavier · équipement restauré hors ligne",
+      "passed": true,
+      "details": {
+        "controlled": true,
+        "slots": [
+          "rifle",
+          "saw",
+          "capsule",
+          "echo",
+          "chainlance",
+          "exorcist"
+        ],
+        "next": false,
+        "current": "echo",
+        "mags": [
+          28,
+          3,
+          7
+        ],
+        "fields": false,
+        "wave": 5
+      }
+    },
+    {
+      "name": "Atelier · tactile · neuf armes sans débordement",
+      "passed": true
+    },
+    {
+      "name": "Atelier · tactile · choix accessibles à 320 pixels",
+      "passed": true
+    },
+    {
+      "name": "Atelier · tactile · trois variantes choisies",
+      "passed": true,
+      "details": [
+        "saw",
+        "capsule",
+        "echo"
+      ]
+    },
+    {
+      "name": "Atelier · tactile · démarrage depuis le cache",
+      "passed": true
+    },
+    {
+      "name": "Atelier · tactile · sélection persistante",
+      "passed": true
+    },
+    {
+      "name": "Atelier · tactile · achats aux deux stations",
+      "passed": true,
+      "details": {
+        "ok": true,
+        "remaining": 0,
+        "slots": [
+          "rifle",
+          "saw",
+          "capsule",
+          "echo",
+          "chainlance",
+          "exorcist"
+        ],
+        "initial": [
+          "rifle",
+          "saw",
+          "capsule",
+          "echo"
+        ]
+      }
+    },
+    {
+      "name": "Atelier · tactile · sélection saw",
+      "passed": true
+    },
+    {
+      "name": "Atelier · tactile · sélection capsule",
+      "passed": true
+    },
+    {
+      "name": "Atelier · tactile · sélection echo",
+      "passed": true
+    },
+    {
+      "name": "Atelier · tactile · trois signaux de combat",
+      "passed": true,
+      "details": [
+        {
+          "text": "CHALEUR 67 %",
+          "clear": true,
+          "gl": 0,
+          "mag": 28,
+          "visible": true,
+          "slots": 6
+        },
+        {
+          "text": "ENTRAVE 3,1 s",
+          "clear": true,
+          "gl": 0,
+          "mag": 3,
+          "visible": true,
+          "slots": 6
+        },
+        {
+          "text": "AXE 3,9 s",
+          "clear": true,
+          "gl": 0,
+          "mag": 7,
+          "visible": true,
+          "slots": 6
+        }
+      ]
+    },
+    {
+      "name": "Atelier · tactile · rejet d’un équipement incohérent",
+      "passed": true
+    },
+    {
+      "name": "Atelier · tactile · page de reprise fournie par le cache",
+      "passed": true
+    },
+    {
+      "name": "Atelier · tactile · réseau coupé dans le service worker",
+      "passed": true
+    },
+    {
+      "name": "Atelier · tactile · équipement restauré hors ligne",
+      "passed": true,
+      "details": {
+        "controlled": true,
+        "slots": [
+          "rifle",
+          "saw",
+          "capsule",
+          "echo",
+          "chainlance",
+          "exorcist"
+        ],
+        "next": false,
+        "current": "echo",
+        "mags": [
+          28,
+          3,
+          7
+        ],
+        "fields": false,
+        "wave": 5
+      }
+    },
+    {
       "name": "Multi-onglets : dossier initial réellement enregistré à 19 fragments",
       "passed": true
     },
@@ -2003,7 +2254,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-27.json",
-        "bytes": 3109
+        "bytes": 3198
       }
     },
     {
@@ -2057,8 +2308,8 @@
       "passed": true,
       "details": {
         "status": 200,
-        "files": 36,
-        "revision": "nexus-of-torment-build-31efdffc238ea1816f93249cc91cdae37160e92f8354e4094242ded77f400217"
+        "files": 37,
+        "revision": "nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb"
       }
     },
     {
@@ -2067,7 +2318,7 @@
       "details": {
         "alteredRequests": 1,
         "status": 503,
-        "cachedFiles": 34
+        "cachedFiles": 35
       }
     },
     {
@@ -2075,7 +2326,7 @@
       "passed": true,
       "details": {
         "status": 200,
-        "count": 36
+        "count": 37
       }
     },
     {
@@ -2145,7 +2396,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-27.json",
-        "bytes": 5132
+        "bytes": 5234
       }
     },
     {
@@ -2287,7 +2538,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:55092/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:49744/assets/endings.webp\")"
         ]
       }
     },
@@ -2399,7 +2650,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:55092/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:49744/assets/endings.webp\")"
         ]
       }
     },
@@ -2511,7 +2762,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:55092/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:49744/assets/endings.webp\")"
         ]
       }
     },
@@ -2623,7 +2874,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:55092/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:49744/assets/endings.webp\")"
         ]
       }
     },
@@ -2639,7 +2890,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:55092/assets/chapters.webp\")"
+          "url(\"http://127.0.0.1:49744/assets/chapters.webp\")"
         ]
       }
     },
@@ -2651,7 +2902,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:55092/assets/faces.webp\")"
+          "url(\"http://127.0.0.1:49744/assets/faces.webp\")"
         ]
       }
     },
@@ -2663,7 +2914,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:55092/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:49744/assets/evidence.webp\")"
         ]
       }
     },
@@ -2675,7 +2926,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:55092/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:49744/assets/endings.webp\")"
         ]
       }
     },
@@ -2687,7 +2938,7 @@
         "distinct": 11,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:55092/assets/bestiary.webp\")"
+          "url(\"http://127.0.0.1:49744/assets/bestiary.webp\")"
         ]
       }
     },
@@ -2703,7 +2954,19 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:55092/assets/weapons.webp\")"
+          "url(\"http://127.0.0.1:49744/assets/weapons.webp\")"
+        ]
+      }
+    },
+    {
+      "name": "Planches illustrées · variants · #codex-content",
+      "passed": true,
+      "details": {
+        "count": 3,
+        "distinct": 3,
+        "visible": true,
+        "files": [
+          "url(\"http://127.0.0.1:49744/assets/variants.webp\")"
         ]
       }
     },
@@ -2715,7 +2978,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:55092/assets/meta.webp\")"
+          "url(\"http://127.0.0.1:49744/assets/meta.webp\")"
         ]
       }
     },
@@ -2789,7 +3052,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:55092/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:49744/assets/evidence.webp\")"
         ]
       }
     },
@@ -2904,7 +3167,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-27.json",
-        "bytes": 4966
+        "bytes": 5054
       }
     },
     {
@@ -2951,16 +3214,16 @@
     "arsenal": "docs/screenshots/v1.4-arsenal.png",
     "mobile-archive": "docs/screenshots/v1.4-mobile-archive.png"
   },
-  "buildRevision": "nexus-of-torment-build-31efdffc238ea1816f93249cc91cdae37160e92f8354e4094242ded77f400217",
+  "buildRevision": "nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb",
   "performance": {
     "viewport": "1280x720",
-    "averageFps": 31.3,
+    "averageFps": 57.1,
     "drawCalls": 58,
-    "triangles": 27662,
+    "triangles": 28676,
     "samples": [
-      24.4,
-      31.3,
-      40.4
+      58,
+      57.1,
+      55.3
     ],
     "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "renderScale": 1,
@@ -2970,7 +3233,7 @@
   "expectedRecoverySignals": [
     {
       "type": "recovery-console",
-      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:55092/src/main.js:79:35)",
+      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:49744/src/main.js:79:35)",
       "expectedOffline": false,
       "expectedRecovery": true
     },
@@ -2990,7 +3253,7 @@
     }
   ],
   "summary": {
-    "passed": 253,
+    "passed": 281,
     "failed": 0
   }
 }

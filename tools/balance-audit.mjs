@@ -137,7 +137,7 @@ function modeledRun(plan,difficultyId,profile,supply,arsenal,seed){
   for(const wave of plan){
     host.wave=wave.wave;host.currentModifier=D.WAVE_MODIFIERS.find(mod=>mod.id===wave.modifierId);host.enemies=[];
     const before={seconds:result.seconds,shots:result.shots,ammoSpent:result.ammoSpent,essence:host.player.essence};
-    if(arsenal==='achats')for(const config of Object.values(D.WEAPONS)){
+    if(arsenal==='achats')for(const config of D.loadout().map(id=>D.WEAPONS[id])){
       if(config.price&&config.unlockWave<=host.wave&&!host.player.unlockedWeapons.has(config.id)&&host.player.essence>=config.price+ammo.cost){
         const armory={type:'armory',weapon:config.id,cost:config.price,cooldown:0};
         NT.Arena.prototype.activateStation.call(host.arena,armory);advance(6);result.weaponSpent+=config.price;result.buys.push({wave:host.wave,id:config.id});

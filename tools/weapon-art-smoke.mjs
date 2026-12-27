@@ -75,3 +75,47 @@ for (const id of Object.keys(Data.WEAPONS)) {
   assert.equal(allocations, startup);
   console.log(`OK ${id} · ${visual.parts.length} pièces · ${rest.length} appels · ${triangles(draws)} triangles`);
 }
+
+// Les repères de l’outil mobile restent solidaires de la carcasse en visée.
+for (const id of ['saw','capsule','echo']) {
+  weapons.currentId = id;
+  const { parts, groups } = weapons.visuals[id];
+  const tagged = tag => parts.filter(p => p.tag === tag);
+  const witness = weapons.materials[{saw:'bladeHeat',capsule:'charge',echo:'resonance'}[id]];
+  const rest = render(), initial = [...witness.emissive];
+  if (id === 'saw') {
+    assert.equal(tagged('tooth').length,18);
+    const wheel = groups.find(g => g.name === 'wheel');
+    const origin = wheel.world.slice(12,15);
+    weapons.sawAngle = .7;
+    weapons.jam = 1;
+    assert.notDeepEqual(render(),rest);
+    assert.deepEqual(wheel.world.slice(12,15),origin);
+  } else if (id === 'capsule') {
+    assert.equal(tagged('primer').length,Data.WEAPONS.capsule.magazine);
+    const feed = groups.find(g => g.name === 'feed');
+    const origin = feed.world.slice(12,15);
+    weapons.trap = {delay:0};
+    weapons.cooldown = .88/Data.WEAPONS.capsule.fireRate;
+    assert.notDeepEqual(render(),rest);
+    assert.deepEqual(feed.world.slice(12,15),origin);
+  } else {
+    assert.equal(tagged('aperture').length,2);
+    for (const ring of tagged('aperture')) {
+      const centered = M.mat4Multiply(M.mat4(),weapons.rootMatrix,ring.matrix);
+      assert.ok(Math.hypot(centered[12],centered[13]) < 1e-6);
+    }
+    weapons.axis = {life:1};
+    assert.deepEqual(render(),rest);
+  }
+  assert.notDeepEqual([...witness.emissive],initial);
+  game.settings.reducedMotion = true;
+  assert.deepEqual(render(),rest);
+  game.settings.reducedMotion = false;
+  weapons.cooldown = 0;
+  weapons.clearVariants();
+  assert.deepEqual(render(),rest);
+  assert.deepEqual([...witness.emissive],initial);
+  assert.equal(allocations,startup);
+  console.log(`OK ${id} · témoin, pose, mouvement réduit et retour au repos`);
+}

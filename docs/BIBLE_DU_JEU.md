@@ -1,6 +1,6 @@
 # NEXUS OF TORMENT — Liturgie nerveuse
 
-## Bible du jeu · Nœud 07 · Édition 1.8.0
+## Bible du jeu · Nœud 07 · Édition 1.9.0
 
 **Solo · FPS de survie en arènes · Horreur industrielle · WebGL 2**
 
@@ -10,7 +10,7 @@ Au bout de dix offices, le joueur doit pouvoir raconter **ce qu’il a dû sacri
 
 [État de production](PROGRESSION.md) · [Conception et valeurs](GDD.md) · [Canon et embranchements](STORY_CANON.md) · [Audit des coûts](BALANCE_AUDIT.md) · [Protocole technique](TECHNICAL.md) · [Origine des images](ASSET_PROVENANCE.md)
 
-Les sections 1 à 7 suivent **Les voix du Nœud** et les règles communes. La section 8 décrit les douze offices jouables du **Quart fantôme**. Trois projets d’armes y sont isolés de l’arsenal disponible. La section 9 distingue le contenu intégré des essais qui restent à mener avec des joueurs.
+Les sections 1 à 7 suivent **Les voix du Nœud** et les règles communes. La section 8 décrit les douze offices jouables du **Quart fantôme**. Les deux histoires partagent neuf armes, réparties sur six emplacements.
 
 ## 1. Le contrat avec le joueur
 
@@ -100,14 +100,17 @@ Les deux dernières lignes comptent pour une seule fin de carrière. La difficul
 
 Un choix cohérent peut traverser toute la campagne. Le Rempart privilégie les **Plaques sous-cutanées** et le **Nerf surchargé** pour protéger les relais. L’Exécuteur peut associer **Tendons de fuite**, **Dîme sanguine** et Absolution pour sortir d’un encerclement. L’Occultiste doit décider quand le **Filtre de pureté** le protège davantage qu’il ne ralentit sa montée en puissance. Les greffes sont tirées au sort. Chaque rencontre doit rester praticable sans aucune combinaison particulière.
 
-### Six réponses matérielles
+### Neuf armes pour six emplacements
 
 | Arme · chargeur | Accès · Essence | Question résolue et coût tactique |
 |---|---|---|
 | WARD-9 · 30 | Départ | Comment écarter un tireur à mi-distance sans perdre la vue sur le premier rang ? Les rafales en mouvement dispersent le tir. |
 | Absolution · 8 | Départ | Comment rouvrir une issue à deux pas ? Dix projectiles par coup, chute de rendement à distance. |
+| Scie de dépose · 36 | Départ · à la place d’Absolution | Comment désarmer un Écorché sans reculer ? Maintenir quatre contacts à moins de 2,45 m. Une lame trop chaude se bloque. |
 | Spine Ripper · 45 | Office 3 · 420 | Comment suivre une cible vive sans viser chaque tir ? La cadence épuise les réserves. |
+| Lance-grenades de confinement · 4 | Office 3 · 420 · à la place du Spine Ripper | Comment gagner le temps de réparer un relais ? Une capsule entrave une seule zone et laisse passer les boss. |
 | Cloueur Rituel · 12 | Office 5 · 760 | Comment exploiter les lignes de la Nef ? Tir semi-automatique perforant, précision exigeante. |
+| Lunette d’écho · 8 | Office 5 · 760 · à la place du Cloueur | Comment exploiter une file de poursuivants ? Le premier tir inscrit un axe. Il faut retrouver la ligne au second tir. |
 | Vesper · 6 | Office 7 · 1 080 | Comment isoler une Cloche protégée par sa meute ? Vesper attire les non-boss. Le tireur récupère aussi la menace au contact. |
 | Sanctificateur · 52 | Office 9 · 1 420 | Comment exploiter la contamination face au réseau psychique ? La brûlure persiste, la visibilité reste en danger. |
 
@@ -206,7 +209,7 @@ La manette standard suit les mêmes actions. Une détente déjà enfoncée au br
 
 ## 8. Seconde campagne jouable · Le Quart fantôme
 
-> Depuis le menu, choisir **Histoire — Le Quart fantôme**. Q01 à Q12 possèdent leur propre suivi. La progression initiale reste sur dix offices. Le Quart partage les six armes existantes, les trois doctrines et les quatre difficultés.
+> Depuis le menu, choisir **Histoire — Le Quart fantôme**. Q01 à Q12 possèdent leur propre suivi. La progression initiale reste sur dix offices. Le Quart partage les neuf armes, les trois doctrines et les quatre difficultés.
 
 ### Le lendemain de l’arrêt
 
@@ -272,15 +275,15 @@ Dans la Chapelle, le gant près de la sortie et l’avenant derrière l’autel 
 
 **Quinze gravures.** Le Codex met en regard quatre panoramas d’architecture, les deux appareils des boss, les huit pièces d’archive et le quai final. Le cuivre, l’ivoire et le rouge distinguent l’outil, le document et sa marque. Les planches sont tracées en SVG dans [quarter-art.js](../src/game/quarter-art.js).
 
-### Trois armes à l’étude, absentes de la version 1.8
+### L’atelier de dépose
 
-| Arme | Boucle d’utilisation | Limite et test décisif |
-|---|---|---|
-| **Scie de dépose** | Maintenir le contact court pour arracher une pièce de blindage. Relâcher avant le blocage de la lame. | Ne pas immobiliser les boss. Vérifier qu’une crosse gratuite suffit encore pour la Rupture sélective. |
-| **Lance-grenades de confinement** | Tirer une capsule qui se fixe à une surface et crée brièvement une zone d’entrave à son ouverture. | Une seule zone active par arme. Préserver une différence claire avec la grenade de dégâts et la traction de Vesper. |
-| **Lunette d’écho** | Ce fusil de précision enregistre l’axe d’un premier tir. Le suivant récompense le passage d’une cible dans ce même axe. | Afficher la ligne à travers la visée, interrompue au premier mur. Le Cloueur reste le spécialiste de la perforation immédiate. |
+« On nous a laissé les outils de la relève. La scie, pour récupérer les plaques des morts. Les capsules, pour condamner un accès. Et la lunette, pour compter ceux qui passaient deux fois. » — Registre du matériel, Nœud 07
 
-Le premier prototype doit proposer un **choix d’équipement avant le départ** en conservant six emplacements accessibles au clavier et au tactile. N’ajouter une septième touche qu’après avoir testé cette alternative. Les prix, statistiques et déblocages restent à établir par essai.
+Au menu, ouvrir **Arsenal** et choisir l’un des deux outils de chaque paire. Les six touches et le cycle tactile ou manette conservent leur ordre. Le WARD-9, Vesper et le Sanctificateur restent aux emplacements 1, 5 et 6. Les huit combinaisons sont accessibles sans dépenser de fragments. Un changement vaut pour le prochain départ. Une reprise restaure l’équipement, les achats et les munitions du point de contrôle. Les dossiers antérieurs à la 1.9 utilisent les armes initiales.
+
+- **Scie de dépose.** La jauge ambrée suit la chaleur. Après quatre contacts successifs, le plastron de l’Écorché tombe. Relâcher avant le douzième cycle pour éviter 1,4 s de blocage. La crosse reste disponible pour la Rupture sélective.
+- **Confinement.** Poser une capsule au sol ou sur une surface. Après 0,32 s, elle ralentit les cibles ordinaires de 58 % dans un rayon de 3,8 m pendant 3,2 s. Les arcs verts indiquent la portée. Une paroi interrompt l’effet et un nouveau tir déplace le piège.
+- **Écho.** Se décaler pour observer la ligne violette. L’axe reste inscrit quatre secondes, jusqu’au premier mur. Un deuxième tir sur une cible alignée multiplie ses dégâts par 2,5. Le second tir consomme le repère, même raté.
 
 ## 9. Évaluer la version jouable et préparer la suite
 
@@ -306,7 +309,7 @@ Le premier prototype doit proposer un **choix d’équipement avant le départ**
 | Objectif | Règles d’entrée, de réussite et de récupération exploitées dans une mission. Les boss et la sortie restent comptés à part. |
 | Visuel | Ressource originale identifiable, emplacement constaté, cadrage inspecté sur les formats visés, chargement hors ligne contrôlé. Distinguer fichiers et cases d’une planche. |
 
-Les deux campagnes réunissent **7 secteurs, 22 offices, 4 boss, 14 archives, 4 épilogues et 8 familles d’objectifs hors boss et sortie**. L’arsenal compte **6 armes sur les 9 envisagées**. Les quatre modes, quatre difficultés, trois doctrines et vingt accomplissements ont leur propre suivi. La quantité d’entrées ne permet de déduire ni la durée d’une partie ni le temps de production restant.
+Les deux campagnes réunissent **7 secteurs, 22 offices, 4 boss, 14 archives, 4 épilogues et 8 familles d’objectifs hors boss et sortie**. L’arsenal compte **9 armes sur les 9 prévues**. Les quatre modes, quatre difficultés, trois doctrines et vingt accomplissements ont leur propre suivi. La quantité d’entrées ne permet de déduire ni la durée d’une partie ni le temps de production restant.
 
 ### Références de travail
 

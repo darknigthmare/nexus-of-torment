@@ -832,6 +832,7 @@
         sphere12: build(Geometry.sphere(10, 16), 'sphere12'),
         torus: build(Geometry.torus(18, 7), 'torus'),
         torusLow: build(Geometry.torus(12, 5), 'torusLow'),
+        fieldRing: build(Geometry.torus(48, 5, .496, .004), 'fieldRing'),
         prism: build(Geometry.prism(), 'prism')
       };
     }

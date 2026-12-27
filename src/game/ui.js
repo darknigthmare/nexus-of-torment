@@ -15,6 +15,7 @@
   const plates = {
     faces: [3, 'bulwark executioner occultist regie ilan maelle'],
     bestiary: [3, 'sutured hookbearer cherub confessor grinder flayed bell twin choir gatekeeper archdeacon node'],
+    variants: [1, 'saw capsule echo'],
     weapons: [2, 'rifle shotgun smg nailgun chainlance exorcist'],
     meta: [3, 'vitalSeal ordinance reinforced scavenger ward munitions'],
     grafts: [4, 'ballistic_oath deep_mag rapid_cycle quick_hands steady_hands field_surgery plate_graft fleet_foot salvage blood_tithe chain_arc rupture head_hunter purity overcharge grenadier elite_plates penetrator last_rite execution_protocol'],
@@ -23,6 +24,7 @@
     endings: [1, 'sealed witness scar']
   };
   function art(sheet, id) {
+    if(sheet==='weapons' && ['saw','capsule','echo'].includes(id))sheet='variants';
     const [columns, order] = plates[sheet];
     const slot = order.split(' ').indexOf(id);
     if (slot < 0) return NT.quarterArt?.(id) || '';
@@ -179,6 +181,11 @@
         });
       }
 
+      this.$('loadout-button').addEventListener('click', () => {
+        this.openCodex();
+        this.codexScreen.querySelector('[data-tab="arsenal"]').click();
+        this.codexScreen.querySelector('.codex-shell').scrollTop=0;
+      });
       this.$('codex-button').addEventListener('click', () => this.openCodex());
       this.$('briefing-button').addEventListener('click', () => this.openBriefing());
       this.$('pause-briefing').addEventListener('click', () => this.openBriefing(true));
@@ -626,6 +633,7 @@
       }
       this._applyAccessibilityPreferences();
       this._refreshBindings();
+      this._updateWorkshopButton();
     }
 
     _applyAccessibilityPreferences() {
@@ -665,6 +673,7 @@
       this.mainMenu.classList.add('hidden');
       for (const screen of [this.codexScreen, this.settingsScreen, this.creditsScreen, this.pauseScreen, this.gameoverScreen, this.victoryScreen, this.upgradeScreen, this.pointerLockScreen]) screen?.classList.add('hidden');
       this.hud.classList.remove('hidden');
+      this.lastWeaponSlots='';
       this.briefingScreen.classList.add('hidden');
       this.confirmScreen.classList.add('hidden');
       this.activeModal = null;
@@ -903,7 +912,18 @@
       setLabel(this.$('ability-name'), p.classData.abilityName.toUpperCase());
       this.$('ability-fill').style.width = `${p.abilityProgress() * 100}%`;
       this.$('ability-widget').classList.toggle('ready', p.abilityCooldown <= 0);
-      setLabel(this.$('weapon-name'), w.name);
+      setLabel(this.$('weapon-name'), game.input.touchMode && w.id==='capsule' ? 'CONFINEMENT' : w.name);
+      const feedback=this.$('weapon-feedback');
+      if(w.signal){
+        const caught=w.id==='capsule' ? game.weapons.captured : 0;
+        setLabel(this.$('weapon-signal'), w.signal+(caught ? ' · ×'+caught : ''));
+        feedback.dataset.kind=w.id;
+        feedback.classList.toggle('alert',!!w.alert);
+        feedback.classList.toggle('bonus',!!w.bonus);
+        this.$('weapon-meter').style.transform='scaleX('+clamp(w.meter,0,1)+')';
+      }
+      feedback.classList.toggle('hidden',!w.signal);
+      this.$('crosshair').classList.toggle('echo-aim',w.id==='echo' && game.weapons.ads>.65);
       setLabel(this.$('weapon-state'), w.subtitle);
       setLabel(this.$('ammo-mag'), w.mag);
       const capacity = game.weapons.magazineSize?.(w.id) || 1;
@@ -1017,20 +1037,23 @@
       const unlocked = game.player.unlockedWeapons;
       let mask = 0;
       for (const id of unlocked) mask |= 1 << D.WEAPONS[id].slot;
-      if (this.lastWeaponSlots === mask && this.slotWeapon === game.weapons.currentId && this.slotDevice === controls) return;
+      if (this.lastWeaponSlots === mask && this.slotWeapon === game.weapons.currentId && this.slotDevice === controls && this.displayedLoadout === game.loadout) return;
+      this.displayedLoadout = game.loadout;
       this.lastWeaponSlots = mask;
       this.slotWeapon = game.weapons.currentId;
       this.slotDevice = controls;
       const root = this.$('weapon-slots');
       root.innerHTML = '';
-      Object.values(D.WEAPONS).sort((a, b) => a.slot - b.slot).forEach(weapon => {
+      for (const id of game.loadout || D.loadout()) {
+        const weapon = D.WEAPONS[id];
         const div = document.createElement('div');
         div.className = 'weapon-slot';
         div.textContent = this.game.input.touchMode || game.input.pad?.active ? weapon.slot : this._bindingLabel('weapon' + weapon.slot);
         if (game.weapons.currentId === weapon.id) div.classList.add('active');
         if (!game.player.unlockedWeapons.has(weapon.id)) div.classList.add('locked');
+        div.title=weapon.name;
         root.appendChild(div);
-      });
+      }
     }
 
     setInteraction(prompt) {
@@ -1130,6 +1153,62 @@
       setLabel(this.$('tally-endings'), progress.endings.completed+' / '+progress.endings.total);
     }
 
+    _updateWorkshopButton() {
+      const n=Object.values(this.game.settings.workshop || {}).filter(Boolean).length;
+      const count=this.$('loadout-total');
+      count.classList.toggle('hidden',!n);
+      setLabel(count,n);
+      this.$('loadout-button').setAttribute('aria-label','Arsenal · '+n+' variante'+(n===1?'':'s')+' pour le prochain départ');
+    }
+
+    _renderArsenal(root) {
+      const game=this.game, menu=game.state==='menu';
+      const editable=menu && !game.save.status?.conflict && !game.save.status?.futureVersion;
+      const slots=menu ? D.loadout(game.settings.workshop) : game.loadout || D.loadout();
+      const standard=D.loadout();
+      const pairs=['saw','capsule','echo'];
+      const intro=!menu ? 'Équipement de la tentative en cours. Les changements se font au menu.' :
+        !editable ? 'Lecture seule. Consultez le dossier dans Réglages.' :
+        'Choisissez une arme par emplacement. La reprise conserve son équipement.';
+      const card=id=>{
+        const w=D.WEAPONS[id];
+        const kit=w.unlockWave===1 ? 'Dès le départ' : 'Office '+w.unlockWave+' · ◆ '+w.price;
+        const stats=(w.pellets>1?w.pellets+' × ':'')+w.damage+' dégâts · '+w.magazine+' / '+w.reserve+' · '+String(w.range).replace('.',',')+' m';
+        const mechanic=w.mechanic||({shotgun:'À bout portant, concentrez la gerbe sur un point faible.',smg:'Balayez les petites cibles. Surveillez la réserve lors des longues rafales.',rifle:'Alternez rafales et tirs à la tête entre deux rechargements.'})[id];
+        return '<article class="codex-card kit-card" data-kit="'+id+'">'+art('weapons',id)+
+          '<h3>'+escapeHtml(w.name)+'</h3><div class="kit-stats">'+stats+'</div><p>'+escapeHtml(mechanic)+'</p>'+
+          '<footer>0'+w.slot+' · '+kit+'</footer></article>';
+      };
+      root.innerHTML='<div class="kit-intro"><strong>Arsenal · 6 emplacements</strong><span>'+intro+'</span></div>'+
+        '<div class="kit-pairs">'+pairs.map(id=>{
+          const slot=D.WEAPONS[id].slot,base=standard[slot-1];
+          return '<section class="kit-pair" aria-label="Emplacement '+slot+'">'+
+            '<div class="kit-index">0'+slot+' / '+['CONTACT','CONTRÔLE','PRÉCISION'][slot-2]+'</div>'+
+            [base,id].map(key=>card(key).replace('</article>','<button class="secondary-button kit-choice" data-weapon="'+key+'"'+(editable?'':' disabled')+'></button></article>')).join('')+'</section>';
+        }).join('')+'</div><h3 class="kit-fixed">Emplacements fixes</h3><div class="kit-pairs">'+[slots[0],slots[4],slots[5]].map(card).join('')+'</div>';
+      const buttons=[...root.querySelectorAll('.kit-choice')];
+      const refresh=selected=>{
+        for(const button of buttons){
+          const id=button.dataset.weapon, active=selected.includes(id);
+          button.setAttribute('aria-pressed',String(active));
+          button.setAttribute('aria-label',D.WEAPONS[id].name+' · emplacement '+D.WEAPONS[id].slot);
+          setLabel(button,active?'✓ ÉQUIPÉE':editable?'ÉQUIPER':'NON ÉQUIPÉE');
+        }
+      };
+      refresh(slots);
+      if(!editable)return;
+      for(const button of buttons)button.addEventListener('click',()=>{
+        if(game.state!=='menu' || game.save.status?.conflict || game.save.status?.futureVersion)return;
+        const id=button.dataset.weapon,option=pairs[D.WEAPONS[id].slot-2];
+        if(D.loadout(game.settings.workshop).includes(id))return;
+        game.settings.workshop={...game.settings.workshop,[option]:option===id};
+        game.saveSettings();
+        refresh(D.loadout(game.settings.workshop));
+        this._updateWorkshopButton();
+        game.audio.ui('select');
+      });
+    }
+
     renderCodex(tab) {
       const root = this.$('codex-content'), save = this.game.save.data;
       if (tab === 'completion') {
@@ -1144,7 +1223,7 @@
           return `<article class="codex-card ${locked ? 'locked' : ''}">${locked ? '<div class="sealed-file" aria-hidden="true">?</div>' : art('bestiary', enemy.id)}<h3>${locked ? 'SIGNATURE NON IDENTIFIÉE' : escapeHtml(enemy.name)}</h3><p>${locked ? 'Éliminez cette caste pour ouvrir son dossier.' : escapeHtml(enemy.description)}</p><footer>${locked ? 'DONNÉES VERROUILLÉES' : `${kills} élimination${kills > 1 ? 's' : ''} · ${escapeHtml(enemy.role)}`}</footer></article>`;
         }).join('') + '</div>';
       } else if (tab === 'arsenal') {
-        root.innerHTML = '<div class="codex-grid">' + Object.values(D.WEAPONS).map(w => `<article class="codex-card">${art('weapons', w.id)}<h3>${escapeHtml(w.name)}</h3><p>${escapeHtml(w.subtitle)}. ${w.damage} dégâts de base, chargeur de ${w.magazine}, portée effective ${w.falloffEnd} m.${w.mechanic ? ` ${escapeHtml(w.mechanic)}` : ''}</p><footer>DÉVERROUILLAGE : VAGUE ${w.unlockWave}</footer></article>`).join('') + '</div>';
+        this._renderArsenal(root);
       } else if (tab === 'meta') {
         root.innerHTML = `<div class="eyebrow">FRAGMENTS DISPONIBLES : ◆ ${save.shards || 0}</div><div class="meta-grid">` + Object.values(D.META_UPGRADES).map(meta => {
           const level = save.meta?.[meta.id] || 0, cost = meta.baseCost * (level + 1), maxed = level >= meta.max;

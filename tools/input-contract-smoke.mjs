@@ -208,7 +208,8 @@ check(!Input.validateBindings({fire:'KeyH',aim:'KeyH'}).valid, 'Conflits : doubl
 }
 {
   const f = fixture();
-  f.window.NT.Data = {}; f.window.NT.Entities = {};
+  vm.runInContext(fs.readFileSync(path.join(root, 'src/game/data.js'), 'utf8'), f.context, {filename:'src/game/data.js'});
+  f.window.NT.Entities = {};
   vm.runInContext(fs.readFileSync(path.join(root, 'src/game/game.js'), 'utf8'), f.context, {filename:'src/game/game.js'});
   const prototype = f.window.NT.NexusGame.prototype;
   let persisted = 0, volume = null;

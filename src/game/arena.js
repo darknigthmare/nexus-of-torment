@@ -455,7 +455,8 @@
 
     _buildSectorStations(defs) {
       defs.forEach((row,index)=>{
-        const [id,type,x,z,materialName,weapon] = row;
+        const [id,type,x,z,materialName,base] = row;
+        const weapon = base && (this.game.loadout?.[D.WEAPONS[base].slot - 1] ?? base);
         const y=this.floorHeight(x,z);
         const station={
           id,type,weapon,
@@ -940,7 +941,8 @@
     activateStation(station) {
       const game=this.game, player=game.player;
       if(!station || station.cooldown>0) return false;
-      if(station.type==='armory' && player.unlockedWeapons.has(station.weapon)) return false;
+      if(station.type==='armory' && (player.unlockedWeapons.has(station.weapon) ||
+        (game.loadout && (!game.loadout.includes(station.weapon) || game.wave < station.unlockWave)))) return false;
       if(!this._stationHasBenefit(station)){
         game.ui.toast(this.stationPrompt(station).title,'Aucune essence dépensée.');
         game.audio.ui('error');

@@ -72,7 +72,8 @@ for(const id of ['quarter','quarter-arenas','quarter-art']){
 const groups = [
   ['faces',keys(D.CLASSES).length + 3,'Doctrines et interlocuteurs'],
   ['bestiary',keys(D.ENEMIES).length + 1,'Castes et polyèdre'],
-  ['weapons',keys(D.WEAPONS).length,'Arsenal'],
+  ['weapons',D.loadout().length,'Arsenal initial'],
+  ['variants',keys(D.WEAPONS).length-D.loadout().length,'Armes de l’atelier'],
   ['grafts',D.UPGRADES.length,'Greffes de tentative'],
   ['meta',keys(D.META_UPGRADES).length,'Greffes permanentes'],
   ['evidence',S.ARCHIVES.length,'Pièces à conviction'],
@@ -81,14 +82,14 @@ const groups = [
   ['iron',1,'Acier du Sanctuaire'],
   ['sutures',1,'Plaques de la Nef'],
   ['grate',1,'Grilles de l’Ossuaire'],
-  ['receiver',1,'Carcasses des six armes']
+  ['receiver',1,'Carcasses des neuf armes']
 ];
 let bytes = 0, slots = 0;
 const art = groups.map(([id,n,label],index)=>{
   const file = 'assets/'+id+'.webp', buf = readFileSync(url(file));
   assert.equal(buf.toString('ascii',8,12), 'WEBP', file);
   assert.ok(sw.includes("'./"+file+"'"), 'Précache absent pour '+id);
-  if (index<8) {
+  if (index<9) {
     assert.ok(css.includes(file), 'Image sans règle CSS '+id);
     slots+=n;
   }
@@ -101,7 +102,7 @@ const result = `# État de production · Nexus of Torment ${version}
 
 ## Ce que couvre le jeu
 
-**Les voix du Nœud** et **Le Quart fantôme** sont deux campagnes jouables. Le tableau distingue le socle initial et les ajouts du Quart. Les six armes disponibles se partagent entre les deux parcours. La Scie de dépose, le Lance-grenades de confinement et la Lunette d’écho restent à l’étude. Les ratios comparent les registres aux cibles de la bible. Ils ne mesurent ni la durée des parties ni la qualité commerciale.
+**Les voix du Nœud** et **Le Quart fantôme** sont deux campagnes jouables. Le tableau distingue le socle initial et les ajouts du Quart. Les neuf armes sont communes aux deux parcours. Les choix des emplacements 2, 3 et 4 donnent huit équipements possibles. Les ratios comparent les registres aux cibles de la bible. Ils ne mesurent ni la durée des parties ni la qualité commerciale.
 
 | Famille | Socle initial | Ajouts du Quart | Total / cible | Couverture | Écart |
 |---|---:|---:|---:|---:|---|
@@ -127,13 +128,13 @@ Le [rapport de QA](QA_REPORT.md) précise les scénarios exécutés. La validati
 
 ## De la version 1.3 à la version ${version}
 
-La 1.3 avait déjà les trois modes, ${S.CHOICES.length} décisions et ${keys(S.ENDINGS).length} fins. Les deux variantes mixtes partagent une entrée. La 1.4 a ajouté les planches et les matières suivantes. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
+La 1.3 avait déjà les trois modes, ${S.CHOICES.length} décisions et ${keys(S.ENDINGS).length} fins. Les deux variantes mixtes partagent une entrée. Les supports ci-dessous réunissent les planches et matières de la 1.4 et les trois rendus de l’atelier de la 1.9. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
 
-| Supports WebP de la 1.4 | Cases ou matières | Octets WebP |
+| Supports WebP | Cases ou matières | Octets WebP |
 |---|---:|---:|
 ${art.join('\n')}
 
-**${slots} cases sur 8 planches et 4 matières 3D** dans ${groups.length} fichiers, soit ${bytes} octets ajoutés avant compression HTTP. L’affiche de la 1.3 est conservée à part. Les dossiers masqués se débloquent par les actions du joueur. Les surfaces sont vérifiées dans les tests de rendu et de cache. Le tableau seul ne valide pas leur qualité artistique.
+**${slots} cases sur 9 planches et 4 matières 3D** dans ${groups.length} fichiers, soit ${bytes} octets ajoutés avant compression HTTP. L’affiche de la 1.3 est conservée à part. Les dossiers masqués se débloquent par les actions du joueur. Les surfaces sont vérifiées dans les tests de rendu et de cache. Le tableau seul ne valide pas leur qualité artistique.
 
 ## Progression personnelle
 
@@ -145,7 +146,7 @@ L’onglet **Quart fantôme** indique séparément le plus haut des ${Q.missions
 
 1. Observer des premières parties en Q02 puis Q08 avec l’audio coupé. Repérer l’indice qui fait reconnaître la bonne conduite et le quatrième temps.
 2. Mesurer la marge d’esquive en Q06 et Q12 sur téléphone et avec une manette physique. Comparer les tentatives avec et sans usage des machines.
-3. Essayer les trois concepts d’armes avant de fixer leur prix et leur mode d’accès dans les six emplacements disponibles.
+3. Comparer les huit équipements en Q06 et Q12. Relever les blocages de lame, les entraves utiles et les seconds tirs d’écho réussis par difficulté.
 
 ## Reproduire les chiffres
 

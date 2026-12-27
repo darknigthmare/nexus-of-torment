@@ -72,6 +72,7 @@ async function auditIllustratedCodex(page,verify,shots) {
   await page.screenshot({path:path.join(shots,'v1.4-bestiary.png')});
   await page.locator('[data-tab="arsenal"]').click();
   await checkSprites(page,verify,'#codex-content','weapons',6);
+  await checkSprites(page,verify,'#codex-content','variants',3);
   await page.screenshot({path:path.join(shots,'v1.4-arsenal.png')});
   await page.locator('[data-tab="meta"]').click();
   await checkSprites(page,verify,'#codex-content','meta',6);

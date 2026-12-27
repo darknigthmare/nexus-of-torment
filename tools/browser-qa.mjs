@@ -10,6 +10,7 @@ import { auditStorageTabs, auditFutureSave } from './browser-storage-audit.mjs';
 import { auditShellRepair } from './browser-shell-audit.mjs';
 import { auditStory } from './browser-story-audit.mjs';
 import { auditGamepad } from './browser-gamepad.mjs';
+import { auditWorkshop } from './browser-workshop.mjs';
 import { auditQuarter } from './browser-quarter.mjs';
 import { auditUpgradeConflict } from './browser-upgrade-storage-audit.mjs';
 
@@ -504,8 +505,8 @@ try {
   const decoded = await page.evaluate(async names => Promise.all(names.map(async name => {
     const img = new Image(); img.src = 'assets/' + name + '.webp';
     await img.decode(); return [name,img.naturalWidth,img.naturalHeight];
-  })), ["faces","bestiary","weapons","grafts","meta","evidence","chapters","endings","iron","sutures","grate","receiver"]);
-  verify('Douze planches et textures WebP décodées hors ligne', decoded.length === 12 && decoded.every(([,w,h]) => w >= 1000 && h >= 1000), decoded);
+  })), ["faces","bestiary","weapons","variants","grafts","meta","evidence","chapters","endings","iron","sutures","grate","receiver"]);
+  verify('Treize planches et textures WebP décodées hors ligne', decoded.length === 13 && decoded.every(([,w,h]) => w >= 1000 && h >= 1000), decoded);
   const offlineBoot = await snapshot(page);
   verify('PWA redémarre hors-ligne',
     offlineBoot.state === 'menu' && offlineBoot.webgl2 && offlineBoot.fallbackHidden, offlineBoot);
@@ -589,6 +590,7 @@ try {
   await recoveryContext.close();
   await auditGamepad(browser, url, verify);
   await auditQuarter(browser, verify, url, shots, observePage, renderScaleOverride);
+  await auditWorkshop(browser, verify, url, shots, observePage, renderScaleOverride);
   await auditStorageTabs(browser, verify, url, shots, observePage);
   await auditFutureSave(browser, verify, url, shots, observePage);
   await auditShellRepair(browser, verify, url, observePage);

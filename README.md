@@ -1,6 +1,6 @@
 # NEXUS OF TORMENT
 
-**Survival-horror d’action 3D — édition autonome 1.8.0 « Liturgie nerveuse »**
+**Survival-horror d’action 3D — édition autonome 1.9.0 « Liturgie nerveuse »**
 
 *Nexus of Torment* est un survival-horror d’action original jouable en solo au clavier et à la souris, à la manette ou au tactile. Le projet embarque son moteur WebGL 2, ses modèles 3D procéduraux, ses shaders, son audio synthétisé, son interface, sa progression roguelite et sa sauvegarde locale. La PWA installable reste jouable hors ligne après sa première mise en cache ; aucune API ni ressource distante n’est nécessaire pendant la partie.
 
@@ -10,7 +10,7 @@
 
 ## Lancer le jeu
 
-Pour obtenir un **fichier HTML autonome**, lancer `npm ci`, puis `npm run build` et `npm run portable` avec Chrome installé. Ouvrir `.qa/portable/Nexus-of-Torment-1.8.0.html`. Il embarque les images et les textures de combat, même sans connexion.
+Pour obtenir un **fichier HTML autonome**, lancer `npm ci`, puis `npm run build` et `npm run portable` avec Chrome installé. Ouvrir `.qa/portable/Nexus-of-Torment-1.9.0.html`. Il embarque les images et les textures de combat, même sans connexion.
 
 L’ouverture directe du dossier brut via `index.html` conserve le rendu procédural avec des matières neutres lorsque le navigateur interdit les images locales dans WebGL. Lancer le serveur local pour la PWA. La sauvegarde dépend de l’origine et du navigateur. Pour changer de support, exporter le dossier depuis les réglages et l’importer dans la destination.
 
@@ -75,14 +75,20 @@ Le **Briefing** du menu, aussi accessible depuis la pause, explique objectifs, �
 
 Relâcher les commandes au branchement. Une première pression active la navigation. Croix ou stick gauche pour le focus, A pour valider, B pour revenir et stick droit pour faire défiler. En combat, utiliser les deux sticks, LT pour viser, RT pour tirer, L3 pour sprinter, R3 pour frapper, A pour sauter, B pour interagir, X pour recharger et Y pour changer d’arme. LB active la doctrine et RB lance une grenade. Gauche et droite parcourent les armes, haut lance l’office pendant la préparation. Menu suspend la partie.
 
-## Contenu de la build 1.8.0
+## L’atelier de dépose · 1.9.0
+
+Dans **Arsenal**, comparez les paires 2, 3 et 4. La scie remplace le fusil à pompe au départ. Les deux autres variantes occupent les mêmes armureries, aux mêmes prix que les armes remplacées aux offices 3 et 5. Les choix sont mémorisés pour la prochaine tentative. Reprendre une partie restaure son propre équipement.
+
+La scie arrache un plastron en quatre contacts. Le confinement freine un groupe au sol ou contre un mur. La lunette récompense un deuxième tir dans le même axe. Chaque outil dispose d’un modèle 3D articulé, d’une vue d’atelier, d’effets en combat et d’un indicateur lisible son coupé. Les déclenchements sonores passent par le mixeur du jeu.
+
+## Contenu de la build 1.9.0
 
 - **3 doctrines jouables** : Rempart, Exécuteur et Occultiste.
 - **4 modes** dont deux campagnes indépendantes, une intervention sectorielle en dix vagues et la survie sans fin.
 - **22 offices narratifs** répartis entre Les voix du Nœud et Le Quart fantôme. Deux décisions, quatre épilogues, quatorze archives et deux journaux consultables depuis la pause.
 - **7 secteurs** dont quatre propres au Quart fantôme.
 - **8 objectifs** de purge, maintien, chasse, relais, transport, rupture sélective, dérivation et contretemps.
-- **6 armes complètes** : WARD-9, Absolution, Spine Ripper, Cloueur Rituel, Vesper et Sanctificateur.
+- **9 armes et 8 équipements** sur six emplacements. WARD-9, Absolution, Spine Ripper, Cloueur Rituel, Vesper et Sanctificateur sont rejoints par la Scie de dépose, le Lance-grenades de confinement et la Lunette d’écho.
 - **Coup de crosse** avec portée, dégâts, recul, étourdissement et animation dédiée.
 - **13 castes au total** dont neuf adversaires standards et quatre boss distincts.
 - En intervention et en survie, le Gardien et l’Archidiacre alternent tous les cinq offices. Dans le Quart, le Contremaître de fonte et la Pointeuse occupent les offices 6 et 12.
@@ -146,7 +152,7 @@ Le dossier s’étoffe au fil des descentes. Ouvrez **Codex & greffes → Accomp
 
 Le bestiaire, les armes, les greffes et le journal utilisent 62 illustrations sur huit planches. Les trois secteurs ont chacun leur revêtement et les six armes partagent une texture d’acier usiné. [Voir les illustrations et les textes de génération](docs/ASSET_PROVENANCE.md).
 
-Le [relevé de progression](docs/PROGRESSION.md) compare la campagne jouable avec les objectifs de la [bible](docs/BIBLE_DU_JEU.md). **Le quart fantôme** décrit une suite envisagée. Exécuter `npm run progress` pour actualiser les compteurs après modification du contenu. `npm test` détecte un relevé périmé.
+Le [relevé de progression](docs/PROGRESSION.md) compare la campagne jouable avec les objectifs de la [bible](docs/BIBLE_DU_JEU.md). **Le Quart fantôme** est jouable depuis la version 1.6. Exécuter `npm run progress` pour actualiser les compteurs après modification du contenu. `npm test` détecte un relevé périmé.
 
 ![Dossiers des armes](docs/screenshots/v1.4-arsenal.png)
 

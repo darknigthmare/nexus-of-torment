@@ -1,10 +1,10 @@
-# État de production · Nexus of Torment 1.8.0
+# État de production · Nexus of Torment 1.9.0
 
 [Lire la bible du jeu](BIBLE_DU_JEU.md) · [Voir la QA](QA_REPORT.md) · [Consulter les créations originales](ASSET_PROVENANCE.md)
 
 ## Ce que couvre le jeu
 
-**Les voix du Nœud** et **Le Quart fantôme** sont deux campagnes jouables. Le tableau distingue le socle initial et les ajouts du Quart. Les six armes disponibles se partagent entre les deux parcours. La Scie de dépose, le Lance-grenades de confinement et la Lunette d’écho restent à l’étude. Les ratios comparent les registres aux cibles de la bible. Ils ne mesurent ni la durée des parties ni la qualité commerciale.
+**Les voix du Nœud** et **Le Quart fantôme** sont deux campagnes jouables. Le tableau distingue le socle initial et les ajouts du Quart. Les neuf armes sont communes aux deux parcours. Les choix des emplacements 2, 3 et 4 donnent huit équipements possibles. Les ratios comparent les registres aux cibles de la bible. Ils ne mesurent ni la durée des parties ni la qualité commerciale.
 
 | Famille | Socle initial | Ajouts du Quart | Total / cible | Couverture | Écart |
 |---|---:|---:|---:|---:|---|
@@ -14,7 +14,7 @@
 | Archives physiques | 6 | 8 | 14 / 14 | 100,0 % | 0 |
 | Épilogues | 3 | 1 | 4 / 4 | 100,0 % | 0 |
 | Objectifs hors boss et sortie | 5 | 3 | 8 / 8 | 100,0 % | 0 |
-| Armes partagées | 6 | 0 | 6 / 9 | 66,7 % | 3 |
+| Armes partagées | 9 | 0 | 9 / 9 | 100,0 % | 0 |
 
 Les 4 boss font partie des 13 castes. Rejouer les offices dans les 4 difficultés ne change pas leur nombre. Les quatre modes réunissent deux histoires, l’intervention sectorielle et la survie sans fin.
 
@@ -33,15 +33,16 @@ Les 15 [gravures SVG originales](../src/game/quarter-art.js) représentent 4 sec
 
 Le [rapport de QA](QA_REPORT.md) précise les scénarios exécutés. La validation sur téléphone physique, avec une manette réelle, au casque et par des joueurs découvrant la campagne reste ouverte.
 
-## De la version 1.3 à la version 1.8.0
+## De la version 1.3 à la version 1.9.0
 
-La 1.3 avait déjà les trois modes, 2 décisions et 3 fins. Les deux variantes mixtes partagent une entrée. La 1.4 a ajouté les planches et les matières suivantes. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
+La 1.3 avait déjà les trois modes, 2 décisions et 3 fins. Les deux variantes mixtes partagent une entrée. Les supports ci-dessous réunissent les planches et matières de la 1.4 et les trois rendus de l’atelier de la 1.9. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
 
-| Supports WebP de la 1.4 | Cases ou matières | Octets WebP |
+| Supports WebP | Cases ou matières | Octets WebP |
 |---|---:|---:|
 | [Doctrines et interlocuteurs](../assets/faces.webp) | 6 | 222566 |
 | [Castes et polyèdre](../assets/bestiary.webp) | 12 | 308366 |
-| [Arsenal](../assets/weapons.webp) | 6 | 155400 |
+| [Arsenal initial](../assets/weapons.webp) | 6 | 155400 |
+| [Armes de l’atelier](../assets/variants.webp) | 3 | 131822 |
 | [Greffes de tentative](../assets/grafts.webp) | 20 | 242892 |
 | [Greffes permanentes](../assets/meta.webp) | 6 | 232684 |
 | [Pièces à conviction](../assets/evidence.webp) | 6 | 468758 |
@@ -50,9 +51,9 @@ La 1.3 avait déjà les trois modes, 2 décisions et 3 fins. Les deux variantes 
 | [Acier du Sanctuaire](../assets/iron.webp) | 1 | 313232 |
 | [Plaques de la Nef](../assets/sutures.webp) | 1 | 343506 |
 | [Grilles de l’Ossuaire](../assets/grate.webp) | 1 | 344166 |
-| [Carcasses des six armes](../assets/receiver.webp) | 1 | 305862 |
+| [Carcasses des neuf armes](../assets/receiver.webp) | 1 | 305862 |
 
-**62 cases sur 8 planches et 4 matières 3D** dans 12 fichiers, soit 3541596 octets ajoutés avant compression HTTP. L’affiche de la 1.3 est conservée à part. Les dossiers masqués se débloquent par les actions du joueur. Les surfaces sont vérifiées dans les tests de rendu et de cache. Le tableau seul ne valide pas leur qualité artistique.
+**65 cases sur 9 planches et 4 matières 3D** dans 13 fichiers, soit 3673418 octets ajoutés avant compression HTTP. L’affiche de la 1.3 est conservée à part. Les dossiers masqués se débloquent par les actions du joueur. Les surfaces sont vérifiées dans les tests de rendu et de cache. Le tableau seul ne valide pas leur qualité artistique.
 
 ## Progression personnelle
 
@@ -64,7 +65,7 @@ L’onglet **Quart fantôme** indique séparément le plus haut des 12 offices a
 
 1. Observer des premières parties en Q02 puis Q08 avec l’audio coupé. Repérer l’indice qui fait reconnaître la bonne conduite et le quatrième temps.
 2. Mesurer la marge d’esquive en Q06 et Q12 sur téléphone et avec une manette physique. Comparer les tentatives avec et sans usage des machines.
-3. Essayer les trois concepts d’armes avant de fixer leur prix et leur mode d’accès dans les six emplacements disponibles.
+3. Comparer les huit équipements en Q06 et Q12. Relever les blocages de lame, les entraves utiles et les seconds tirs d’écho réussis par difficulté.
 
 ## Reproduire les chiffres
 
