@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.1 — Matières
+
+- Six textures de combat originales pour les sols, les parois, le métal usiné, les chairs et les os.
+- Relief et reflets adaptés aux matériaux, joints du sol assombris, grain des passerelles à l’échelle du monde.
+- Planche des trois armes de l’atelier recalculée en WebGL et contrôle des six textures hors ligne.
+
 ## 1.6.0 — Le Quart fantôme
 
 - Deuxième campagne indépendante avec douze offices, quatre environnements, deux boss et un épilogue.

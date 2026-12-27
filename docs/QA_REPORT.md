@@ -1,10 +1,31 @@
-# Rapport QA — 1.9.0 · L’atelier de dépose
+# Rapport QA — 1.9.1 · Matières
+
+27 décembre 2026 · Windows · WebGL 2 sur Radeon RX 6800 XT · [Mesures et empreintes](QA_1.9.1.json) · [Rapport Chrome](QA_BROWSER_1.2.json)
+
+La version de 7 695 941 octets répartis sur 40 fichiers porte l’empreinte `683db41cea3171b65ab6f303197211cd3f041aea721ad02edd53713fc29a142b`. Les six matières et la planche d’armes sont présentes dans le dossier de livraison, le cache PWA et l’édition autonome. Les sept secteurs ont été chargés hors ligne.
+
+| Dernier passage local | Contrôles | Cadences à 1280 × 720, en images/s | Médiane |
+|---|---:|---|---:|
+| Chrome 159.0.8154.113 | 282/282 | 60 · 57,1 · 46 | 57,1 |
+| Edge 159.0.4402.55 | 282/282 | 54,4 · 60 · 34,7 | 54,4 |
+
+Des passages antérieurs ont échoué sur la cadence, dont une médiane de 17,3 sur cette révision. La mesure porte sur trois fenêtres de 60 images. Le seuil de 30 images/s en médiane et de 24 au minimum reste bloquant. Ces passages ne garantissent pas une cadence soutenue. Le tactile et la manette sont simulés sur PC.
+
+Deux contrôles de lumière à instant fixe ont confirmé la stabilité des sept secteurs. Le banc de test fige désormais aussi le temps de rendu pour éviter que les faisceaux ne changent entre deux images. L’audit de livraison a validé 164 contrôles.
+
+### Reproduire les cadrages
+
+Après `node tools/portable.mjs`, exécuter `node tools/material-scenes.mjs .qa/portable/Nexus-of-Torment-1.9.1.html .qa/matieres`. La variable `NEXUS_CHROME_PATH` permet d’indiquer le navigateur. Les six poses contrôlées emploient la même horloge, les mêmes acteurs et le même équipement dans les deux versions. Cinq vues sont prises en 1440 × 810 et une en 390 × 844. Les reflets dépendent du GPU.
+
+[Plaques de fer](screenshots/v1.9.1-fer.png) · [Pierre de la nef](screenshots/v1.9.1-pierre.png) · [Grilles](screenshots/v1.9.1-grilles.png) · [Os, chair et métal](screenshots/v1.9.1-masque.png)
+
+## Historique — 1.9.0 · L’atelier de dépose
 
 27 décembre 2026 · Chrome 159.0.8154.113 sur Windows · WebGL 2 sur Radeon RX 6800 XT.
 
 ## Version vérifiée localement
 
-La suite de livraison a validé 38 fichiers pour 6 187 445 octets. Les étapes Chrome et audit final ont été relancées après une mesure de cadence sous le seuil. La révision du build est `nexus-of-torment-build-bd937d8daec245fa0b77bcc5565a0bab96c0084f465fd64ea2ebc9c61fdbdec8`. Le nom du [rapport Chrome](QA_BROWSER_1.2.json) est historique. Les [mesures de fidélité, du mixage et des reprises](QA_1.9.json) complètent les parcours du navigateur.
+La suite de livraison a validé 38 fichiers pour 6 187 445 octets. Les étapes Chrome et audit final ont été relancées après une mesure de cadence sous le seuil. La révision du build est `nexus-of-torment-build-bd937d8daec245fa0b77bcc5565a0bab96c0084f465fd64ea2ebc9c61fdbdec8`. Le nom du [rapport Chrome](https://github.com/darknigthmare/nexus-of-torment/blob/9ac731fbe033b44954a12e69e59483698f135cc8/docs/QA_BROWSER_1.2.json) est historique. Les [mesures de fidélité, du mixage et des reprises](QA_1.9.json) complètent les parcours du navigateur.
 
 | Contrôle | Constat |
 |---|---|

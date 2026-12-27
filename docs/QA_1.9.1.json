@@ -1,0 +1,964 @@
+{
+  "version": "1.9.1",
+  "revision": "nexus-of-torment-build-683db41cea3171b65ab6f303197211cd3f041aea721ad02edd53713fc29a142b",
+  "portable": {
+    "bytes": 9997384,
+    "sha256": "fcc7e4efa3010e48042ce7dcb90f0b4430df62ba1b39b80982005219db36d236"
+  },
+  "runs": {
+    "chrome": {
+      "started": "2026-12-27T07:58:26.941Z",
+      "summary": {
+        "passed": 282,
+        "failed": 0
+      },
+      "failures": [],
+      "performance": {
+        "viewport": "1280x720",
+        "averageFps": 57.1,
+        "drawCalls": 58,
+        "triangles": 27662,
+        "samples": [
+          60,
+          57.1,
+          46
+        ],
+        "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "renderScale": 1,
+        "buffer": "1280x720"
+      }
+    },
+    "edge": {
+      "started": "2026-12-27T07:55:53.641Z",
+      "summary": {
+        "passed": 282,
+        "failed": 0
+      },
+      "failures": [],
+      "performance": {
+        "viewport": "1280x720",
+        "averageFps": 54.4,
+        "drawCalls": 58,
+        "triangles": 27662,
+        "samples": [
+          54.4,
+          60,
+          34.7
+        ],
+        "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "renderScale": 1,
+        "buffer": "1280x720"
+      }
+    },
+    "chromeUnderLoad": {
+      "started": "2026-12-27T07:52:46.739Z",
+      "summary": {
+        "passed": 281,
+        "failed": 1
+      },
+      "failures": [
+        "Cadence jouable à 1280x720 sur trois échantillons"
+      ],
+      "performance": {
+        "viewport": "1280x720",
+        "averageFps": 17.3,
+        "drawCalls": 58,
+        "triangles": 27662,
+        "samples": [
+          17.3,
+          38.1,
+          17.3
+        ],
+        "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "renderScale": 1,
+        "buffer": "1280x720"
+      }
+    }
+  },
+  "material": [
+    {
+      "name": "iron",
+      "bytes": 505710,
+      "sha256": "36bdf709bb02e71bfc3d276bf264e7618ab1ef98bec2f511c05ef25696cca7bf"
+    },
+    {
+      "name": "sutures",
+      "bytes": 528332,
+      "sha256": "be16e2a71b61b00b21393764e3c99fbfaed13be520de5844770401e9498c5439"
+    },
+    {
+      "name": "grate",
+      "bytes": 498910,
+      "sha256": "4de5932369024c8f9ea5993045ac54ac886a3368277a53be97d8f09acf277481"
+    },
+    {
+      "name": "receiver",
+      "bytes": 424756,
+      "sha256": "58b015ff47e885587d89b35006a9f2e0a216b930700ee9c394ee158b1a036d88"
+    },
+    {
+      "name": "membrane",
+      "bytes": 406492,
+      "sha256": "bdd998946b3ada1a046307385bbc7ec6745c6dd60be3da43757105e66eb1ddf3"
+    },
+    {
+      "name": "ivory",
+      "bytes": 430772,
+      "sha256": "f775697e534b8a588405a237b0ad4c61c8846494444065e6bc34e0f6325cbfd3"
+    },
+    {
+      "name": "variants",
+      "bytes": 149148,
+      "sha256": "b7d387ad3caa4aafa9d62faf90c263f2e2b84892d45d8069274a7fce950377c3"
+    }
+  ],
+  "light": {
+    "version": "1.9.1",
+    "chrome": "159.0.8154.113",
+    "viewport": "960x540",
+    "sectors": [
+      {
+        "id": "sanctum",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 5310,
+          "brighter": 0,
+          "darker": 5310,
+          "max": 18
+        },
+        "haze": {
+          "changed": 245139,
+          "brighter": 220923,
+          "darker": 24216,
+          "max": 250
+        },
+        "reuse": true,
+        "cost": 13,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": false,
+        "screen": true,
+        "size": 1024,
+        "error": 0,
+        "budgetStable": true
+      },
+      {
+        "id": "nave",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 5011,
+          "brighter": 0,
+          "darker": 5011,
+          "max": 10
+        },
+        "haze": {
+          "changed": 231370,
+          "brighter": 155131,
+          "darker": 76239,
+          "max": 224
+        },
+        "reuse": true,
+        "cost": 14,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": false,
+        "screen": true,
+        "size": 1024,
+        "error": 0,
+        "budgetStable": true
+      },
+      {
+        "id": "ossuary",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 5021,
+          "brighter": 0,
+          "darker": 5021,
+          "max": 10
+        },
+        "haze": {
+          "changed": 245202,
+          "brighter": 208146,
+          "darker": 37056,
+          "max": 325
+        },
+        "reuse": true,
+        "cost": 14,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": false,
+        "screen": true,
+        "size": 1024,
+        "error": 0,
+        "budgetStable": true
+      },
+      {
+        "id": "chapel",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 14982,
+          "brighter": 0,
+          "darker": 14982,
+          "max": 58
+        },
+        "haze": {
+          "changed": 203550,
+          "brighter": 167592,
+          "darker": 35958,
+          "max": 126
+        },
+        "reuse": true,
+        "cost": 16,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": true,
+        "screen": true,
+        "size": 1024,
+        "error": 0,
+        "budgetStable": true
+      },
+      {
+        "id": "works",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 1526,
+          "brighter": 0,
+          "darker": 1526,
+          "max": 34
+        },
+        "haze": {
+          "changed": 248546,
+          "brighter": 215723,
+          "darker": 32823,
+          "max": 224
+        },
+        "reuse": true,
+        "cost": 11,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": false,
+        "screen": true,
+        "size": 1024,
+        "error": 0,
+        "budgetStable": true
+      },
+      {
+        "id": "gallery",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 16044,
+          "brighter": 0,
+          "darker": 16044,
+          "max": 26
+        },
+        "haze": {
+          "changed": 242733,
+          "brighter": 205430,
+          "darker": 37303,
+          "max": 202
+        },
+        "reuse": true,
+        "cost": 12,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": false,
+        "screen": true,
+        "size": 1024,
+        "error": 0,
+        "budgetStable": true
+      },
+      {
+        "id": "heart",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 985,
+          "brighter": 0,
+          "darker": 985,
+          "max": 14
+        },
+        "haze": {
+          "changed": 249972,
+          "brighter": 187056,
+          "darker": 62916,
+          "max": 201
+        },
+        "reuse": true,
+        "cost": 12,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": false,
+        "screen": true,
+        "size": 1024,
+        "error": 0,
+        "budgetStable": true
+      }
+    ],
+    "probe": {
+      "tissue": {
+        "changed": 2705,
+        "brighter": 2705,
+        "darker": 0,
+        "max": 15
+      },
+      "sizes": [
+        [
+          672,
+          378,
+          512
+        ],
+        [
+          960,
+          540,
+          1024
+        ]
+      ],
+      "error": 0
+    },
+    "errors": []
+  },
+  "comparison": {
+    "reference": "9ac731fbe033b44954a12e69e59483698f135cc8",
+    "chrome": "159.0.8154.113",
+    "criterion": "Écart cumulé sur les trois canaux RVB ≥ 3. Scènes préparées, caméra fixe, même graine et même instant.",
+    "frames": [
+      {
+        "name": "06-suture",
+        "before": {
+          "name": "06-suture",
+          "viewport": {
+            "width": 1440,
+            "height": 810
+          },
+          "sector": "ossuary",
+          "surface": "grate",
+          "weapon": "rifle",
+          "canvas": [
+            1440,
+            810
+          ],
+          "pose": [
+            -4.2,
+            20,
+            0.14,
+            -0.28
+          ],
+          "height": 1.72,
+          "fov": 82,
+          "actors": [
+            [
+              "sutured",
+              -4.64,
+              18.48
+            ],
+            [
+              "grinder",
+              -1.1,
+              14.4
+            ]
+          ],
+          "touch": false,
+          "hud": true,
+          "time": 2.2,
+          "error": 0,
+          "draws": 62,
+          "instances": 20,
+          "sha256": "7db8e29a8580150136d59d204d18caac72ed8e5e9e51defdd7a5db42e11cae23"
+        },
+        "after": {
+          "name": "06-suture",
+          "viewport": {
+            "width": 1440,
+            "height": 810
+          },
+          "sector": "ossuary",
+          "surface": "grate",
+          "membrane": true,
+          "ivory": true,
+          "weapon": "rifle",
+          "canvas": [
+            1440,
+            810
+          ],
+          "pose": [
+            -4.2,
+            20,
+            0.14,
+            -0.28
+          ],
+          "height": 1.72,
+          "fov": 82,
+          "actors": [
+            [
+              "sutured",
+              -4.64,
+              18.48
+            ],
+            [
+              "grinder",
+              -1.1,
+              14.4
+            ]
+          ],
+          "touch": false,
+          "hud": true,
+          "time": 2.2,
+          "error": 0,
+          "draws": 62,
+          "instances": 20,
+          "sha256": "f5ff6780c94a3ce2e1d8ea9b2fee093159853061096f1793461ee19137c1396d"
+        },
+        "changed": 958252,
+        "total": 1166400
+      },
+      {
+        "name": "04-ecorche",
+        "before": {
+          "name": "04-ecorche",
+          "viewport": {
+            "width": 1440,
+            "height": 810
+          },
+          "sector": "sanctum",
+          "surface": "iron",
+          "weapon": "saw",
+          "canvas": [
+            1440,
+            810
+          ],
+          "pose": [
+            0,
+            13,
+            0,
+            -0.17
+          ],
+          "height": 1.72,
+          "fov": 82,
+          "actors": [
+            [
+              "flayed",
+              -0.69,
+              10.96
+            ],
+            [
+              "grinder",
+              2.45,
+              7
+            ],
+            [
+              "sutured",
+              -3,
+              6.4
+            ]
+          ],
+          "touch": false,
+          "hud": true,
+          "time": 2.2,
+          "error": 0,
+          "draws": 66,
+          "instances": 30,
+          "sha256": "c23505a635f665d9b291e61f64a21528d1b8bd4ab110140609c1d74d9d8fe3fb"
+        },
+        "after": {
+          "name": "04-ecorche",
+          "viewport": {
+            "width": 1440,
+            "height": 810
+          },
+          "sector": "sanctum",
+          "surface": "iron",
+          "membrane": true,
+          "ivory": true,
+          "weapon": "saw",
+          "canvas": [
+            1440,
+            810
+          ],
+          "pose": [
+            0,
+            13,
+            0,
+            -0.17
+          ],
+          "height": 1.72,
+          "fov": 82,
+          "actors": [
+            [
+              "flayed",
+              -0.69,
+              10.96
+            ],
+            [
+              "grinder",
+              2.45,
+              7
+            ],
+            [
+              "sutured",
+              -3,
+              6.4
+            ]
+          ],
+          "touch": false,
+          "hud": true,
+          "time": 2.2,
+          "error": 0,
+          "draws": 67,
+          "instances": 30,
+          "sha256": "96b7ea6e6c793aec04763318c2687843facd4ecd460f74499e820dc50d02dbf7"
+        },
+        "changed": 906735,
+        "total": 1166400
+      },
+      {
+        "name": "01-fer",
+        "before": {
+          "name": "01-fer",
+          "viewport": {
+            "width": 1440,
+            "height": 810
+          },
+          "sector": "sanctum",
+          "surface": "iron",
+          "weapon": "rifle",
+          "canvas": [
+            1440,
+            810
+          ],
+          "pose": [
+            1.7,
+            12.65,
+            -0.13,
+            -0.39
+          ],
+          "height": 1.72,
+          "fov": 82,
+          "actors": [
+            [
+              "grinder",
+              -1,
+              4
+            ],
+            [
+              "sutured",
+              4,
+              4.6
+            ]
+          ],
+          "touch": false,
+          "hud": true,
+          "time": 2.2,
+          "error": 0,
+          "draws": 64,
+          "instances": 20,
+          "sha256": "498a916bcdfe5313f60677cbe4e3cf258e7e3867d9de3af31c58cbe092bad531"
+        },
+        "after": {
+          "name": "01-fer",
+          "viewport": {
+            "width": 1440,
+            "height": 810
+          },
+          "sector": "sanctum",
+          "surface": "iron",
+          "membrane": true,
+          "ivory": true,
+          "weapon": "rifle",
+          "canvas": [
+            1440,
+            810
+          ],
+          "pose": [
+            1.7,
+            12.65,
+            -0.13,
+            -0.39
+          ],
+          "height": 1.72,
+          "fov": 82,
+          "actors": [
+            [
+              "grinder",
+              -1,
+              4
+            ],
+            [
+              "sutured",
+              4,
+              4.6
+            ]
+          ],
+          "touch": false,
+          "hud": true,
+          "time": 2.2,
+          "error": 0,
+          "draws": 65,
+          "instances": 20,
+          "sha256": "01b72a1ec52b27f57f58436141bafe0a2fe25851d93a795c430727bbaec82222"
+        },
+        "changed": 980061,
+        "total": 1166400
+      },
+      {
+        "name": "02-nef",
+        "before": {
+          "name": "02-nef",
+          "viewport": {
+            "width": 1440,
+            "height": 810
+          },
+          "sector": "nave",
+          "surface": "sutures",
+          "weapon": "echo",
+          "canvas": [
+            1440,
+            810
+          ],
+          "pose": [
+            -1.95,
+            -10,
+            0.155,
+            -0.15
+          ],
+          "height": 1.72,
+          "fov": 82,
+          "actors": [
+            [
+              "grinder",
+              1.8,
+              -17
+            ],
+            [
+              "sutured",
+              -3.95,
+              -15
+            ],
+            [
+              "confessor",
+              -0.5,
+              -20
+            ]
+          ],
+          "touch": false,
+          "hud": true,
+          "time": 2.2,
+          "error": 0,
+          "draws": 68,
+          "instances": 27,
+          "sha256": "89921e312289f6e5ebb31b873f0d364860a9caba9c3a97d42bf2ff245d37c7c1"
+        },
+        "after": {
+          "name": "02-nef",
+          "viewport": {
+            "width": 1440,
+            "height": 810
+          },
+          "sector": "nave",
+          "surface": "sutures",
+          "membrane": true,
+          "ivory": true,
+          "weapon": "echo",
+          "canvas": [
+            1440,
+            810
+          ],
+          "pose": [
+            -1.95,
+            -10,
+            0.155,
+            -0.15
+          ],
+          "height": 1.72,
+          "fov": 82,
+          "actors": [
+            [
+              "grinder",
+              1.8,
+              -17
+            ],
+            [
+              "sutured",
+              -3.95,
+              -15
+            ],
+            [
+              "confessor",
+              -0.5,
+              -20
+            ]
+          ],
+          "touch": false,
+          "hud": true,
+          "time": 2.2,
+          "error": 0,
+          "draws": 68,
+          "instances": 27,
+          "sha256": "bec248ba321aab33ca8ca1d1c603f75bc4ba557bbcf7ab6b16a8f63b3e0a70c8"
+        },
+        "changed": 929756,
+        "total": 1166400
+      },
+      {
+        "name": "03-grilles",
+        "before": {
+          "name": "03-grilles",
+          "viewport": {
+            "width": 1440,
+            "height": 810
+          },
+          "sector": "ossuary",
+          "surface": "grate",
+          "weapon": "shotgun",
+          "canvas": [
+            1440,
+            810
+          ],
+          "pose": [
+            -4.5,
+            -9.6,
+            0.24,
+            -0.275
+          ],
+          "height": 1.72,
+          "fov": 82,
+          "actors": [
+            [
+              "flayed",
+              -5.3,
+              -15.9
+            ],
+            [
+              "bell",
+              -1.6,
+              -17.1
+            ]
+          ],
+          "touch": false,
+          "hud": true,
+          "time": 2.2,
+          "error": 0,
+          "draws": 64,
+          "instances": 15,
+          "sha256": "39e1c28eab52f10732987d2dc68b04cf00682c4b97ef06d8dbf636de4ae2d89f"
+        },
+        "after": {
+          "name": "03-grilles",
+          "viewport": {
+            "width": 1440,
+            "height": 810
+          },
+          "sector": "ossuary",
+          "surface": "grate",
+          "membrane": true,
+          "ivory": true,
+          "weapon": "shotgun",
+          "canvas": [
+            1440,
+            810
+          ],
+          "pose": [
+            -4.5,
+            -9.6,
+            0.24,
+            -0.275
+          ],
+          "height": 1.72,
+          "fov": 82,
+          "actors": [
+            [
+              "flayed",
+              -5.3,
+              -15.9
+            ],
+            [
+              "bell",
+              -1.6,
+              -17.1
+            ]
+          ],
+          "touch": false,
+          "hud": true,
+          "time": 2.2,
+          "error": 0,
+          "draws": 64,
+          "instances": 15,
+          "sha256": "770b118ebb151d16fda284fbd50e07f80c9ee417ac81728ae434704ad37cde3d"
+        },
+        "changed": 1005025,
+        "total": 1166400
+      },
+      {
+        "name": "05-portrait",
+        "before": {
+          "name": "05-portrait",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sector": "nave",
+          "surface": "sutures",
+          "weapon": "capsule",
+          "canvas": [
+            390,
+            844
+          ],
+          "pose": [
+            0,
+            12,
+            0,
+            0.045
+          ],
+          "height": 1.72,
+          "fov": 82,
+          "actors": [
+            [
+              "sutured",
+              -0.49,
+              8.35
+            ],
+            [
+              "flayed",
+              0.7,
+              6.55
+            ]
+          ],
+          "touch": true,
+          "hud": true,
+          "time": 2.2,
+          "error": 0,
+          "draws": 61,
+          "instances": 19,
+          "sha256": "5955964c84391843cb3877cd7911e6c8a206abbff50ef39d4be1d4295bc7ef44"
+        },
+        "after": {
+          "name": "05-portrait",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "sector": "nave",
+          "surface": "sutures",
+          "membrane": true,
+          "ivory": true,
+          "weapon": "capsule",
+          "canvas": [
+            390,
+            844
+          ],
+          "pose": [
+            0,
+            12,
+            0,
+            0.045
+          ],
+          "height": 1.72,
+          "fov": 82,
+          "actors": [
+            [
+              "sutured",
+              -0.49,
+              8.35
+            ],
+            [
+              "flayed",
+              0.7,
+              6.55
+            ]
+          ],
+          "touch": true,
+          "hud": true,
+          "time": 2.2,
+          "error": 0,
+          "draws": 61,
+          "instances": 19,
+          "sha256": "f0d70688c311a84fbe5bea1221f20deba2aaa181ad76f34bf9066457c3a70ac1"
+        },
+        "changed": 223009,
+        "total": 329160
+      }
+    ]
+  }
+}

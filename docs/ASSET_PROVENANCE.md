@@ -1,5 +1,20 @@
 # Provenance des visuels originaux
 
+## Matières · 1.9.1
+
+Six surfaces originales ont été créées pour ce jeu avec OpenAI Image Generation. Les descriptions ci-dessous résument les consignes. Leur aspect s’inspire de photographies sous lumière diffuse. Aucun relevé physique de matériau n’a servi de source. Les six cartes carrées de 1 254 pixels de côté sont encodées en WebP à qualité 0,88 dans Chrome. La planche des trois armes de l’atelier a été rendue à nouveau dans WebGL.
+
+| Fichier | Motif et usage |
+|---|---|
+| [iron.webp](../assets/iron.webp) | Quatre plaques boulonnées, dépôts de calamine et rouille sur les bords. Sol et parois du Sanctuaire et du Cœur. |
+| [sutures.webp](../assets/sutures.webp) | Dalles calcaires fendues, dépôts minéraux et agrafes de fer. Nef et Chapelle. |
+| [grate.webp](../assets/grate.webp) | Quatre grilles de drainage, fentes arrondies et patine de zinc. Ossuaire, Atelier et Galerie. |
+| [receiver.webp](../assets/receiver.webp) | Acier phosphaté usé, stries de fabrication et fines rayures. Armes, armures et charpentes. |
+| [membrane.webp](../assets/membrane.webp) | Fibres de membrane fictive, capillaires sombres et filaments clairs sur les chairs et les parois vivantes. |
+| [ivory.webp](../assets/ivory.webp) | Ivoire mat, fissures et points de patine. Masques, os et reliquaires. |
+
+Le [shader des matières](../src/core/engine.js) estime le relief à partir des variations de luminosité. La rugosité apparente dépend de la matière et de l’usure. Les stries du métal, les fibres de la peau et les pores des masques disposent chacun de leur propre échantillonneur.
+
 ## L’atelier de dépose · 1.9.0
 
 Les trois armes de la [planche de l’atelier](../assets/variants.webp) sont des vues des [modèles WebGL du jeu](../src/game/weapons.js). La commande `node tools/weapon-plates.mjs` permet de la recalculer avec Chrome et les textures locales. La planche réunit la Scie de dépose, le Lance-grenades de confinement et la Lunette d’écho dans cet ordre. Les effets de zone et la ligne de visée utilisent la géométrie du moteur. Les trois tirs et sept signaux de mécanique sont synthétisés par [Web Audio](../src/core/audio.js).
@@ -90,25 +105,25 @@ Use case: illustration-story. A 3:2 landscape game chapter art atlas of exactly 
 Use case: illustration-story. A 3:2 landscape game ending art atlas, precisely THREE wide horizontal strips STACKED VERTICALLY, equal heights without any gutter or line. Each episode is a separate wide cinematic shot filling one third of the whole height. Original underground industrial horror story, a shutdown in a forgotten mining facility. TOP STRIP: claustrophobic head-on view of a perfectly sealed vault door with two halves of raw iron interlocking like teeth, a hairline glow of red at its center, dead black wires drooping. MIDDLE STRIP: evocative close up of an operator's worn dark protective glove holding a small luminous cyan glass memory cartridge suspended over a tray of many blank metal employee dog tags, dawn sunlight streaming through an open industrial gateway behind. BOTTOM STRIP: close up of a shattered black faceted data prism with a jagged split of thin crimson and teal light in its centre, reflected in a puddle of dark water, severed copper cables trailing behind in the empty corridor. Three separate iconic balanced panoramic compositions, clear central subject in each scene, ash and quiet dread. Premium hand painted atmospheric key art, precise expressive brushwork, vivid material highlights, restrained cinematic grading, deep iron shadows, oxblood red, cold cyan. No labels, lettering, numerals, logos, symbols, UI, borders, brand or watermark.
 ```
 
-### [`assets/iron.webp`](../assets/iron.webp)
+### [`assets/iron.webp`](https://github.com/darknigthmare/nexus-of-torment/blob/9ac731fbe033b44954a12e69e59483698f135cc8/assets/iron.webp) · version antérieure
 
 ```text
 Use case: stylized-concept. A square, seamless, tileable PBR albedo texture for an original underground industrial containment FPS. Direct orthographic flat front view. Square iron floor plates, a restrained 4 by 4 grid of worn rectangular brushed cold pewter steel tiles, grooves, small recessed triangular screw details, worn patchy enamel and scratches, narrow oxidized ferric seams, faint capillaries incised like a nervous circuit into the metal. Medium-light neutral gray with hints of brown, low contrast, subtle relief via fine edge wear, neutral diffuse lighting, evenly bright across the whole surface including edges, so a shader can tint it. Industrial ritual claustrophobia, physically believable. Seamless opposite edges, no perspective, no shadows or reflections, no glowing lights, no logo, no text, no watermark, no frame or focal point. Full bleed texture map.
 ```
 
-### [`assets/sutures.webp`](../assets/sutures.webp)
+### [`assets/sutures.webp`](https://github.com/darknigthmare/nexus-of-torment/blob/9ac731fbe033b44954a12e69e59483698f135cc8/assets/sutures.webp) · version antérieure
 
 ```text
 Use case: stylized-concept. A single seamless square industrial horror game albedo texture for a sci-fi containment chamber known as the Nave of Sutures. Perfect orthographic top-down planar view. A grid of 4 by 4 small square worn steel floor plates in desaturated light cool silver grey with flaking aged chemical-resistant bone white mineral enamel. The plates are stitched together at intervals with recessed dark surgical metal staples and tiny muted oxidized copper-red wire stitches spanning the gaps, almost flush to the surface. Industrial machine stitching with rows of staples inside narrow inset grooves. Fine scratches, subtle patina. Slight variation between tiles, soft and low contrast, neutral diffuse light and mid-gray average value for shader tint. Seamless opposite edges, no perspective, no shadows, no highlights, no typography, logos, characters, numerals, red splashes, no organic tissue, no central subject, no border.
 ```
 
-### [`assets/grate.webp`](../assets/grate.webp)
+### [`assets/grate.webp`](https://github.com/darknigthmare/nexus-of-torment/blob/9ac731fbe033b44954a12e69e59483698f135cc8/assets/grate.webp) · version antérieure
 
 ```text
 Use case: stylized-concept. A seamless square game material texture for the Ossuary of Hooks in an original industrial science fiction horror game. Perfect orthographic top-down planar view of weathered mortuary foundry iron, a regular interlocking lattice of square dark silver-gray steel drainage grates with narrow parallel ventilation slots, beveled edges, recurrent inset U shaped bronze mooring rings for hooks, a few fine corroded seams. Worn scratch patterns, faint violet-blue patina and cold zinc metal. 4x4 grid of plates, symmetrical across edges. Strong readable uniform mechanical rhythm across surface, no single focal object. Medium gray average, diffuse neutral even lighting, low contrast subtle depth, full-bleed tileable albedo. No perspective, no shadows, no highlights, no typography or watermark, no characters, no organic tissue, no border.
 ```
 
-### [`assets/receiver.webp`](../assets/receiver.webp)
+### [`assets/receiver.webp`](https://github.com/darknigthmare/nexus-of-torment/blob/9ac731fbe033b44954a12e69e59483698f135cc8/assets/receiver.webp) · version antérieure
 
 ```text
 Use case: stylized-concept. A square first-person game material texture, one orthographic seamless dark gunmetal weapon receiver panel filling the image, no whole weapon. Charcoal steel mechanical plate in medium gray values for shader tint. Fine brushed pewter along the bevels, darkened vents, recessed shallow long machined channels parallel to vertical axis, a few small torx screw heads flush with metal, one subtle very narrow faded orange worn stripe down left side, micro scratches, chipped enamel revealing bright burnished steel along the edges, black patina in corners. Rich physically credible industrial survival horror prop detail. Full bleed diffuse map neutral lighting and medium contrast, no letters, no blueprint, no text, no writing or logos, no diagrams, no other objects, no watermark, no frame, no cast shadows, no perspective.

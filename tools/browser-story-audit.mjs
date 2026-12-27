@@ -149,11 +149,12 @@ export async function auditStory(browser,verify,url,shots,observePage) {
           const surface={1:'iron',4:'sutures',7:'grate'}[wave];
           await page.waitForFunction(name=>{
             const r=window.nexusGame.renderer;
-            return r.sectorSurface===name && r.ironReady && r.receiverReady;
+            return r.sectorSurface===name && r.ironReady && r.receiverReady && r.membraneReady && r.ivoryReady;
           },surface);
           verify('Matière de secteur chargée sur le GPU · '+surface,await page.evaluate(()=>{
             const r=window.nexusGame.renderer, gl=r.gl;
-            return gl.isTexture(r.ironTexture) && gl.isTexture(r.receiverTexture) && gl.getError()===gl.NO_ERROR;
+            return gl.isTexture(r.ironTexture) && gl.isTexture(r.receiverTexture) &&
+              gl.isTexture(r.membraneTexture) && gl.isTexture(r.ivoryTexture) && gl.getError()===gl.NO_ERROR;
           }));
           const archives=await page.evaluate(()=>window.nexusGame.storyArchives.filter(a=>!a.collected).map(a=>a.id));
           for(const id of archives) await collectArchive(page,id);

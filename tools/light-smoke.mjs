@@ -24,6 +24,8 @@ try {
     g._frame=()=>{};
     g.startRun('bulwark','unstable','campaign','sanctum');
     g.time=2.2;
+    // Un cliché figé ne doit pas facturer à chaque rendu le même délai du menu.
+    g.lastRender=g.lastFrame;
     g.enemies.length=0;
     g.particles.clear();
     g.settings.reducedMotion=true;
@@ -63,10 +65,13 @@ try {
       g.camera.pitch=-.1;
       g.camera.update(16/9);
     },id);
-    await page.waitForFunction(()=>window.nexusGame.renderer.ironReady&&window.nexusGame.renderer.receiverReady);
+    await page.waitForFunction(()=>{
+      const r=window.nexusGame.renderer;
+      return r.ironReady && r.receiverReady && r.membraneReady && r.ivoryReady;
+    });
     const {images,...result}=await page.evaluate(()=>{
       const g=window.nexusGame,r=g.renderer,s=r.shadow,gl=r.gl;
-      const start=s.builds;
+      const start=s.builds, budget=r.shaftBudget;
       const lit=capture(),cost=s.draws,beams=r.shaftCount;
       const images=[r.canvas.toDataURL()];
       const stable=delta(lit,capture()),reuse=s.draws===0&&s.builds===start+1;
@@ -87,13 +92,14 @@ try {
       if(shortcut)capture();
       const refreshed=s.builds===start+(shortcut?2:1);
       const screen=gl.getParameter(gl.FRAMEBUFFER_BINDING)===null&&!gl.isEnabled(gl.POLYGON_OFFSET_FILL);
-      return {images,unbounded,stable,shadows,haze,reuse,cost,beams,off,refreshed,shortcut,screen,size:s.size,error:gl.getError()};
+      return {images,unbounded,stable,shadows,haze,reuse,cost,beams,off,refreshed,shortcut,screen,size:s.size,error:gl.getError(),budgetStable:budget===r.shaftBudget};
     });
     for(const [i,image] of images.entries())
       await writeFile(new URL(id+(i?'-sans-ombres':'')+'.png',folder),Buffer.from(image.split(',')[1],'base64'));
     console.log(id,result);
     sectors.push({id,...result});
     assert.ok(result.screen&&result.error===0&&result.cost>0&&result.reuse&&result.refreshed);
+    assert.equal(result.budgetStable,true);
     assert.equal(result.stable.changed,0);
     assert.equal(result.unbounded.changed,0);
     assert.equal(result.shortcut,id==='chapel');

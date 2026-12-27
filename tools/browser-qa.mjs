@@ -69,6 +69,12 @@ async function ready(page) {
     ? null : document.querySelector('#webgl-fallback')?.textContent?.trim());
   if (bootError) throw new Error('Démarrage Nexus impossible : ' + bootError);
 }
+function waitForSurfaces(page) {
+  return page.waitForFunction(() => {
+    const r = window.nexusGame.renderer;
+    return r.ironReady && r.receiverReady && r.membraneReady && r.ivoryReady;
+  });
+}
 async function snapshot(page) {
   return page.evaluate(() => {
     const g = window.nexusGame;
@@ -243,7 +249,7 @@ try {
   verify('Menu complet: 3 classes, 4 difficultés, 4 modes, 3 secteurs',
     menu.classes === 3 && menu.difficulties === 4 && menu.modes === 4 && menu.sectors === 3, menu);
   verify('Document français titré', menu.lang === 'fr' && /NEXUS OF TORMENT/i.test(menu.title), menu);
-  await page.waitForFunction(() => window.nexusGame.renderer.ironReady && window.nexusGame.renderer.receiverReady);
+  await waitForSurfaces(page);
   verify('Trois portraits de doctrine distincts chargés', await page.evaluate(async () => {
     const faces = [...document.querySelectorAll('.class-icon')].map(e => getComputedStyle(e));
     const image = new Image(); image.src = 'assets/faces.webp'; await image.decode();
@@ -299,8 +305,8 @@ try {
   verify('Run desktop lancé via UI', combat.state === 'playing' && combat.wave === 1 &&
     combat.sector === 'nave' && combat.difficulty === 'red' && Math.abs(combat.cameraYaw) < .01, combat);
   verify('Rendu de combat actif', combat.drawCalls > 0 && combat.triangles > 0, combat);
-  await page.waitForFunction(() => window.nexusGame.renderer.ironReady && window.nexusGame.renderer.receiverReady);
-  verify('Texture acier liée au shader et aux surfaces de la Nef', await page.evaluate(() => {
+  await waitForSurfaces(page);
+  verify('Textures du décor et des armes liées au shader dans la Nef', await page.evaluate(() => {
     const {renderer:r, arena} = window.nexusGame, gl = r.gl;
     return r.sectorSurface === 'sutures' && gl.getUniformLocation(r.program, 'uReceiver') !== null &&
       Object.values(window.nexusGame.weapons.visuals).every(v=>v.parts.some(p=>p.tag==='body' && p.material.pattern===6)) &&
@@ -313,9 +319,6 @@ try {
   const sortedFps = [...fpsSamples].sort((a, b) => a - b);
   const averageFps = sortedFps[1];
   if (softwareRenderer) console.log('Mesure fonctionnelle SwiftShader',combat.buffer,fpsSamples);
-  verify(softwareRenderer ? 'Rendu logiciel actif à '+combat.buffer+' sur trois échantillons' : 'Cadence jouable à 1280x720 sur trois échantillons',
-    averageFps >= minFps && sortedFps[0] >= minSampleFps,
-    { median:averageFps, samples:fpsSamples, thresholds:{ median:minFps, minimum:minSampleFps } });
   report.performance = {
     viewport:'1280x720', averageFps, drawCalls:combat.drawCalls,
     triangles:combat.triangles, samples:fpsSamples, renderer:combat.gpuRenderer || 'non exposé',
@@ -501,12 +504,24 @@ try {
   }
   await page.reload({ waitUntil:'domcontentloaded', timeout:15000 });
   await ready(page);
-  await page.waitForFunction(() => window.nexusGame.renderer.ironReady && window.nexusGame.renderer.receiverReady);
+  await waitForSurfaces(page);
+  verify('Textures distinctes des chairs et des os liées au shader hors ligne', await page.evaluate(() => {
+    const r = window.nexusGame.renderer, gl = r.gl;
+    const active = gl.getParameter(gl.ACTIVE_TEXTURE);
+    const linked = [['uMembrane',r.membraneTexture],['uIvory',r.ivoryTexture]].every(([name,texture]) => {
+      const uniform = gl.getUniformLocation(r.program, name);
+      if (!uniform || !gl.isTexture(texture)) return false;
+      gl.activeTexture(gl.TEXTURE0 + gl.getUniform(r.program, uniform));
+      return gl.getParameter(gl.TEXTURE_BINDING_2D) === texture;
+    });
+    gl.activeTexture(active);
+    return linked && new Set([r.ironTexture,r.receiverTexture,r.membraneTexture,r.ivoryTexture]).size === 4 && gl.getError() === gl.NO_ERROR;
+  }));
   const decoded = await page.evaluate(async names => Promise.all(names.map(async name => {
     const img = new Image(); img.src = 'assets/' + name + '.webp';
     await img.decode(); return [name,img.naturalWidth,img.naturalHeight];
-  })), ["faces","bestiary","weapons","variants","grafts","meta","evidence","chapters","endings","iron","sutures","grate","receiver"]);
-  verify('Treize planches et textures WebP décodées hors ligne', decoded.length === 13 && decoded.every(([,w,h]) => w >= 1000 && h >= 1000), decoded);
+  })), ["faces","bestiary","weapons","variants","grafts","meta","evidence","chapters","endings","iron","sutures","grate","receiver","membrane","ivory"]);
+  verify('Quinze planches et textures WebP décodées hors ligne', decoded.length === 15 && decoded.every(([,w,h]) => w >= 1000 && h >= 1000), decoded);
   const offlineBoot = await snapshot(page);
   verify('PWA redémarre hors-ligne',
     offlineBoot.state === 'menu' && offlineBoot.webgl2 && offlineBoot.fallbackHidden, offlineBoot);
@@ -603,6 +618,14 @@ try {
   report.runtimeErrors = realErrors;
   report.expectedRecoverySignals = errors.filter(x => x.expectedRecovery);
   report.expectedOfflineSignals = errors.filter(x => x.expectedOffline && /status of 503/i.test(x.message));
+  // Conserver toutes les preuves fonctionnelles si la cadence est insuffisante.
+  // Le contrôle reste bloquant pour la livraison et pour le code de sortie.
+  if (report.scope === 'complete') {
+    const {samples:fpsSamples,averageFps,buffer}=report.performance;
+    verify(softwareRenderer ? 'Rendu logiciel actif à '+buffer+' sur trois échantillons' : 'Cadence jouable à 1280x720 sur trois échantillons',
+      averageFps >= minFps && Math.min(...fpsSamples) >= minSampleFps,
+      { median:averageFps, samples:fpsSamples, thresholds:{ median:minFps, minimum:minSampleFps } });
+  }
   report.summary = { passed:report.checks.filter(x => x.passed).length, failed:0 };
 } catch (error) {
   report.error = error?.stack || String(error);

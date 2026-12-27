@@ -1,6 +1,6 @@
 # NEXUS OF TORMENT — Liturgie nerveuse
 
-## Bible du jeu · Nœud 07 · Édition 1.9.0
+## Bible du jeu · Nœud 07 · Édition 1.9.1
 
 **Solo · FPS de survie en arènes · Horreur industrielle · WebGL 2**
 
@@ -198,6 +198,8 @@ La manette standard suit les mêmes actions. Une détente déjà enfoncée au br
 **Orientation de fin de vague.** Le joueur entend d’abord le danger et apprend à lire les chemins. Quand une purge se prolonge huit secondes sans nouvelle élimination ni arrivée, le guidage peut l’aider à chercher les trois dernières signatures. Une cible visible a la priorité. Derrière un mur, « PISTE » conduit au prochain point de passage. La hauteur et la direction restent lisibles sans son. La piste disparaît dès que la menace change, que les renforts reprennent ou que l’extraction commence. Le mouvement réduit conserve le texte et retire la flèche mobile.
 
 **Les machines du Nœud.** Dans le Sanctuaire, la grille se verrouille. La conduite de la Nef monte en pression. Un crochet glisse sur le rail de l’Ossuaire. Le Quart ajoute quatre gestes mécaniques, la pompe de la Chapelle, la presse de l’Atelier, le palan de la Galerie et le ruban du Cœur. Chaque geste est un bruit filtré ancré dans l’espace, avec des temps de silence. L’activité s’interrompt pour une confrontation de boss, un contretemps, une extraction ou une forte Souillure. Chaque transmission écrite reste consultable en pause. Les enregistrements parlés ne sont pas inclus.
+
+**Le poids des matières.** Dans le Sanctuaire, les boulons et les traces de rouille marquent les coins des dalles. Dans la Nef, des agrafes retiennent les pierres fendues. Dans l’Ossuaire, les grilles évacuent les eaux de lavage. Le Quart réemploie ces trois sols selon la fonction du lieu. Sur une arme, le métal se polit aux arêtes. Les masques pâles du Suturé et de l’Écorché gardent des fissures brunes. Leurs chairs portent des fibres qui suivent le mouvement du corps. Le contraste renforcé conserve ses silhouettes unies.
 
 **Les matières sous la lumière du portail.** L’albédo associe la teinte du matériau aux plaques, veines ou traces d’usure. La lumière rasante révèle le relief et le métal mouillé. Une courbe filmique comprime les éclats du portail et des armes pour garder des couleurs dans les hautes lumières. Les surfaces organiques, notamment les ailes du Chérubin, laissent passer une part rouge de la lumière. Cette approximation locale de diffusion sous-cutanée exclut les os, les coques mécaniques et les silhouettes en contraste renforcé.
 

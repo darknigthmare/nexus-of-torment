@@ -29,6 +29,7 @@ const requiredFiles = [
   'src/game/weapons.js', 'src/game/ui.js', 'src/game/game.js', 'src/main.js',
   'tools/check.mjs', 'tools/audit.mjs', 'tools/runtime-smoke.mjs', 'tools/http-smoke.mjs', 'tools/build.mjs', 'tools/browser-qa.mjs',
   '.github/workflows/ci.yml', 'assets/nexus-keyart-v1.png', 'docs/ASSET_PROVENANCE.md',
+  'assets/iron.webp', 'assets/sutures.webp', 'assets/grate.webp', 'assets/receiver.webp', 'assets/membrane.webp', 'assets/ivory.webp',
   'docs/BIBLE_DU_JEU.md', 'docs/PROGRESSION.md', 'tools/bible-progress.mjs', 'tools/iron-smoke.mjs', 'tools/arena-batch-smoke.mjs',
   'src/core/gamepad.js', 'tools/environment-smoke.mjs', 'tools/enemy-art-smoke.mjs', 'tools/weapon-art-smoke.mjs',
   'tools/modern-render-smoke.mjs', 'tools/gamepad-smoke.mjs', 'tools/anomalies-smoke.mjs',
@@ -111,8 +112,9 @@ if (releaseAudit) {
     expect(Boolean(builtRevision) && browserEvidence.buildRevision === builtRevision, 'Preuve locale : empreinte de build identique au navigateur');
     const requiredBrowserChecks = [
       'Trois portraits de doctrine distincts chargés',
-      'Texture acier liée au shader et aux surfaces de la Nef',
-      'Treize planches et textures WebP décodées hors ligne',
+      'Textures du décor et des armes liées au shader dans la Nef',
+      'Textures distinctes des chairs et des os liées au shader hors ligne',
+      'Quinze planches et textures WebP décodées hors ligne',
       'Matière de secteur chargée sur le GPU · iron',
       'Matière de secteur chargée sur le GPU · sutures',
       'Matière de secteur chargée sur le GPU · grate',

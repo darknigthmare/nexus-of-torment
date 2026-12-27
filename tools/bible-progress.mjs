@@ -69,7 +69,7 @@ for(const id of ['quarter','quarter-arenas','quarter-art']){
   const file='src/game/'+id+'.js';
   assert.ok(html.includes('src="'+file+'"')&&sw.includes("'./"+file+"'"),'Chargement et précache de '+file);
 }
-const groups = [
+const sheets = [
   ['faces',keys(D.CLASSES).length + 3,'Doctrines et interlocuteurs'],
   ['bestiary',keys(D.ENEMIES).length + 1,'Castes et polyèdre'],
   ['weapons',D.loadout().length,'Arsenal initial'],
@@ -78,18 +78,22 @@ const groups = [
   ['meta',keys(D.META_UPGRADES).length,'Greffes permanentes'],
   ['evidence',S.ARCHIVES.length,'Pièces à conviction'],
   ['chapters',S.CHAPTERS.length,'Paysages de chapitre'],
-  ['endings',keys(S.ENDINGS).length,'Épilogues'],
+  ['endings',keys(S.ENDINGS).length,'Épilogues']
+];
+const surfaces = [
   ['iron',1,'Acier du Sanctuaire'],
-  ['sutures',1,'Plaques de la Nef'],
+  ['sutures',1,'Pierre agrafée de la Nef'],
   ['grate',1,'Grilles de l’Ossuaire'],
-  ['receiver',1,'Carcasses des neuf armes']
+  ['receiver',1,'Carcasses des neuf armes'],
+  ['membrane',1,'Chairs'],
+  ['ivory',1,'Os']
 ];
 let bytes = 0, slots = 0;
-const art = groups.map(([id,n,label],index)=>{
+const art = [...sheets,...surfaces].map(([id,n,label],index)=>{
   const file = 'assets/'+id+'.webp', buf = readFileSync(url(file));
   assert.equal(buf.toString('ascii',8,12), 'WEBP', file);
   assert.ok(sw.includes("'./"+file+"'"), 'Précache absent pour '+id);
-  if (index<9) {
+  if (index<sheets.length) {
     assert.ok(css.includes(file), 'Image sans règle CSS '+id);
     slots+=n;
   }
@@ -128,13 +132,13 @@ Le [rapport de QA](QA_REPORT.md) précise les scénarios exécutés. La validati
 
 ## De la version 1.3 à la version ${version}
 
-La 1.3 avait déjà les trois modes, ${S.CHOICES.length} décisions et ${keys(S.ENDINGS).length} fins. Les deux variantes mixtes partagent une entrée. Les supports ci-dessous réunissent les planches et matières de la 1.4 et les trois rendus de l’atelier de la 1.9. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
+La 1.3 avait déjà les trois modes, ${S.CHOICES.length} décisions et ${keys(S.ENDINGS).length} fins. Les deux variantes mixtes partagent une entrée. Le tableau réunit les planches du Codex et les matières des secteurs, des armes et des créatures. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
 
 | Supports WebP | Cases ou matières | Octets WebP |
 |---|---:|---:|
 ${art.join('\n')}
 
-**${slots} cases sur 9 planches et 4 matières 3D** dans ${groups.length} fichiers, soit ${bytes} octets ajoutés avant compression HTTP. L’affiche de la 1.3 est conservée à part. Les dossiers masqués se débloquent par les actions du joueur. Les surfaces sont vérifiées dans les tests de rendu et de cache. Le tableau seul ne valide pas leur qualité artistique.
+**${slots} cases sur ${sheets.length} planches et ${surfaces.length} matières 3D** dans ${art.length} fichiers, soit ${bytes} octets avant compression HTTP. L’affiche de la 1.3 est conservée à part. Les dossiers masqués se débloquent par les actions du joueur. Les surfaces sont vérifiées dans les tests de rendu et de cache. Le tableau seul ne valide pas leur qualité artistique.
 
 ## Progression personnelle
 
@@ -154,4 +158,4 @@ Lancer **npm run progress** après une modification des registres, des images ou
 `;
 if (process.argv.includes('--check')) assert.equal(read('docs/PROGRESSION.md'),result,'Relancer npm run progress');
 else writeFileSync(url('docs/PROGRESSION.md'),result);
-console.log(totals.join('\n'), '\n',slots,'cases WebP et 4 matières,',bytes,'octets.',plates.length,'gravures SVG distinctes.');
+console.log(totals.join('\n'), '\n',slots,'cases WebP et',surfaces.length,'matières,',bytes,'octets.',plates.length,'gravures SVG distinctes.');

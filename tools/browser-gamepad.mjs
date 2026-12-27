@@ -10,7 +10,16 @@ export async function auditGamepad(browser, url, verify) {
         index:0, connected:true, mapping:'standard', axes:[0,0,0,0],
         buttons:Array.from({ length:16 }, () => ({ pressed:false }))
       };
-      navigator.getGamepads = () => [pad];
+      navigator.getGamepads = () => {
+        // Une impulsion de menu occupe exactement une lecture de la manette.
+        // Un aller-retour Playwright lent ne doit pas simuler un bouton maintenu.
+        if (pad.pulse !== undefined) {
+          pad.buttons.forEach((button,i) => button.pressed = i === pad.pulse);
+          if (pad.pulse === -1) delete pad.pulse;
+          else pad.pulse = -1;
+        }
+        return [pad];
+      };
     });
     await page.goto(url, { waitUntil:'domcontentloaded' });
     await page.waitForFunction(() => window.nexusGame?.input.pad?.armed);
@@ -24,8 +33,12 @@ export async function auditGamepad(browser, url, verify) {
       await page.waitForFunction(mask => window.nexusGame.input.pad.previous === mask, index < 0 ? 0 : 1 << index);
     }
     async function press(index) {
-      await setButton(index);
-      await setButton();
+      await page.evaluate(index => {
+        window.testPad.axes = [0,0,0,0];
+        window.testPad.pulse = index;
+      }, index);
+      await page.waitForFunction(() => window.testPad.pulse === undefined &&
+        window.nexusGame.input.pad.previous === 0);
     }
 
     await press(0); // A only focuses the initial action.

@@ -357,7 +357,7 @@
       fleshDark:new Material({color:0x512029,emissive:elite?0x8d3d18:0x220008,pattern:2,metallic:.04,translucency:config.id==='cherub'?.9:.38}),
       iron:new Material({color:boss?0x39383a:0x3e3735,emissive:elite?0x9d5420:0x090507,pattern:6,metallic:.9,pulse:elite ? .35 : 0}),
       ironLight:new Material({color:metal,emissive:elite?0xb96230:0x11080b,pattern:6,metallic:.95}),
-      bone:new Material({color:0xd0b8a8,emissive:0x251712,pattern:0,metallic:.1}),
+      bone:new Material({color:0xd0b8a8,emissive:0x251712,pattern:9,metallic:.1}),
       ritual:new Material({color:elite?0x753813:0x5c1019,emissive:elite?0xf2943e:light,pattern:3,metallic:.4,pulse:1}),
       veil:new Material({color:0x5d3153,emissive:0x742658,pattern:4,metallic:0,alpha:.56,doubleSided:true,additive:true,depthWrite:false,pulse:1}),
       flash:new Material({color:0xffffff,emissive:0xffffff,pattern:0,metallic:.1,pulse:1.4})

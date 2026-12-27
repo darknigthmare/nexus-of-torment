@@ -345,6 +345,9 @@
     #define uPulse vSurface.y
     uniform sampler2D uIron;
     uniform sampler2D uReceiver;
+    uniform sampler2D uMembrane;
+    uniform sampler2D uIvory;
+    uniform bool uMasonry;
     uniform sampler2D uField;
     uniform sampler2D uContact;
     uniform float uTime;
@@ -407,15 +410,24 @@
              uHaze*uLightColors[1]*source*smoothstep(1.,9.,depth);
     }
 
-    float gridPattern(vec3 p) {
-      vec3 g = abs(fract(p * 0.45) - 0.5) / max(vec3(.0001),fwidth(p * 0.45));
-      return 1.0 - min(min(g.x, g.y), g.z);
+    // Projection à l'échelle du monde pour les grandes faces du bâti.
+    vec2 wallUV(vec3 n) {
+      return abs(n.y) > .5 ? vWorldPosition.xz :
+             abs(n.x) > .5 ? vWorldPosition.zy : vWorldPosition.xy;
     }
-    float fleshPattern(vec3 p) {
-      float vein = sin(p.x * 4.7 + sin(p.z * 2.1) * 2.0 + uTime * .25);
-      vein += sin(p.y * 7.1 - p.z * 3.3) * .45;
-      return smoothstep(.72, 1.18, abs(vein));
+
+    // Gradient de la hauteur estimée par l'albédo. Les deux dérivées sont
+    // ramenées dans le plan tangent, même sur une face inclinée ou articulée.
+    vec3 surfaceNormal(vec3 n, float height, float depth) {
+      vec3 dx = dFdx(vWorldPosition), dy = dFdy(vWorldPosition);
+      vec3 a = cross(dy,n), b = cross(n,dx);
+      float det = dot(dx,a);
+      vec3 slope = (dFdx(height)*a + dFdy(height)*b)*depth;
+      // Borner les reflets rasants et les triangles presque vus de profil.
+      float k = max(max(abs(det),.000000001),2.1*length(slope));
+      return normalize(n - sign(det)*slope/k);
     }
+
     // Intégrale de la densité parabolique dans un cylindre oblique.
     // On coupe la traversée au premier solide vu, même si l’œil est dans le faisceau.
     vec3 shaft(int i, vec3 ray, float depth) {
@@ -476,41 +488,60 @@
       float thinness = 1.;
       vec3 albedo = uColor.rgb;
       float polish = 1.0;
-      if (uPattern == 1.0 || uPattern == 5.0) {
-        float g = clamp(gridPattern(vWorldPosition), 0.0, 1.0);
-        albedo *= mix(.62, 1.05, g * .34);
-        albedo += vec3(.035) * g;
-        if (uPattern == 5.0) {
-          // Quatre plaques sur huit unités, quelle que soit la taille de la face.
-          vec2 uv = abs(normal.y) > .5 ? vWorldPosition.xz :
-                    abs(normal.x) > .5 ? vWorldPosition.zy : vWorldPosition.xy;
-          vec3 wear = texture(uIron, uv * .125).rgb - vec3(128.0 / 255.0);
-          albedo = max(vec3(.015), albedo * (1.35 + wear * 2.4));
-          polish += wear.g * 1.45;
-          vec2 chip = vec2(dFdx(wear.g),dFdy(wear.g));
-          vec3 relief = abs(normal.y) > .5 ? vec3(chip.x,0.,chip.y) :
-                        abs(normal.x) > .5 ? vec3(0.,chip.y,chip.x) : vec3(chip,0.);
-          normal = normalize(normal + relief*.75);
-        }
-      } else if (uPattern == 6.0) {
-        vec3 wear = texture(uReceiver, vUv).rgb;
-        albedo *= .45 + wear * 2.0;
-        polish = .3 + wear.g * 1.65;
-      } else if (uPattern > 1.5 && uPattern < 2.5) {
-        float vein = fleshPattern(vWorldPosition);
-        albedo = mix(albedo, albedo * vec3(.35,.12,.16), vein * .72);
-        float scar = texture(uReceiver,vUv*2.).g;
-        albedo *= .58+scar*.96;
-        thinness = (.55+.45*scar)*(1.-.55*vein);
-        polish = .65+vein*.95;
+      float emission = 1.;
+      if (uPattern == 5.) {
+        // Une plaque fait deux mètres. Le voile indépendant casse la symétrie
+        // des joints sans déplacer les boulons ou les fentes des grilles.
+        vec2 uv = wallUV(normal);
+        vec3 tile = texture(uIron,uv*.25).rgb;
+        float dust = textureLod(uReceiver,uv*.089+vec2(.31,.14),4.).g;
+        float oxide = clamp((tile.r-tile.b)*3.,0.,1.);
+        float cavity = smoothstep(.055,.34,tile.g);
+        vec3 pigment = max(vec3(.055),tile*3.25-.35);
+        albedo *= pigment*(.82+1.15*dust);
+        albedo += vec3(.08,.021,.004)*oxide;
+        normal = surfaceNormal(normal,tile.g,uMasonry ? .009 : .0065);
+        polish = mix(.06,(.22+tile.g*1.55)*(1.-.72*oxide),cavity);
+        if (uMasonry) polish *= .28;
+        emission = .18+.7*cavity;
+      } else if (uPattern == 1. || uPattern == 6. || uPattern == 8.) {
+        // Les passerelles de 50 m gardent le même grain que les petits rails.
+        // Les armes et les ennemis gardent leurs propres coordonnées en mouvement.
+        bool fixedSteel = uPattern == 1. && uMetallic > .2;
+        vec3 steel = texture(uReceiver,fixedSteel ? wallUV(normal)*.52 : vUv).rgb;
+        float grain = clamp((steel.g-.17)*3.1,.05,1.);
+        // Un peu d'acier nu apparaît au bord des pièces usinées.
+        vec2 border = min(vUv,1.-vUv);
+        float edgeWear = 1.-smoothstep(.0,.034,min(border.x,border.y));
+        float bare = fixedSteel ? 0. : edgeWear*(.24+grain)*uMetallic;
+        albedo *= max(vec3(.16),steel*3.45-.17);
+        albedo += vec3(.26,.25,.24)*bare;
+        polish = .23+grain*.87+bare*.45;
+        emission = .46+grain*.68;
+        normal = surfaceNormal(normal,steel.g,uPattern == 6. ? .00074 : .007);
+      } else if (uPattern == 9.) {
+        // Les pores et les fissures du masque restent mats dans les reflets.
+        vec3 bone = texture(uIvory,vec2(vUv.x*2.+.42,vUv.y)).rgb;
+        float mineral = smoothstep(.3,.88,bone.g);
+        albedo *= max(vec3(.09),bone*vec3(1.73,1.93,2.1)-.37);
+        polish = .08+.31*mineral;
+        emission = .33+mineral*.73;
+        normal = surfaceNormal(normal,bone.g,.0024);
+      } else if (uPattern == 2.) {
+        // Les coordonnées suivent les articulations. La couture du cylindre
+        // rejoint les mêmes texels aux deux extrémités, en répétition miroir.
+        vec3 tissue = texture(uMembrane,vec2(vUv.x*2.+.35,vUv.y)).rgb;
+        float fibre = dot(tissue,vec3(.5,.4,.1));
+        float ridge = smoothstep(.16,.53,fibre);
+        albedo *= mix(vec3(.35,.18,.13),vec3(1.47,1.54,1.42),ridge);
+        albedo.gb += vec2(.15,.115)*smoothstep(.26,.58,tissue.g);
+        thinness = .34+.66*ridge;
+        polish = .44+ridge*1.42;
+        emission = .4+.66*ridge;
+        normal = surfaceNormal(normal,fibre,.004);
       } else if (uPattern > 2.5 && uPattern < 3.5) {
         float rune = smoothstep(.78, .98, abs(sin(vWorldPosition.x * 5.0) * sin(vWorldPosition.z * 5.0)));
         albedo += rune * uEmissive * (.25 + .25 * sin(uTime * 2.4));
-      } else if (uPattern == 8.0) {
-        vec2 uv = vec2(vWorldPosition.x+vWorldPosition.z,vWorldPosition.y);
-        vec3 patina = texture(uReceiver,uv*.23).rgb;
-        albedo *= .3 + patina*1.35;
-        polish = .35 + patina.g;
       } else if (uPattern > 3.5) {
         float band = .65 + .35 * sin((vWorldPosition.y + vWorldPosition.x) * 13.0 + uTime * 4.0);
         albedo *= band;
@@ -558,7 +589,7 @@
       float pulse = uPulse == 0. ? 1. : 1.0 + uPulse * (.35 + .25 * sin(uTime * 3.0 + vWorldPosition.y * 2.0));
       vec3 edge = vec3(.18,.29,.36) + bounce * .7;
       vec3 color = (albedo * lighting + specular * polish * mix(.05,.29,wet) + edge * rim * (.18+.52*wet)) * occlusion;
-      color += uEmissive * pulse;
+      color += uEmissive * (pulse*emission);
       if (uPattern == 6.0) color += albedo * .33;
       color = atmosphere(color,-viewDir,distanceToCamera,bounce,ground);
       if (uColor.a >= .995 && distanceToCamera > 1.) {
@@ -778,9 +809,17 @@
       gl.useProgram(this.program);
       gl.uniform1i(gl.getUniformLocation(this.program, 'uIron'), 0);
       gl.uniform1i(gl.getUniformLocation(this.program, 'uReceiver'), 1);
+      gl.uniform1i(gl.getUniformLocation(this.program, 'uMembrane'), 5);
+      gl.uniform1i(gl.getUniformLocation(this.program, 'uIvory'), 6);
+      this.masonryUniform = gl.getUniformLocation(this.program, 'uMasonry');
+      this.anisotropy = gl.getExtension?.('EXT_texture_filter_anisotropic');
       this.ironTexture = gl.createTexture();
       this.receiverTexture = gl.createTexture();
       this._loadSurface('receiver', 1, this.receiverTexture);
+      this.membraneTexture = gl.createTexture();
+      this._loadSurface('membrane', 5, this.membraneTexture);
+      this.ivoryTexture = gl.createTexture();
+      this._loadSurface('ivory', 6, this.ivoryTexture);
       this.setSectorSurface('sanctum');
     }
     setSectorSurface(id) {
@@ -791,14 +830,21 @@
     }
     _loadSurface(name, unit, texture) {
       // Un seul revêtement de secteur résident, même après de nombreuses reprises.
-      const gl = this.gl, flag = unit ? 'receiverReady' : 'ironReady';
+      const gl = this.gl, flag = unit ? name+'Ready' : 'ironReady';
       this[flag] = false;
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128,128,128,255]));
+      if (!unit && this.anisotropy) {
+        const ext=this.anisotropy;
+        gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,
+          Math.min(2,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+      }
+      // Valeur moyenne de repli pendant le décodage, ou sans accès aux images.
+      const grey = {ivory:180, membrane:87, receiver:95}[name] ?? 112;
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([grey,grey,grey,255]));
       gl.activeTexture(gl.TEXTURE0);
       // Les images file: de Chrome sont opaques pour WebGL. L’édition autonome
       // fournit les mêmes octets en URL data. Le dossier brut garde le pixel neutre.
@@ -1149,6 +1195,7 @@
       gl.useProgram(this.program);
       gl.uniformMatrix4fv(this.uniforms.uViewProj, false, camera.viewProjection);
       gl.uniform1i(this.uniforms.uGateShadows,gateShadows ? 1 : 0);
+      gl.uniform1i(this.masonryUniform,this.sectorSurface === 'sutures' ? 1 : 0);
       if (gateShadows) gl.uniformMatrix4fv(this.uniforms.uLightClip,false,this.shadow.matrix);
       const settings=arena?.game?.settings;
       const haze=arena?.game?.currentModifier?.id==='blackout' ? .16 : settings?.reducedFlashes ? .5 : 1;

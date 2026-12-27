@@ -33,7 +33,7 @@
     _createMaterials() {
       return {
         floor: new Material({ color:0x1a191b, emissive:0x050203, pattern:5, metallic:.8 }),
-        floorAlt: new Material({ color:0x272225, emissive:0x090305, pattern:1, metallic:.7 }),
+        floorAlt: new Material({ color:0x1c1919, emissive:0x040202, pattern:1, metallic:.33 }),
         wall: new Material({ color:0x242326, emissive:0x070203, pattern:5, metallic:.65 }),
         wallDark: new Material({ color:0x111113, emissive:0x030102, pattern:1, metallic:.82 }),
         vault: new Material({ color:0x171820, emissive:0x07080c, metallic:.5 }),
@@ -44,7 +44,7 @@
         rust: new Material({ color:0x4b302b, emissive:0x0d0403, pattern:1, metallic:.72 }),
         flesh: new Material({ color:D.COLORS.flesh, emissive:0x180005, pattern:2, translucency:.47, metallic:.05 }),
         fleshDark: new Material({ color:0x41161d, emissive:0x1d0006, pattern:2, translucency:.47, metallic:.05 }),
-        bone: new Material({ color:D.COLORS.bone, emissive:0x130806, pattern:8, metallic:.12 }),
+        bone: new Material({ color:D.COLORS.bone, emissive:0x130806, pattern:9, metallic:.12 }),
         ritual: new Material({ color:0x5c1017, emissive:D.COLORS.ritual, pattern:3, metallic:.4, pulse:.8 }),
         ritualBright: new Material({ color:0x7c1821, emissive:0xff2d36, pattern:3, metallic:.3, pulse:1.2 }),
         cyan: new Material({ color:0x214b4e, emissive:D.COLORS.cyan, pattern:3, metallic:.5, pulse:.85 }),
@@ -387,10 +387,10 @@
       const xLimit=Math.floor((floor.width-4)*.5);
       const zLimit=Math.floor((floor.depth-4)*.5);
       for(let x=-xLimit;x<=xLimit;x+=floor.grooveStep) {
-        this._part('cube',m.steel,[x,-.012,0],[0,0,0],[.055,.035,floor.depth-4],false,'groove');
+        this._part('cube',m.floorAlt,[x,-.012,0],[0,0,0],[.055,.035,floor.depth-4],false,'groove');
       }
       for(let z=-zLimit;z<=zLimit;z+=floor.grooveStep) {
-        this._part('cube',m.steel,[0,-.012,z],[0,0,0],[floor.width-4,.04,.055],false,'groove');
+        this._part('cube',m.floorAlt,[0,-.012,z],[0,0,0],[floor.width-4,.04,.055],false,'groove');
       }
       for(let x=-xLimit;x<=xLimit;x+=floor.sigilStep) {
         this._part('cube',m.rust,[x,.008,0],[0,0,0],[.045,.02,floor.depth-4],false,'sigil');

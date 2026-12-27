@@ -1,4 +1,4 @@
-# État de production · Nexus of Torment 1.9.0
+# État de production · Nexus of Torment 1.9.1
 
 [Lire la bible du jeu](BIBLE_DU_JEU.md) · [Voir la QA](QA_REPORT.md) · [Consulter les créations originales](ASSET_PROVENANCE.md)
 
@@ -33,27 +33,29 @@ Les 15 [gravures SVG originales](../src/game/quarter-art.js) représentent 4 sec
 
 Le [rapport de QA](QA_REPORT.md) précise les scénarios exécutés. La validation sur téléphone physique, avec une manette réelle, au casque et par des joueurs découvrant la campagne reste ouverte.
 
-## De la version 1.3 à la version 1.9.0
+## De la version 1.3 à la version 1.9.1
 
-La 1.3 avait déjà les trois modes, 2 décisions et 3 fins. Les deux variantes mixtes partagent une entrée. Les supports ci-dessous réunissent les planches et matières de la 1.4 et les trois rendus de l’atelier de la 1.9. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
+La 1.3 avait déjà les trois modes, 2 décisions et 3 fins. Les deux variantes mixtes partagent une entrée. Le tableau réunit les planches du Codex et les matières des secteurs, des armes et des créatures. Les combats restent en 3D. Les portraits du Codex ne remplacent ni les modèles ni leurs zones de collision.
 
 | Supports WebP | Cases ou matières | Octets WebP |
 |---|---:|---:|
 | [Doctrines et interlocuteurs](../assets/faces.webp) | 6 | 222566 |
 | [Castes et polyèdre](../assets/bestiary.webp) | 12 | 308366 |
 | [Arsenal initial](../assets/weapons.webp) | 6 | 155400 |
-| [Armes de l’atelier](../assets/variants.webp) | 3 | 131822 |
+| [Armes de l’atelier](../assets/variants.webp) | 3 | 149148 |
 | [Greffes de tentative](../assets/grafts.webp) | 20 | 242892 |
 | [Greffes permanentes](../assets/meta.webp) | 6 | 232684 |
 | [Pièces à conviction](../assets/evidence.webp) | 6 | 468758 |
 | [Paysages de chapitre](../assets/chapters.webp) | 3 | 334502 |
 | [Épilogues](../assets/endings.webp) | 3 | 269662 |
-| [Acier du Sanctuaire](../assets/iron.webp) | 1 | 313232 |
-| [Plaques de la Nef](../assets/sutures.webp) | 1 | 343506 |
-| [Grilles de l’Ossuaire](../assets/grate.webp) | 1 | 344166 |
-| [Carcasses des neuf armes](../assets/receiver.webp) | 1 | 305862 |
+| [Acier du Sanctuaire](../assets/iron.webp) | 1 | 505710 |
+| [Pierre agrafée de la Nef](../assets/sutures.webp) | 1 | 528332 |
+| [Grilles de l’Ossuaire](../assets/grate.webp) | 1 | 498910 |
+| [Carcasses des neuf armes](../assets/receiver.webp) | 1 | 424756 |
+| [Chairs](../assets/membrane.webp) | 1 | 406492 |
+| [Os](../assets/ivory.webp) | 1 | 430772 |
 
-**65 cases sur 9 planches et 4 matières 3D** dans 13 fichiers, soit 3673418 octets ajoutés avant compression HTTP. L’affiche de la 1.3 est conservée à part. Les dossiers masqués se débloquent par les actions du joueur. Les surfaces sont vérifiées dans les tests de rendu et de cache. Le tableau seul ne valide pas leur qualité artistique.
+**65 cases sur 9 planches et 6 matières 3D** dans 15 fichiers, soit 5178950 octets avant compression HTTP. L’affiche de la 1.3 est conservée à part. Les dossiers masqués se débloquent par les actions du joueur. Les surfaces sont vérifiées dans les tests de rendu et de cache. Le tableau seul ne valide pas leur qualité artistique.
 
 ## Progression personnelle
 
