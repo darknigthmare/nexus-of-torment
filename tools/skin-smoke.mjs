@@ -78,17 +78,19 @@ const a=mat4(),b=mat4(),material=new Engine.Material();
 gpu.beginActors();
 for(let i=0;i<32;i++){
   a[12]=i;b[12]=i+.9;
+  material.translucency=i/32;
   gpu.draw(mesh,a,material,b);
 }
 gpu.endActors();
 assert.equal(gpu.instanceDraws,1);
-assert.equal(uploads[0].length,42*32);
+assert.equal(uploads[0].length,43*32);
 for(let i=0;i<32;i++){
-  assert.equal(uploads[0][i*42+12],i);
-  assert.equal(uploads[0][i*42+26+12],Math.fround(i+.9));
+  assert.equal(uploads[0][i*43+12],i);
+  assert.equal(uploads[0][i*43+26],i/32);
+  assert.equal(uploads[0][i*43+27+12],Math.fround(i+.9));
 }
 assert.equal(attributes.filter(([id,size,,norm])=>id===10&&size===1&&norm).length,2);
-assert.equal(attributes.filter(([id,size,,,step])=>id>=11&&id<=14&&size===4&&step===168).length,4);
+assert.equal(attributes.filter(([id,size,,,step])=>id>=11&&id<=14&&size===4&&step===172).length,4);
 mesh.dispose();
 assert.equal(new Set(deleted).size,6);
 console.log('Trente-deux paires de matrices indépendantes, un lot et six objets GPU libérés.');

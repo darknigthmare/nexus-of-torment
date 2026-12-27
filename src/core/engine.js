@@ -56,6 +56,7 @@
       this.emissive = options.emissive instanceof Float32Array ? options.emissive : colorHex(options.emissive ?? 0x000000).subarray(0, 3);
       this.pattern = options.pattern ?? 0;
       this.metallic = options.metallic ?? 0.25;
+      this.translucency = clamp(options.translucency ?? 0,0,1);
       this.alpha = options.alpha ?? this.color[3] ?? 1;
       this.doubleSided = Boolean(options.doubleSided);
       this.additive = Boolean(options.additive);
@@ -68,6 +69,7 @@
         emissive: overrides.emissive ?? new Float32Array(this.emissive),
         pattern: overrides.pattern ?? this.pattern,
         metallic: overrides.metallic ?? this.metallic,
+        translucency: overrides.translucency ?? this.translucency,
         alpha: overrides.alpha ?? this.alpha,
         doubleSided: overrides.doubleSided ?? this.doubleSided,
         additive: overrides.additive ?? this.additive,
@@ -287,7 +289,7 @@
     layout(location=3) in mat4 iModel;
     layout(location=7) in vec4 iColor;
     layout(location=8) in vec4 iGlow;
-    layout(location=9) in vec2 iSurface;
+    layout(location=9) in vec3 iSurface;
     layout(location=10) in float aWeight;
     layout(location=11) in mat4 iJoint;
     uniform mat4 uJoint;
@@ -297,9 +299,11 @@
     uniform bool uInstanced;
     uniform vec4 uColor;
     uniform vec3 uEmissive;
-    uniform float uPattern, uMetallic, uPulse;
+    uniform float uPattern, uMetallic, uPulse, uTranslucency;
+    uniform mat4 uLightClip;
+    out vec4 vLightClip;
     flat out vec4 vColor, vGlow;
-    flat out vec2 vSurface;
+    flat out vec3 vSurface;
     out vec3 vWorldPosition;
     out vec3 vNormal;
     out vec2 vUv;
@@ -312,9 +316,10 @@
       }
       vColor = uInstanced ? iColor : uColor;
       vGlow = uInstanced ? iGlow : vec4(uEmissive,uPattern);
-      vSurface = uInstanced ? iSurface : vec2(uMetallic,uPulse);
+      vSurface = uInstanced ? iSurface : vec3(uMetallic,uPulse,uTranslucency);
       vec4 world = model * vec4(aPosition, 1.0);
       vWorldPosition = world.xyz;
+      vLightClip = uLightClip * world;
       mat3 normal = uNormalMatrix;
       if (uInstanced || aWeight > 0.) {
         mat3 m = mat3(model);
@@ -332,7 +337,7 @@
     in vec3 vNormal;
     in vec2 vUv;
     flat in vec4 vColor, vGlow;
-    flat in vec2 vSurface;
+    flat in vec3 vSurface;
     #define uColor vColor
     #define uEmissive vGlow.rgb
     #define uPattern vGlow.a
@@ -351,10 +356,56 @@
     uniform vec3 uLightColors[4];
     uniform float uLightPowers[4];
     uniform int uShaftCount;
+    uniform vec4 uShaftRect[4];
     uniform vec4 uShaft[4]; // x, z, hauteur, inverse du rayon
     uniform vec4 uSlope[4]; // inclinaison, position de l’œil dans la section
     uniform vec4 uDust[4]; // couleur diffusée, horloge du brouillard
     out vec4 outColor;
+
+    uniform highp sampler2DShadow uGateMap;
+    uniform bool uGateShadows;
+    uniform float uHaze;
+    in vec4 vLightClip;
+
+    // Courbe filmique rationnelle. Le pied garde le détail des noirs et
+    // l’épaule comprime les éclats métalliques avant la sortie écran.
+    vec3 filmic(vec3 radiance) {
+      vec3 x = max(radiance,vec3(0.));
+      return x*(x+.34)/(x*(x+.84)+.46);
+    }
+    float gateVisibility() {
+      if (!uGateShadows || vLightClip.w <= .4) return 1.;
+      vec3 ndc = vLightClip.xyz / vLightClip.w;
+      float border = max(abs(ndc.x), abs(ndc.y));
+      if (border >= 1. || ndc.z >= 1.) return 1.;
+      vec3 q = ndc*.5+.5;
+      q.z -= .000035;
+      // Comparaison de profondeur filtrée par les quatre texels voisins.
+      float shadow = 1.-texture(uGateMap,q);
+      return 1.-.78*shadow*(1.-smoothstep(.82,1.,border));
+    }
+    // Diffusion simple dans la poussière. L’épaisseur optique et la
+    // contribution de la lampe s’arrêtent au premier fragment visible.
+    vec3 atmosphere(vec3 color, vec3 ray, float depth, vec3 bounce, float ground) {
+      float nearFog = uFogRange.x;
+      float range = max(uFogRange.y-nearFog,1.);
+      float path = max(0.,depth-nearFog)/range;
+      float density = .62+.38*ground;
+      float tau = 4.*path*path + uHaze*density*max(0.,depth-2.)*.0065;
+      float transmission = exp(-tau);
+      if (uHaze==0.) return mix(uFogColor+.13*bounce,color,transmission);
+      vec3 gate = uLightPositions[1]-uCameraPosition;
+      float projection = dot(ray,gate);
+      vec3 offset = gate - ray*clamp(projection,0.,depth);
+      float mu = clamp(projection*inversesqrt(max(.01,dot(gate,gate))),-1.,1.);
+      // Henyey-Greenstein, g=0,38. La phase privilégie le contre-jour.
+      float h = 1.1444-.76*mu;
+      float phase = .8556*inversesqrt(h)/h;
+      float source = uLightPowers[1]*.015*phase/(1.+.12*dot(offset,offset));
+      vec3 dust = uFogColor + .13*bounce + uHaze*vec3(.035,.044,.055)*density;
+      return mix(dust,color,transmission) +
+             uHaze*uLightColors[1]*source*smoothstep(1.,9.,depth);
+    }
 
     float gridPattern(vec3 p) {
       vec3 g = abs(fract(p * 0.45) - 0.5) / max(vec3(.0001),fwidth(p * 0.45));
@@ -368,6 +419,8 @@
     // Intégrale de la densité parabolique dans un cylindre oblique.
     // On coupe la traversée au premier solide vu, même si l’œil est dans le faisceau.
     vec3 shaft(int i, vec3 ray, float depth) {
+      vec4 rect = uShaftRect[i];
+      if (any(greaterThan(abs(gl_FragCoord.xy-rect.xy),rect.zw))) return vec3(0.);
       vec4 lamp = uShaft[i];
       vec2 p = uSlope[i].zw;
       vec2 v = (ray.xz - ray.y * uSlope[i].xy) * lamp.w;
@@ -386,6 +439,7 @@
       if (ray.y > .00001) hi = min(hi,(lamp.z-uCameraPosition.y)/ray.y);
       else if (ray.y < -.00001) lo = max(lo,(lamp.z-uCameraPosition.y)/ray.y);
       else if (uCameraPosition.y >= lamp.z) return vec3(0.);
+      if (ray.y < -.00001) hi = min(hi,(-1.-uCameraPosition.y)/ray.y);
       if (hi <= lo) return vec3(0.);
       float lengthInFog = hi-lo;
       float t = .5*(hi+lo);
@@ -416,21 +470,22 @@
         vec3 light = normalize(uEmissive+.001)*(.5+corona*1.75+rays*.65);
         light += vec3(.96,.65,.42)*pow(rays,6.)*corona;
         float intensity = (1.-.86*smoothstep(.72,.96,lens)) * (.44+rays*.37);
-        outColor = vec4(light/(1.+light),uColor.a*intensity*smoothstep(.39,.91,slit));
+        outColor = vec4(filmic(light),uColor.a*intensity*smoothstep(.39,.91,slit));
         return;
       }
-      vec3 base = uColor.rgb;
+      float thinness = 1.;
+      vec3 albedo = uColor.rgb;
       float polish = 1.0;
       if (uPattern == 1.0 || uPattern == 5.0) {
         float g = clamp(gridPattern(vWorldPosition), 0.0, 1.0);
-        base *= mix(.62, 1.05, g * .34);
-        base += vec3(.035) * g;
+        albedo *= mix(.62, 1.05, g * .34);
+        albedo += vec3(.035) * g;
         if (uPattern == 5.0) {
           // Quatre plaques sur huit unités, quelle que soit la taille de la face.
           vec2 uv = abs(normal.y) > .5 ? vWorldPosition.xz :
                     abs(normal.x) > .5 ? vWorldPosition.zy : vWorldPosition.xy;
           vec3 wear = texture(uIron, uv * .125).rgb - vec3(128.0 / 255.0);
-          base = max(vec3(.015), base * (1.35 + wear * 2.4));
+          albedo = max(vec3(.015), albedo * (1.35 + wear * 2.4));
           polish += wear.g * 1.45;
           vec2 chip = vec2(dFdx(wear.g),dFdy(wear.g));
           vec3 relief = abs(normal.y) > .5 ? vec3(chip.x,0.,chip.y) :
@@ -439,25 +494,26 @@
         }
       } else if (uPattern == 6.0) {
         vec3 wear = texture(uReceiver, vUv).rgb;
-        base *= .45 + wear * 2.0;
+        albedo *= .45 + wear * 2.0;
         polish = .3 + wear.g * 1.65;
       } else if (uPattern > 1.5 && uPattern < 2.5) {
         float vein = fleshPattern(vWorldPosition);
-        base = mix(base, base * vec3(.35,.12,.16), vein * .72);
+        albedo = mix(albedo, albedo * vec3(.35,.12,.16), vein * .72);
         float scar = texture(uReceiver,vUv*2.).g;
-        base *= .58+scar*.96;
+        albedo *= .58+scar*.96;
+        thinness = (.55+.45*scar)*(1.-.55*vein);
         polish = .65+vein*.95;
       } else if (uPattern > 2.5 && uPattern < 3.5) {
         float rune = smoothstep(.78, .98, abs(sin(vWorldPosition.x * 5.0) * sin(vWorldPosition.z * 5.0)));
-        base += rune * uEmissive * (.25 + .25 * sin(uTime * 2.4));
+        albedo += rune * uEmissive * (.25 + .25 * sin(uTime * 2.4));
       } else if (uPattern == 8.0) {
         vec2 uv = vec2(vWorldPosition.x+vWorldPosition.z,vWorldPosition.y);
         vec3 patina = texture(uReceiver,uv*.23).rgb;
-        base *= .3 + patina*1.35;
+        albedo *= .3 + patina*1.35;
         polish = .35 + patina.g;
       } else if (uPattern > 3.5) {
         float band = .65 + .35 * sin((vWorldPosition.y + vWorldPosition.x) * 13.0 + uTime * 4.0);
-        base *= band;
+        albedo *= band;
       }
       // Champ indirect du secteur. Les contacts suivent les créatures au sol.
       vec2 uvField = vWorldPosition.xz / 72.0 + .5;
@@ -472,40 +528,45 @@
       vec3 lighting = uAmbient + sky + bounce * (.65+.28*normal.y);
       vec3 specular = vec3(0.0);
       float wet = clamp(uMetallic*.74+polish*.23,0.,1.);
+      float gloss = mix(14.,72.,wet);
       for (int index = 0; index < 4; index++) {
         if (uLightPowers[index] <= 0.0) continue;
         vec3 toLight = uLightPositions[index] - vWorldPosition;
         float distanceSq = max(dot(toLight, toLight), .03);
         vec3 lightDir = toLight * inversesqrt(distanceSq);
-        float diffuse = max(dot(normal, lightDir), 0.0);
+        float cosine = dot(normal, lightDir);
+        float diffuse = max(cosine, 0.);
         float attenuation = uLightPowers[index] / (1.0 + distanceSq * .075);
-        lighting += uLightColors[index] * diffuse * attenuation;
+        if (index == 1) attenuation *= gateVisibility();
+        vec3 flux = uLightColors[index]*attenuation;
+        vec3 response = vec3(diffuse);
+        if (vSurface.z > 0.) {
+          // Diffusion locale approchée par une enveloppe et une transmission
+          // rouge. La densité des cicatrices freine la lumière traversante.
+          float wrap = max(0.,(cosine+.4)/1.4);
+          float back = max(0.,dot(-lightDir,viewDir));
+          float through = back*back*(1.-diffuse);
+          response += vSurface.z*thinness*vec3(1.,.32,.19)*(.6*(wrap-diffuse)+.29*through);
+        }
+        lighting += flux * response;
         vec3 halfDir = normalize(lightDir + viewDir);
         float align = max(dot(normal,halfDir),0.);
-        specular += uLightColors[index] * pow(align,mix(14.,72.,wet)) * attenuation;
+        specular += flux * pow(align,gloss);
       }
       float rim = 1.0 - clamp(dot(normal, viewDir), 0.0, 1.0);
       rim *= rim*rim;
       float pulse = uPulse == 0. ? 1. : 1.0 + uPulse * (.35 + .25 * sin(uTime * 3.0 + vWorldPosition.y * 2.0));
       vec3 edge = vec3(.18,.29,.36) + bounce * .7;
-      vec3 color = (base * lighting + specular * polish * mix(.05,.29,wet) + edge * rim * (.18+.52*wet)) * occlusion;
+      vec3 color = (albedo * lighting + specular * polish * mix(.05,.29,wet) + edge * rim * (.18+.52*wet)) * occlusion;
       color += uEmissive * pulse;
-      if (uPattern == 6.0) color += base * .33;
-      float fog = smoothstep(uFogRange.x, uFogRange.y, distanceToCamera);
-      float mist = ground * smoothstep(4.,25.,distanceToCamera);
-      vec3 gate = uLightPositions[1]-uCameraPosition;
-      vec3 delta = gate + viewDir*clamp(-dot(viewDir,gate),0.,distanceToCamera);
-      float halo = uLightPowers[1] * .036 / (1.0+.12*dot(delta,delta));
-      color = mix(color, uFogColor + .13*bounce, fog);
-      color += (mist*(.09*bounce+.034*sky) + uLightColors[1]*halo) * smoothstep(1.,9.,distanceToCamera);
+      if (uPattern == 6.0) color += albedo * .33;
+      color = atmosphere(color,-viewDir,distanceToCamera,bounce,ground);
       if (uColor.a >= .995 && distanceToCamera > 1.) {
         vec3 scatter = vec3(0.);
         for (int i=0; i<uShaftCount; i++) scatter += shaft(i,-viewDir,distanceToCamera);
         color += scatter * smoothstep(1.,3.,distanceToCamera);
       }
-      color = color / (color + vec3(1.0));
-      color = smoothstep(vec3(.002),vec3(.99),color)*.36 + color*.76;
-      outColor = vec4(color, uColor.a);
+      outColor = vec4(filmic(color), uColor.a);
     }
   `;
 
@@ -586,7 +647,7 @@
     constructor(gl, mesh) {
       this.mesh = mesh;
       this.count = this.capacity = 0;
-      this.stride = mesh.weightBuffer ? 42 : 26;
+      this.stride = mesh.weightBuffer ? 43 : 27;
       this.data = new Float32Array(this.stride * 16);
       this.vao = gl.createVertexArray();
       this.buffer = gl.createBuffer();
@@ -601,12 +662,12 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
       for (let i=0; i<7; i++) {
         gl.enableVertexAttribArray(i+3);
-        gl.vertexAttribPointer(i+3,i===6 ? 2 : 4,gl.FLOAT,false,this.stride*4,i*16);
+        gl.vertexAttribPointer(i+3,i===6 ? 3 : 4,gl.FLOAT,false,this.stride*4,i*16);
         gl.vertexAttribDivisor(i+3,1);
       }
       if (mesh.weightBuffer) for (let i=0; i<4; i++) {
         gl.enableVertexAttribArray(i+11);
-        gl.vertexAttribPointer(i+11,4,gl.FLOAT,false,this.stride*4,104+i*16);
+        gl.vertexAttribPointer(i+11,4,gl.FLOAT,false,this.stride*4,108+i*16);
         gl.vertexAttribDivisor(i+11,1);
       }
     }
@@ -625,7 +686,8 @@
       d[i+23] = material.pattern;
       d[i+24] = material.metallic;
       d[i+25] = material.pulse;
-      if (this.mesh.weightBuffer) d.set(joint || model,i+26);
+      d[i+26] = material.translucency;
+      if (this.mesh.weightBuffer) d.set(joint || model,i+27);
     }
     flush(gl) {
       gl.bindVertexArray(this.vao);
@@ -654,7 +716,7 @@
       this.program = createProgram(gl, MAIN_VERTEX, MAIN_FRAGMENT);
       this.particleProgram = createProgram(gl, PARTICLE_VERTEX, PARTICLE_FRAGMENT);
       this.uniforms = {};
-      for (const name of ['uShaftCount','uShaft','uSlope','uDust','uInstanced','uViewProj','uModel','uJoint','uNormalMatrix','uColor','uEmissive','uPattern','uMetallic','uPulse','uTime','uCameraPosition','uFogColor','uFogRange','uAmbient','uLightPositions','uLightColors','uLightPowers']) {
+      for (const name of ['uShaftRect','uLightClip','uGateShadows','uHaze','uTranslucency','uShaftCount','uShaft','uSlope','uDust','uInstanced','uViewProj','uModel','uJoint','uNormalMatrix','uColor','uEmissive','uPattern','uMetallic','uPulse','uTime','uCameraPosition','uFogColor','uFogRange','uAmbient','uLightPositions','uLightColors','uLightPowers']) {
         this.uniforms[name] = gl.getUniformLocation(this.program, name);
       }
       this.particleUniforms = {
@@ -670,6 +732,7 @@
       this.lightPositions = new Float32Array(12);
       this.lightColors = new Float32Array(12);
       this.lightPowers = new Float32Array([1,1,1,1]);
+      this.shaftRects = new Float32Array(16);
       this.shafts = new Float32Array(16);
       this.slopes = new Float32Array(16);
       this.dust = new Float32Array(16);
@@ -684,6 +747,7 @@
       this._initState();
       this._initIron();
       this._initFields();
+      this._initGateShadow();
       // Mesurer le canevas après la mise en page, sans la forcer à chaque tir.
       if (typeof ResizeObserver === 'function') {
         this.viewportObserver = new ResizeObserver(entries => {
@@ -926,6 +990,108 @@
       gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,144,144,gl.RED,gl.UNSIGNED_BYTE,data);
       gl.activeTexture(gl.TEXTURE0);
     }
+    // La lumière principale est fixe. Une carte pour le décor du secteur courant.
+    _initGateShadow() {
+      const gl = this.gl;
+      const program = createProgram(gl, `#version 300 es
+        layout(location=0) in vec3 position;
+        uniform mat4 uLightClip, uModel;
+        void main(){ gl_Position = uLightClip * uModel * vec4(position,1.); }`,
+        `#version 300 es
+        precision highp float;
+        void main(){}`);
+      this.shadow = {
+        program, matrix:mat4(), texture:gl.createTexture(), buffer:gl.createFramebuffer(),
+        light:gl.getUniformLocation(program,'uLightClip'), model:gl.getUniformLocation(program,'uModel'),
+        size:0, builds:0, draws:0
+      };
+      gl.uniform1i(gl.getUniformLocation(this.program,'uGateMap'),4);
+      gl.activeTexture(gl.TEXTURE4);
+      gl.bindTexture(gl.TEXTURE_2D,this.shadow.texture);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,1,1,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+    _gateShadow(arena) {
+      const s=this.shadow, gl=this.gl;
+      s.draws=0;
+      if (!arena?.staticDraws || arena.game?.settings?.gateShadows===false || s.failed) return false;
+      // Le profil choisi fixe le budget, sans réallouer lors de l’adaptation en jeu.
+      const size=this.renderScale < .8 ? 512 : 1024;
+      if (s.geometry===arena.staticDraws && s.open===arena.shortcutOpen && s.size===size) return true;
+      gl.bindFramebuffer(gl.FRAMEBUFFER,s.buffer);
+      if (size!==s.size) {
+        gl.activeTexture(gl.TEXTURE4);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,size,size,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,s.texture,0);
+        gl.drawBuffers([gl.NONE]);
+        gl.readBuffer(gl.NONE);
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) {
+          s.failed=true;
+          gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+          return false;
+        }
+        s.size=size;
+      }
+      const l=this.lightPositions, eye=new Vec3(l[3],l[4],l[5]);
+      const view=mat4LookAt(mat4(),eye,new Vec3(0,1.25,2),new Vec3(0,1,0));
+      mat4Multiply(s.matrix,mat4Perspective(mat4(),Math.PI*.65,1,.4,80),view);
+      gl.viewport(0,0,size,size);
+      gl.depthMask(true);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.useProgram(s.program);
+      gl.uniformMatrix4fv(s.light,false,s.matrix);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(1.6,3);
+      const cast=part=>{
+        const m=part.material;
+        if (!m.depthWrite || m.alpha<.995 || m.additive || m.pattern===3 || m.pattern===7) return;
+        gl.bindVertexArray(part.mesh.vao);
+        gl.uniformMatrix4fv(s.model,false,part.matrix||part.transform.updateMatrix());
+        gl.drawElements(gl.TRIANGLES,part.mesh.count,part.mesh.indexType,0);
+        s.draws++;
+      };
+      for (const part of arena.staticDraws) cast(part);
+      for (const door of arena.dynamicParts) {
+        if (door.tag!=='shortcut') continue;
+        door.update(door);
+        cast(door);
+      }
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.bindVertexArray(null);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.viewport(0,0,this.canvas.width,this.canvas.height);
+      s.geometry=arena.staticDraws;
+      s.open=arena.shortcutOpen;
+      s.builds++;
+      return true;
+    }
+    _boundShaft(m,j) {
+      // Projeter les huit coins du prisme oblique une fois par lampe.
+      // Si le prisme coupe le plan de l’œil, garder tout l’écran par sécurité.
+      const w=this.canvas.width, h=this.canvas.height, r=this.shaftRects;
+      const radius=1/this.shafts[j+3], top=this.shafts[j+2];
+      let left=w,right=0,bottom=h,upper=0;
+      for(let i=0;i<8;i++){
+        const drop=i&4 ? top+1 : 0, y=top-drop;
+        const x=this.shafts[j]-drop*this.slopes[j]+(i&1 ? radius : -radius);
+        const z=this.shafts[j+1]-drop*this.slopes[j+1]+(i&2 ? radius : -radius);
+        const depth=m[3]*x+m[7]*y+m[11]*z+m[15];
+        if(depth<=0){left=bottom=0;right=w;upper=h;break;}
+        const px=.5*w*(1+(m[0]*x+m[4]*y+m[8]*z+m[12])/depth);
+        const py=.5*h*(1+(m[1]*x+m[5]*y+m[9]*z+m[13])/depth);
+        left=Math.min(left,px);right=Math.max(right,px);
+        bottom=Math.min(bottom,py);upper=Math.max(upper,py);
+      }
+      r[j]=(left+right)*.5;r[j+1]=(bottom+upper)*.5;
+      r[j+2]=(right-left)*.5+1;r[j+3]=(upper-bottom)*.5+1;
+    }
     _lightShafts(arena, camera, time) {
       const game = arena?.game, settings = game?.settings;
       if (!arena || settings?.volumetricLight === false) return 0;
@@ -976,15 +1142,23 @@
       this.camera = camera;
       const aspect = this.resize();
       camera.update(aspect);
+      const gateShadows = this._gateShadow(arena);
       gl.clearColor(this.clearColor[0], this.clearColor[1], this.clearColor[2], this.clearColor[3]);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(this.program);
       gl.uniformMatrix4fv(this.uniforms.uViewProj, false, camera.viewProjection);
+      gl.uniform1i(this.uniforms.uGateShadows,gateShadows ? 1 : 0);
+      if (gateShadows) gl.uniformMatrix4fv(this.uniforms.uLightClip,false,this.shadow.matrix);
+      const settings=arena?.game?.settings;
+      const haze=arena?.game?.currentModifier?.id==='blackout' ? .16 : settings?.reducedFlashes ? .5 : 1;
+      gl.uniform1f(this.uniforms.uHaze,settings?.volumetricLight===false ? 0 : haze);
       gl.uniform1f(this.uniforms.uTime, time);
       gl.uniform3f(this.uniforms.uCameraPosition, camera.eye.x, camera.eye.y, camera.eye.z);
       const shafts = this.shaftCount = this._lightShafts(arena,camera,time);
       gl.uniform1i(this.uniforms.uShaftCount,shafts);
       if (shafts) {
+        for(let i=0;i<shafts;i++) this._boundShaft(camera.viewProjection,i*4);
+        gl.uniform4fv(this.uniforms.uShaftRect,this.shaftRects);
         gl.uniform4fv(this.uniforms.uShaft,this.shafts);
         gl.uniform4fv(this.uniforms.uSlope,this.slopes);
         gl.uniform4fv(this.uniforms.uDust,this.dust);
@@ -1081,6 +1255,7 @@
       gl.uniform3fv(this.uniforms.uEmissive, material.emissive);
       if (this.lastPattern !== material.pattern) gl.uniform1f(this.uniforms.uPattern,this.lastPattern = material.pattern);
       if (this.lastMetallic !== material.metallic) gl.uniform1f(this.uniforms.uMetallic,this.lastMetallic = material.metallic);
+      if (this.lastTissue !== material.translucency) gl.uniform1f(this.uniforms.uTranslucency,this.lastTissue = material.translucency);
       if (this.lastPulse !== material.pulse) gl.uniform1f(this.uniforms.uPulse,this.lastPulse = material.pulse);
       gl.drawElements(gl.TRIANGLES, mesh.count, mesh.indexType, 0);
       this.drawCalls++;
@@ -1092,6 +1267,8 @@
     drawTransform(mesh, transform, material) { this.draw(mesh, transform.updateMatrix(), material); }
     clearDepth() {
       this.gl.uniform1i(this.uniforms.uShaftCount,0);
+      this.gl.uniform1i(this.uniforms.uGateShadows,0);
+      this.gl.uniform1f(this.uniforms.uHaze,0);
       this.gl.clear(this.gl.DEPTH_BUFFER_BIT);
     }
     beginParticlePass() {
@@ -1163,24 +1340,49 @@
         fade: options.fade !== false,
         shrink: options.shrink ?? .25,
         floorBounce: options.floorBounce ?? 0,
+        floorHeight: options.floorHeight,
         emissive: options.emissive !== false
       });
     }
     burst(position, options = {}) {
-      const count = options.count ?? 12;
+      const {spray, direction, normal, settings} = options;
+      const calm = spray && settings?.reducedMotion;
+      const dim = spray && settings?.reducedFlashes;
+      const dry = spray === 'flesh' && settings?.gore === false;
+      const count = Math.min(options.count ?? 12, spray ? 14 : this.maxParticles);
+      const limit = spray ? Math.min(this.maxParticles-this.particles.length,
+        calm ? 2 : dry ? 3 : dim ? Math.ceil(count/2) : count) : count;
+      let axis, right, up, edge;
+      if (spray && direction?.lengthSq() > 1e-10) {
+        axis = direction.clone().normalize();
+        if (normal) {
+          // Réflexion adoucie vers la normale, même au ras de la paroi.
+          axis.addScaled(normal, .85 - 2*axis.dot(normal)).normalize();
+        }
+        right = Vec3.cross(axis, Math.abs(axis.y) > .95 ? new Vec3(1,0,0) : new Vec3(0,1,0)).normalize();
+        up = Vec3.cross(right, axis);
+        edge = Math.cos(spray === 'metal' ? .48 : spray === 'muzzle' ? .31 : .76);
+      }
       for (let index = 0; index < count; index++) {
         const speed = randRange(options.speedMin ?? .8, options.speedMax ?? 4.5);
         const theta = Math.random() * Math.PI * 2;
-        const y = randRange(options.verticalMin ?? -.1, options.verticalMax ?? 1);
+        const y = axis ? randRange(edge,1) : randRange(options.verticalMin ?? -.1, options.verticalMax ?? 1);
+        const size = randRange(options.sizeMin ?? .06, options.sizeMax ?? .18);
+        const life = randRange(options.lifeMin ?? .3, options.lifeMax ?? .85);
+        // Garder les cinq tirages existants par point, même avec les effets réduits.
+        if (index >= limit) continue;
         const flat = Math.sqrt(Math.max(0, 1 - y*y));
-        const velocity = new Vec3(Math.cos(theta)*flat*speed, y*speed, Math.sin(theta)*flat*speed);
-        if (options.direction) velocity.addScaled(options.direction, options.directional ?? 1.5);
+        const velocity = axis
+          ? axis.clone().scale(y).addScaled(right,Math.cos(theta)*flat).addScaled(up,Math.sin(theta)*flat).scale(speed*(calm ? .25 : 1))
+          : new Vec3(Math.cos(theta)*flat*speed, y*speed, Math.sin(theta)*flat*speed);
+        if (direction && !axis) velocity.addScaled(direction, options.directional ?? 1.5);
         this.spawn({
-          position, velocity, color: options.color ?? 0xd14c48,
-          size: randRange(options.sizeMin ?? .06, options.sizeMax ?? .18),
-          life: randRange(options.lifeMin ?? .3, options.lifeMax ?? .85),
+          position, velocity, color: dry ? 0x918b82 : options.color ?? 0xd14c48,
+          size: size*(dim ? .6 : 1),
+          life: calm ? Math.min(.14,life) : life,
           gravity: options.gravity ?? 7, drag: options.drag ?? 1.2,
-          alpha: options.alpha ?? 1, floorBounce: options.floorBounce ?? .2,
+          alpha: (options.alpha ?? 1)*(dim ? .24 : 1),
+          floorBounce: options.floorBounce ?? .2, floorHeight: options.floorHeight,
           shrink: options.shrink ?? .25
         });
       }
@@ -1194,8 +1396,9 @@
         const damping = Math.exp(-p.drag * dt);
         p.velocity.scale(damping);
         p.position.addScaled(p.velocity, dt);
-        if (p.position.y < .015 && p.floorBounce > 0) {
-          p.position.y = .015;
+        const floor = (p.floorHeight?.(p.position.x,p.position.z) ?? 0) + .015;
+        if (p.position.y < floor && p.floorBounce > 0) {
+          p.position.y = floor;
           if (p.velocity.y < 0) p.velocity.y = -p.velocity.y * p.floorBounce;
           p.velocity.x *= .72; p.velocity.z *= .72;
         }

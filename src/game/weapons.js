@@ -9,6 +9,25 @@
   const { Transform, Material } = E;
   const { Projectile } = NT.Entities;
 
+  function impactNormal(position, direction, collider, height) {
+    if (collider?.tag === 'floor') {
+      if (!height) return new Vec3(0,1,0);
+      const {x,z}=position;
+      return new Vec3(height(x-.05,z)-height(x+.05,z),.1,height(x,z-.05)-height(x,z+.05)).normalize();
+    }
+    if (!collider?.min || !collider.max) return direction.clone().scale(-1);
+    // Identifier la face touchée sans alourdir les rayons de visibilité de la horde.
+    let best=Infinity, face;
+    for (const axis of ['x','y','z']) {
+      if (Math.abs(direction[axis])<1e-6) continue;
+      const gap=Math.min(Math.abs(position[axis]-collider.min[axis]),Math.abs(position[axis]-collider.max[axis]));
+      if (gap<best) { best=gap; face=axis; }
+    }
+    const normal=new Vec3();
+    if (face) normal[face]=-Math.sign(direction[face]);
+    return normal;
+  }
+
   function visualPart(mesh, material, position, rotation, scale, tag='') {
     return {
       mesh, material,
@@ -371,7 +390,7 @@
       const tracerColor=config.tracerColor??(config.id==='shotgun'?0xffb05d:0xff6a55);
       const tracerWidth=config.id === 'nailgun' ? .085 : config.id === 'chainlance' ? .095 : config.id === 'exorcist' ? .052 : .035;
       if(firstImpact)this.game.spawnTracer(muzzle,firstImpact,tracerColor,tracerWidth);
-      this.game.particles.burst(muzzle,{count:config.id==='shotgun'?12:config.id==='chainlance'?10:5,color:tracerColor,speedMin:.5,speedMax:2.8,sizeMin:.035,sizeMax:.10,lifeMin:.08,lifeMax:.20,gravity:0,directional:.8,direction:this.aimForward});
+      this.game.particles.burst(muzzle,{count:config.id==='shotgun'?12:config.id==='chainlance'?10:5,color:tracerColor,speedMin:1.3,speedMax:3.6,sizeMin:.035,sizeMax:.10,lifeMin:.08,lifeMax:.20,gravity:0,spray:'muzzle',direction:this.aimForward,settings:this.game.settings});
       if(state.mag<=0&&state.reserve>0)setTimeout(()=>{if(this.game.state==='playing'&&this.state()===state)this.startReload();},120);
       return true;
     }
@@ -416,19 +435,32 @@
         this.game.stats.damage+=result.damage;
         this.game.ui.hitmarker(hit.zone==='head',result.killed);
         this.game.audio.hit(hit.zone==='head');
-        const bloodDirection=direction.clone().scale(.8);
-        this.game.particles.burst(hitPosition,{count:hit.zone==='head'?14:8,color:hit.enemy.elite?0xc36c32:0xb92f36,speedMin:.4,speedMax:3.3,sizeMin:.04,sizeMax:.13,lifeMin:.16,lifeMax:.62,gravity:5,direction:bloodDirection,directional:1.5,floorBounce:.12});
+        this._impact(hitPosition,direction,hit.enemy,hit.zone==='head'?14:8);
         if(chance(this.player.modifiers.chainChance))this._chainArc(hit.enemy,result.damage*this.player.modifiers.chainDamage);
         if(hit.zone === 'head') this.game.stats.headshots++;
       }
       if(!hitAny){
         const position=origin.clone().addScaled(direction,maxDistance);
-        if(world.hit){
-          this.game.particles.burst(position,{count:5,color:0xd5a167,speedMin:.2,speedMax:2.3,sizeMin:.025,sizeMax:.07,lifeMin:.1,lifeMax:.38,gravity:4,direction:direction.clone().scale(-1),directional:.8});
-        }
+        if(world.hit) this._impact(position,direction,null,5,world.collider);
         return {hit:false,damage:0,position};
       }
       return {hit:true,damage:damageDone,position:lastPosition};
+    }
+
+    _impact(position,direction,enemy,count,collider){
+      const {settings,particles,arena}=this.game;
+      const floorHeight=arena.sector?.floorHeight;
+      const metal=!enemy || enemy.quarter || enemy.type==='gatekeeper';
+      particles.burst(position,{
+        spray:metal?'metal':'flesh',count,settings,floorHeight,
+        direction:enemy?direction.clone().scale(-1):direction,
+        normal:enemy?null:impactNormal(position,direction,collider,floorHeight),
+        color:metal?0xffbd70:enemy.elite?0xc36c32:0xb92f36,
+        speedMin:metal?2.4:1.1,speedMax:metal?6.6:4.2,
+        sizeMin:metal?.025:.04,sizeMax:metal?.085:.13,
+        lifeMin:.15,lifeMax:metal?.38:.56,gravity:7,
+        floorBounce:metal?.39:.10,shrink:.14
+      });
     }
 
     melee(){
@@ -468,7 +500,7 @@
       this.game.ui.hitmarker(false,result.killed);
       this.game.audio.hit(false);
       this.game.spawnArc(origin.clone().addScaled(this.aimRight,.18),target.center,0xc9a27c);
-      this.game.particles.burst(target.center,{count:12,color:0xb83239,speedMin:.5,speedMax:3.2,sizeMin:.04,sizeMax:.13,lifeMin:.15,lifeMax:.48,gravity:5,direction:target.direction,directional:1.2});
+      this._impact(target.center,target.direction,target.enemy,12);
       return true;
     }
 

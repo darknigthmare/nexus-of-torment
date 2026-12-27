@@ -46,6 +46,7 @@
     uiContrast: false,
     enemyContrast: false,
     volumetricLight: true,
+    gateShadows: true,
     spatialAudio: true,
     subtitles: true,
     guidedHints: true,

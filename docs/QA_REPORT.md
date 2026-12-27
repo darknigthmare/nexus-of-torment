@@ -1,10 +1,64 @@
-# Rapport QA — 1.7.0
+# Rapport QA — 1.8.0
+
+27 décembre 2026 · Chrome 159 sur Windows · WebGL 2 sur Radeon RX 6800 XT.
+
+## Résultats locaux
+
+`npm run qa:release` a validé le build de 37 fichiers (6 019 646 octets). Sa révision est `31efdffc238ea1816f93249cc91cdae37160e92f8354e4094242ded77f400217`. Le [rapport Chrome](QA_BROWSER_1.2.json) garde son nom historique. Les [mesures de lumière, de cadence et de reprise](QA_1.8.json) concernent la même version.
+
+| Parcours | Résultat |
+|---|---|
+| Jeu, combat et progression | 72 comportements, 41 contrôles de combat et 65 de progression réussis |
+| Résilience et hors-ligne | 73 contrôles de résilience et 51 de stockage et PWA réussis |
+| Le Quart fantôme | Q01 à Q12 en parcours assisté dans les quatre difficultés, 11 rechargements par parcours. Mort et invalidation vérifiées séparément |
+| Serveur local et build | 5 et 9 contrôles réussis |
+| Chrome | 253 sur 253 dont 70 sur le Quart. Aucune erreur inattendue |
+| Audit final | 153 sur 153 |
+
+Chrome couvre la mort, une nouvelle tentative, la victoire par extraction et le passage en survie infinie. Le Quart vérifie Q08 hors ligne, l’état du réglage des ombres, le Contremaître et la Pointeuse au clavier et au tactile émulé. Les sauts d’office et les positions préparées servent à vérifier les transitions. Ils ne mesurent pas la difficulté d’une partie humaine.
+
+[Pointage en portrait](screenshots/v1.8-portrait.png) · [Contremaître](screenshots/v1.8-clavier-foreman.png) · [Pointeuse en paysage](screenshots/v1.8-tactile-clock.png) · [Journal](screenshots/v1.8-journal.png)
+
+## Lumière, matières et impacts
+
+Sur sept vues à 960 × 540, la carte de profondeur assombrit de 1 128 à 26 603 pixels selon le secteur. La mesure compte les écarts d’au moins trois unités sur la somme des canaux RVB. À ce seuil, les sept vues sont stables à la seconde image et identiques avec ou sans limitation du calcul des rayons à leur zone visible. La carte est réutilisée et recalculée à l’ouverture du raccourci de la Chapelle. La désactivation de la brume lumineuse et des rayons ensemble modifie de 191 279 à 246 913 pixels.
+
+[Sanctuaire](screenshots/v1.8-sanctum.png) · [Chapelle avec projection](screenshots/v1.8-chapel.png) · [Sans projection](screenshots/v1.8-chapel-sans-ombres.png) · [Créature témoin](screenshots/v1.8-tissu.png)
+
+La transmission sous la surface est une approximation sur les chairs de dix castes. Sur la pose témoin, elle éclaircit 3 325 pixels. Les coques métalliques et le contraste renforcé restent exclus. Les tests de particules couvrent le canon, les rebonds sur une rampe, les impacts organiques et mécaniques, le plafond de particules et les réglages de confort. La carte d’ombres ne représente que les objets opaques du décor sélectionnés et la porte du raccourci. Les ennemis conservent leurs ombres de contact. La courbe filmique est appliquée dans les shaders, sans tampon HDR intermédiaire.
+
+Pour reproduire les comparaisons, exécuter `npm run build`, `npm run portable`, puis `node tools/light-smoke.mjs` avec Chrome. Les images et données sont écrites dans `.qa/lumiere-1.8.0/`.
+
+## Cadence
+
+Le premier candidat a échoué avec une médiane de 21,9 images/s. Après limitation de la zone de calcul des rayons, les trois mesures natives à 1 280 × 720 donnent 24,4, 31,3 et 40,4 images/s. La médiane de **31,3 images/s** et le minimum de **24,4** dépassent de peu les seuils inchangés de 30 et 24. La charge de la machine a varié. Ces essais ne permettent pas d’attribuer l’écart à la seule optimisation. La scène de charge distincte de la Nef réunit 46 ennemis dont l’Archidiacre, 288 instances en 55 lots et 140 appels de dessin sans erreur WebGL.
+
+Dans le HTML autonome, huit rotations de caméra de 180 intervalles avec renforts accélérés et invulnérabilité donnent les valeurs suivantes. Le nombre d’ennemis et la charge système varient. Chaque cellule correspond à un essai indépendant.
+
+| Office | 1 280 × 720, carte 1 024² | 896 × 504, carte 512² |
+|---|---:|---:|
+| Q03 | 47,87 images/s | 24,48 images/s |
+| Q06 · Contremaître | 44,19 images/s | 35 images/s |
+| Q09 | 25,35 images/s | 18,80 images/s |
+| Q12 · Pointeuse | 23,93 images/s | 50,93 images/s |
+
+Les huit scènes restent jouables au sens fonctionnel et sans erreur WebGL. Des saccades sont visibles dans les mesures, en particulier en Q09. La cadence soutenue de 60 images/s reste à atteindre.
+
+## Sauvegarde et limites
+
+Un même profil Chrome a chargé la PWA 1.6.0 puis la 1.8.0 sur la même origine locale. Seul le nouveau cache subsiste. Après coupure réseau, l’Occultiste retrouve l’intermission avant la vague 4 de l’Ossuaire en difficulté Nexus, avec 6 277 points, 67 PV, 811 essences et 18 éliminations. Le fichier autonome est testé séparément hors ligne à 1 280 × 720 et 390 × 844 avec décodage de neuf images et reprise du même scénario.
+
+Le tactile et la manette sont émulés. [Les essais physiques](ESSAIS_APPAREILS.md), Safari, les premières parties à l’aveugle et une mesure prolongée sur machine au repos restent à réaliser. Le contrôle de l’URL publique est indépendant et s’exécute avec `npm run qa:production`.
+
+---
+
+# Historique — 1.7.0
 
 26 décembre 2026 · Chrome sur Windows · WebGL 2 sur Radeon RX 6800 XT · tests automatisés.
 
 ## Bilan de la version
 
-`npm run qa:release` a terminé sans échec. Le build contient 37 fichiers de 6 007 392 octets au total. Sa révision est `66d55db8407e959aff45b75a40141fcece043498b2dfda03d60989b509282a85`. Le [relevé de Chrome](QA_BROWSER_1.2.json) conserve son nom historique. Les [mesures complémentaires](QA_1.7.json) portent sur le HTML autonome de cette même version.
+`npm run qa:release` a terminé sans échec. Le build contient 37 fichiers de 6 007 392 octets au total. Sa révision est `66d55db8407e959aff45b75a40141fcece043498b2dfda03d60989b509282a85`. Le [relevé de Chrome](https://github.com/darknigthmare/nexus-of-torment/blob/82ad148fef6f7d22298a64754dea4e0b930cbc2d/docs/QA_BROWSER_1.2.json) conserve son nom historique. Les [mesures complémentaires](QA_1.7.json) portent sur le HTML autonome de cette même version.
 
 | Vérification locale | Résultat |
 |---|---|

@@ -62,10 +62,10 @@ for(let pass=0;pass<2;pass++){
   assert.equal(allocated,5);
   assert.equal(renderer.instanceCount,46);
   assert.equal(renderer.instanceDraws,1);
-  assert.equal(uploads[pass].length,26*46);
+  assert.equal(uploads[pass].length,27*46);
   for(let i=0;i<46;i++){
-    assert.equal(uploads[pass][26*i+12],i);
-    assert.equal(uploads[pass][26*i+23],i%3);
+    assert.equal(uploads[pass][27*i+12],i);
+    assert.equal(uploads[pass][27*i+23],i%3);
   }
 }
 assert.deepEqual(submitted,[46,'overlay',46,'overlay']);

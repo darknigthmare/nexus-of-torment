@@ -1,6 +1,6 @@
 # NEXUS OF TORMENT
 
-**Survival-horror d’action 3D — édition autonome 1.7.0 « Liturgie nerveuse »**
+**Survival-horror d’action 3D — édition autonome 1.8.0 « Liturgie nerveuse »**
 
 *Nexus of Torment* est un survival-horror d’action original jouable en solo au clavier et à la souris, à la manette ou au tactile. Le projet embarque son moteur WebGL 2, ses modèles 3D procéduraux, ses shaders, son audio synthétisé, son interface, sa progression roguelite et sa sauvegarde locale. La PWA installable reste jouable hors ligne après sa première mise en cache ; aucune API ni ressource distante n’est nécessaire pendant la partie.
 
@@ -10,7 +10,7 @@
 
 ## Lancer le jeu
 
-Pour obtenir un **fichier HTML autonome**, lancer `npm ci`, puis `npm run build` et `npm run portable` avec Chrome installé. Ouvrir `.qa/portable/Nexus-of-Torment-1.7.0.html`. Il embarque les images et les textures de combat, même sans connexion.
+Pour obtenir un **fichier HTML autonome**, lancer `npm ci`, puis `npm run build` et `npm run portable` avec Chrome installé. Ouvrir `.qa/portable/Nexus-of-Torment-1.8.0.html`. Il embarque les images et les textures de combat, même sans connexion.
 
 L’ouverture directe du dossier brut via `index.html` conserve le rendu procédural avec des matières neutres lorsque le navigateur interdit les images locales dans WebGL. Lancer le serveur local pour la PWA. La sauvegarde dépend de l’origine et du navigateur. Pour changer de support, exporter le dossier depuis les réglages et l’importer dans la destination.
 
@@ -75,7 +75,7 @@ Le **Briefing** du menu, aussi accessible depuis la pause, explique objectifs, �
 
 Relâcher les commandes au branchement. Une première pression active la navigation. Croix ou stick gauche pour le focus, A pour valider, B pour revenir et stick droit pour faire défiler. En combat, utiliser les deux sticks, LT pour viser, RT pour tirer, L3 pour sprinter, R3 pour frapper, A pour sauter, B pour interagir, X pour recharger et Y pour changer d’arme. LB active la doctrine et RB lance une grenade. Gauche et droite parcourent les armes, haut lance l’office pendant la préparation. Menu suspend la partie.
 
-## Contenu de la build 1.7.0
+## Contenu de la build 1.8.0
 
 - **3 doctrines jouables** : Rempart, Exécuteur et Occultiste.
 - **4 modes** dont deux campagnes indépendantes, une intervention sectorielle en dix vagues et la survie sans fin.
@@ -104,7 +104,14 @@ Relâcher les commandes au branchement. Une première pression active la navigat
 
 ![Combat tactile](docs/screenshots/v1.2-mobile-gameplay.png)
 
-## Ce qui change en 1.7
+## Rendu de la 1.8
+
+- Une carte de profondeur WebGL 2 projette les ombres du décor depuis le portail. Une seule carte reste en mémoire. Les ennemis gardent leurs contacts au sol.
+- La brume de contre-jour complète les rayons volumétriques des lampes. Les réglages séparent ces effets des ombres du portail.
+- Les teintes et textures d’albédo restent distinctes du reflet, de l’émission et de la transmission rouge des tissus organiques. La courbe filmique agit avant la sortie écran du monde et des armes.
+- L’instanciation GPU transporte les paramètres des tissus et les deux matrices des pièces articulées. Les projections directionnelles réagissent aux surfaces et aux réglages d’accessibilité.
+
+## Apports de la 1.7
 
 - Le menu affiche les totaux du récit sélectionné. La reprise nomme la campagne, le secteur, l’office et la difficulté. La transmission de l’office se relit en pause.
 - En fin de vague, après huit secondes sans élimination ni renfort, le guidage signale les dernières cibles. **PISTE** indique un détour autour du décor. Avec le mouvement réduit, le texte et la distance suffisent à suivre la piste. L’aide se désactive dans les réglages.

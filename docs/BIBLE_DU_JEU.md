@@ -1,6 +1,6 @@
 # NEXUS OF TORMENT — Liturgie nerveuse
 
-## Bible du jeu · Nœud 07 · Édition 1.7.0
+## Bible du jeu · Nœud 07 · Édition 1.8.0
 
 **Solo · FPS de survie en arènes · Horreur industrielle · WebGL 2**
 
@@ -196,6 +196,12 @@ La manette standard suit les mêmes actions. Une détente déjà enfoncée au br
 
 **Les machines du Nœud.** Dans le Sanctuaire, la grille se verrouille. La conduite de la Nef monte en pression. Un crochet glisse sur le rail de l’Ossuaire. Le Quart ajoute quatre gestes mécaniques, la pompe de la Chapelle, la presse de l’Atelier, le palan de la Galerie et le ruban du Cœur. Chaque geste est un bruit filtré ancré dans l’espace, avec des temps de silence. L’activité s’interrompt pour une confrontation de boss, un contretemps, une extraction ou une forte Souillure. Chaque transmission écrite reste consultable en pause. Les enregistrements parlés ne sont pas inclus.
 
+**Les matières sous la lumière du portail.** L’albédo associe la teinte du matériau aux plaques, veines ou traces d’usure. La lumière rasante révèle le relief et le métal mouillé. Une courbe filmique comprime les éclats du portail et des armes pour garder des couleurs dans les hautes lumières. Les surfaces organiques, notamment les ailes du Chérubin, laissent passer une part rouge de la lumière. Cette approximation locale de diffusion sous-cutanée exclut les os, les coques mécaniques et les silhouettes en contraste renforcé.
+
+**Les ombres et la poussière.** Les piliers, les passerelles, les couvertures et les portes du raccourci de la Chapelle projettent leur ombre depuis la lumière du portail. Une carte de profondeur filtrée est calculée par secteur et mise à jour lors du changement de passage. Elle mesure 1 024 pixels de côté, ou 512 sous 80 % de définition choisie. Les créatures conservent leurs ombres de contact dynamiques. Une brume à diffusion simple souligne le contre-jour et s’affaiblit en Extinction. Les faisceaux de poussière des lanternes s’arrêtent sur les surfaces visibles. Le joueur peut couper les ombres projetées et les effets volumétriques séparément.
+
+**La signature des impacts.** Les étincelles repartent selon la face touchée. Le jet se resserre à la bouche de l’arme et s’élargit lors d’un impact organique. Sans gore, les projections organiques deviennent des particules neutres. Les options de réduction des mouvements et des éclairs limitent le nombre et l’intensité des particules. Les tirs conservent leurs dégâts et leur trajectoire.
+
 **Cadence et lisibilité.** Le joueur peut activer la résolution dynamique. Le moteur adapte le nombre de pixels 3D entre le plancher de 65 % et le plafond du profil choisi. Toute valeur de plafond inférieure au plancher reste prioritaire. Le HUD et les commandes gardent leur définition. Le retour à la qualité supérieure demande trois fenêtres rapides pour éviter les oscillations. La cible de 60 images/s ne constitue pas un seuil garanti.
 
 ## 8. Seconde campagne jouable · Le Quart fantôme
@@ -266,7 +272,7 @@ Dans la Chapelle, le gant près de la sortie et l’avenant derrière l’autel 
 
 **Quinze gravures.** Le Codex met en regard quatre panoramas d’architecture, les deux appareils des boss, les huit pièces d’archive et le quai final. Le cuivre, l’ivoire et le rouge distinguent l’outil, le document et sa marque. Les planches sont tracées en SVG dans [quarter-art.js](../src/game/quarter-art.js).
 
-### Trois armes à l’étude, absentes de la version 1.7
+### Trois armes à l’étude, absentes de la version 1.8
 
 | Arme | Boucle d’utilisation | Limite et test décisif |
 |---|---|---|

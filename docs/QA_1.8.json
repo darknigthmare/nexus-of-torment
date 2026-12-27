@@ -1,0 +1,512 @@
+{
+  "version": "1.8.0",
+  "revision": "nexus-of-torment-build-31efdffc238ea1816f93249cc91cdae37160e92f8354e4094242ded77f400217",
+  "light": {
+    "version": "1.8.0",
+    "chrome": "159.0.8154.113",
+    "viewport": "960x540",
+    "sectors": [
+      {
+        "id": "sanctum",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 5014,
+          "brighter": 0,
+          "darker": 5014,
+          "max": 21
+        },
+        "haze": {
+          "changed": 238423,
+          "brighter": 211485,
+          "darker": 26938,
+          "max": 248
+        },
+        "reuse": true,
+        "cost": 12,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": false,
+        "screen": true,
+        "size": 1024,
+        "error": 0
+      },
+      {
+        "id": "nave",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 7322,
+          "brighter": 0,
+          "darker": 7322,
+          "max": 12
+        },
+        "haze": {
+          "changed": 244484,
+          "brighter": 152091,
+          "darker": 92393,
+          "max": 224
+        },
+        "reuse": true,
+        "cost": 14,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": false,
+        "screen": true,
+        "size": 1024,
+        "error": 0
+      },
+      {
+        "id": "ossuary",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 7463,
+          "brighter": 0,
+          "darker": 7463,
+          "max": 18
+        },
+        "haze": {
+          "changed": 246913,
+          "brighter": 199967,
+          "darker": 46946,
+          "max": 325
+        },
+        "reuse": true,
+        "cost": 14,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": false,
+        "screen": true,
+        "size": 1024,
+        "error": 0
+      },
+      {
+        "id": "chapel",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 26603,
+          "brighter": 0,
+          "darker": 26603,
+          "max": 58
+        },
+        "haze": {
+          "changed": 191279,
+          "brighter": 136208,
+          "darker": 55071,
+          "max": 116
+        },
+        "reuse": true,
+        "cost": 15,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": true,
+        "screen": true,
+        "size": 1024,
+        "error": 0
+      },
+      {
+        "id": "works",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 1736,
+          "brighter": 0,
+          "darker": 1736,
+          "max": 50
+        },
+        "haze": {
+          "changed": 243674,
+          "brighter": 198442,
+          "darker": 45232,
+          "max": 222
+        },
+        "reuse": true,
+        "cost": 10,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": false,
+        "screen": true,
+        "size": 1024,
+        "error": 0
+      },
+      {
+        "id": "gallery",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 15273,
+          "brighter": 0,
+          "darker": 15273,
+          "max": 25
+        },
+        "haze": {
+          "changed": 233402,
+          "brighter": 189873,
+          "darker": 43529,
+          "max": 195
+        },
+        "reuse": true,
+        "cost": 11,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": false,
+        "screen": true,
+        "size": 1024,
+        "error": 0
+      },
+      {
+        "id": "heart",
+        "unbounded": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "stable": {
+          "changed": 0,
+          "brighter": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "shadows": {
+          "changed": 1128,
+          "brighter": 0,
+          "darker": 1128,
+          "max": 15
+        },
+        "haze": {
+          "changed": 236056,
+          "brighter": 177783,
+          "darker": 58273,
+          "max": 202
+        },
+        "reuse": true,
+        "cost": 11,
+        "beams": 4,
+        "off": 0,
+        "refreshed": true,
+        "shortcut": false,
+        "screen": true,
+        "size": 1024,
+        "error": 0
+      }
+    ],
+    "probe": {
+      "tissue": {
+        "changed": 3325,
+        "brighter": 3325,
+        "darker": 0,
+        "max": 25
+      },
+      "sizes": [
+        [
+          672,
+          378,
+          512
+        ],
+        [
+          960,
+          540,
+          1024
+        ]
+      ],
+      "error": 0
+    },
+    "errors": []
+  },
+  "performance": {
+    "source": "HTML autonome 1.8.0, caméra en rotation, renforts accélérés, joueur invulnérable, 180 intervalles requestAnimationFrame par essai",
+    "results": [
+      {
+        "shadow": 1024,
+        "id": "chapel",
+        "wave": 3,
+        "boss": null,
+        "enemies": 12,
+        "res": [
+          1280,
+          720
+        ],
+        "state": "playing",
+        "gl": 0,
+        "maxDraws": 77,
+        "fps": 47.87,
+        "p95_ms": 48.2,
+        "beams": 4
+      },
+      {
+        "shadow": 512,
+        "id": "chapel",
+        "wave": 3,
+        "boss": null,
+        "enemies": 13,
+        "res": [
+          896,
+          504
+        ],
+        "state": "playing",
+        "gl": 0,
+        "maxDraws": 76,
+        "fps": 24.48,
+        "p95_ms": 165.5,
+        "beams": 2
+      },
+      {
+        "shadow": 512,
+        "id": "works",
+        "wave": 6,
+        "boss": "foreman",
+        "enemies": 5,
+        "res": [
+          896,
+          504
+        ],
+        "state": "playing",
+        "gl": 0,
+        "maxDraws": 100,
+        "fps": 35,
+        "p95_ms": 53.9,
+        "beams": 2
+      },
+      {
+        "shadow": 1024,
+        "id": "works",
+        "wave": 6,
+        "boss": "foreman",
+        "enemies": 7,
+        "res": [
+          1280,
+          720
+        ],
+        "state": "playing",
+        "gl": 0,
+        "maxDraws": 101,
+        "fps": 44.19,
+        "p95_ms": 50.5,
+        "beams": 2
+      },
+      {
+        "shadow": 1024,
+        "id": "gallery",
+        "wave": 9,
+        "boss": null,
+        "enemies": 16,
+        "res": [
+          1280,
+          720
+        ],
+        "state": "playing",
+        "gl": 0,
+        "maxDraws": 102,
+        "fps": 25.35,
+        "p95_ms": 133.6,
+        "beams": 2
+      },
+      {
+        "shadow": 512,
+        "id": "gallery",
+        "wave": 9,
+        "boss": null,
+        "enemies": 17,
+        "res": [
+          896,
+          504
+        ],
+        "state": "playing",
+        "gl": 0,
+        "maxDraws": 102,
+        "fps": 18.8,
+        "p95_ms": 168.5,
+        "beams": 2
+      },
+      {
+        "shadow": 512,
+        "id": "heart",
+        "wave": 12,
+        "boss": "clock",
+        "enemies": 7,
+        "res": [
+          896,
+          504
+        ],
+        "state": "playing",
+        "gl": 0,
+        "maxDraws": 107,
+        "fps": 50.93,
+        "p95_ms": 36,
+        "beams": 2
+      },
+      {
+        "shadow": 1024,
+        "id": "heart",
+        "wave": 12,
+        "boss": "clock",
+        "enemies": 12,
+        "res": [
+          1280,
+          720
+        ],
+        "state": "playing",
+        "gl": 0,
+        "maxDraws": 113,
+        "fps": 23.93,
+        "p95_ms": 162,
+        "beams": 2
+      }
+    ],
+    "errors": []
+  },
+  "localUpgrade": {
+    "site": "http://127.0.0.1:54742/",
+    "beforeState": {
+      "version": "1.6.0",
+      "controlled": true,
+      "cache": [
+        "nexus-of-torment-build-c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54"
+      ],
+      "wave": 4,
+      "score": 6277,
+      "repaired": false
+    },
+    "upgraded": {
+      "version": "1.8.0",
+      "controlled": true,
+      "cache": [
+        "nexus-of-torment-build-31efdffc238ea1816f93249cc91cdae37160e92f8354e4094242ded77f400217"
+      ],
+      "wave": 4,
+      "score": 6277,
+      "repaired": false
+    },
+    "offline": {
+      "version": "1.8.0",
+      "controlled": true,
+      "cache": [
+        "nexus-of-torment-build-31efdffc238ea1816f93249cc91cdae37160e92f8354e4094242ded77f400217"
+      ],
+      "wave": 4,
+      "score": 6277,
+      "repaired": false
+    },
+    "resumed": [
+      "ossuary",
+      "nexus",
+      3,
+      6277,
+      67,
+      811,
+      18,
+      true,
+      "grate"
+    ]
+  },
+  "portable": {
+    "sha256": "707680744f2594c77b738507b7a4aec62ada6f10d11d71909fc1e49dda70a222",
+    "tests": [
+      {
+        "w": 1280,
+        "h": 720,
+        "touch": false,
+        "decoded": 9,
+        "resumed": [
+          "ossuary",
+          "nexus",
+          3,
+          6277,
+          67,
+          811,
+          18,
+          true,
+          "grate"
+        ],
+        "errors": []
+      },
+      {
+        "w": 390,
+        "h": 844,
+        "touch": true,
+        "decoded": 9,
+        "resumed": [
+          "ossuary",
+          "nexus",
+          3,
+          6277,
+          67,
+          811,
+          18,
+          true,
+          "grate"
+        ],
+        "errors": []
+      }
+    ]
+  }
+}

@@ -337,9 +337,11 @@ try {
     }
     g.render();
     return { sector:r.litSector, wave:g.wave, alive:g.enemies.length, boss:g.enemies.find(e=>e.boss)?.type,
+      map:r.shadow.size,ready:!r.shadow.failed && r.shadow.geometry===g.arena.staticDraws,
       lamps:g.arena.lamps.length, instances:r.instanceCount, batches:r.instanceDraws, draws:r.drawCalls,
       error:r.gl.getError(), pad:typeof g.input.pad?.poll };
   });
+  verify('Carte d’ombres du secteur chargée',horde.ready&&horde.map===(renderScaleOverride!==null&&renderScaleOverride<.8?512:1024),horde);
   verify('Horde au plafond avec Archidiacre, éclairage de la Nef et instances GPU',
     horde.sector === 'nave' && horde.wave === 100 && horde.alive === 46 && horde.boss === 'archdeacon' &&
     horde.lamps === 10 && horde.instances > horde.batches && horde.batches > 0 && horde.error === 0,horde);

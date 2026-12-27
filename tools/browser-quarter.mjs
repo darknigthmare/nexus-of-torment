@@ -24,6 +24,9 @@ export async function auditQuarter(browser,verify,url,shots,observePage,renderSc
       check('compteurs indépendants 12/8/1',(await tally()).join('|')==='0 / 12|0 / 8|0 / 1');
       await cmd('#settings-button');
       await page.locator('#adaptive-resolution').check();
+      const shadows=page.locator('#gate-shadows');
+      check('ombres du portail actives par défaut',await shadows.isChecked());
+      if(mobile)await shadows.uncheck();
       await cmd('[data-close="settings-screen"]');
       check('résolution dynamique mémorisée',await page.evaluate(()=>window.nexusGame.save.data.settings.adaptiveResolution===true));
       await page.locator('#mode').selectOption('campaign');
@@ -108,6 +111,7 @@ export async function auditQuarter(browser,verify,url,shots,observePage,renderSc
       check('reprise identifiée par campagne et office',/Le Quart fantôme.*Office 8/.test(await page.locator('#continue-button').textContent()));
       await page.locator('#mode').selectOption('quarter');
       check('huit pièces au menu hors ligne',(await tally())[1]==='8 / 8');
+      check('ombres du portail relues hors ligne',await page.evaluate(()=>window.nexusGame.settings.gateShadows)===!mobile);
       check('option dynamique relue hors ligne',await page.evaluate(()=>window.nexusGame.settings.adaptiveResolution===true));
       await cmd('#continue-button');
       await controlsReady();
@@ -134,7 +138,7 @@ export async function auditQuarter(browser,verify,url,shots,observePage,renderSc
             return boxes.every((b,i)=>b.width&&b.y>=0&&b.x>=0&&b.right<=innerWidth&&b.bottom<=innerHeight&&boxes.slice(i+1).every(a=>distinct(a,b)));
           });
           check('stick, actions, interaction et viseur dégagés '+width+' × '+height,safe);
-          if(width===320)await page.screenshot({path:path.join(shots,'v1.7-portrait.png')});
+          if(width===320)await page.screenshot({path:path.join(shots,'v1.8-portrait.png')});
         }
       }
       const cdp=mobile?await context.newCDPSession(page):null;
@@ -198,7 +202,7 @@ export async function auditQuarter(browser,verify,url,shots,observePage,renderSc
             return !r.width||r.right<=boss.left||r.left>=boss.right||r.bottom<=boss.top||r.top>=boss.bottom;
           });
         }));
-        await page.screenshot({path:path.join(shots,'v1.7-'+platform+'-'+view.type+'.png')});
+        await page.screenshot({path:path.join(shots,'v1.8-'+platform+'-'+view.type+'.png')});
       }
       const result=await page.evaluate(()=>{
         const g=window.nexusGame;
@@ -222,7 +226,7 @@ export async function auditQuarter(browser,verify,url,shots,observePage,renderSc
       await page.waitForSelector('#codex-content svg');
       const journal=await page.evaluate(()=>({plates:document.querySelectorAll('#codex-content svg').length,text:document.querySelector('#codex-content').textContent.includes('Solde de tout compte'),width:document.documentElement.scrollWidth}));
       check('journal et gravures hors ligne',journal.plates===13&&journal.text&&journal.width<=viewport.width+1,journal);
-      if(!mobile)await page.screenshot({path:path.join(shots,'v1.7-journal.png')});
+      if(!mobile)await page.screenshot({path:path.join(shots,'v1.8-journal.png')});
       await context.setOffline(false);
     }finally{await context.close();}
   }

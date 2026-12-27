@@ -585,7 +585,7 @@
         });
       }
       const toggles = [
-        ['adaptive-resolution', 'adaptiveResolution'], ['volumetric-light', 'volumetricLight'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'],
+        ['adaptive-resolution', 'adaptiveResolution'], ['volumetric-light', 'volumetricLight'], ['gate-shadows', 'gateShadows'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'],
         ['gore', 'gore'], ['invert-y', 'invertY'], ['ui-contrast', 'uiContrast'],
         ['enemy-contrast', 'enemyContrast'], ['subtitles-enabled', 'subtitles'],
         ['guided-hints', 'guidedHints'], ['timed-upgrades', 'timedUpgrades']
@@ -621,7 +621,7 @@
       this.$('hud-scale').value = String(s.hudScale);
       this.$('shake-intensity').value = s.shakeIntensity;
       this.$('shake-intensity-value').textContent = `${Math.round(s.shakeIntensity * 100)}%`;
-      for (const [id, key] of [['adaptive-resolution', 'adaptiveResolution'], ['volumetric-light', 'volumetricLight'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'], ['gore', 'gore'], ['invert-y', 'invertY'], ['ui-contrast', 'uiContrast'], ['enemy-contrast', 'enemyContrast'], ['subtitles-enabled', 'subtitles'], ['guided-hints', 'guidedHints'], ['timed-upgrades', 'timedUpgrades']]) {
+      for (const [id, key] of [['adaptive-resolution', 'adaptiveResolution'], ['volumetric-light', 'volumetricLight'], ['gate-shadows', 'gateShadows'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'], ['gore', 'gore'], ['invert-y', 'invertY'], ['ui-contrast', 'uiContrast'], ['enemy-contrast', 'enemyContrast'], ['subtitles-enabled', 'subtitles'], ['guided-hints', 'guidedHints'], ['timed-upgrades', 'timedUpgrades']]) {
         this.$(id).checked = Boolean(s[key]);
       }
       this._applyAccessibilityPreferences();

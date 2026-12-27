@@ -351,9 +351,10 @@
     const baseColor = elite ? 0x704129 : config.color;
     const light=({foreman:0xfa742b,clock:0x43f4d0,archdeacon:0x84e7ee,twin:0xec69cc,confessor:0xff9f3c,hookbearer:0xff8d28,flayed:0xffb656})[config.id]||0xd31f35;
     const metal=({clock:0xe6975c,foreman:0xaf8271,bell:0xad8555,flayed:0xb99155,archdeacon:0xc79559,grinder:0x9d7763})[config.id]||0x818082;
-    return {
-      flesh:new Material({color:baseColor,emissive:elite?0x994720:config.emissive,pattern:config.pattern,metallic:.08,pulse:elite ? .5 : .15}),
-      fleshDark:new Material({color:0x512029,emissive:elite?0x8d3d18:0x220008,pattern:2,metallic:.04}),
+    // Les ailes membraneuses transmettent davantage que les muscles épais.
+    const palette = {
+      flesh:new Material({color:baseColor,emissive:elite?0x994720:config.emissive,pattern:config.pattern,metallic:.08,pulse:elite ? .5 : .15,translucency:config.id==='confessor'?0:.62}),
+      fleshDark:new Material({color:0x512029,emissive:elite?0x8d3d18:0x220008,pattern:2,metallic:.04,translucency:config.id==='cherub'?.9:.38}),
       iron:new Material({color:boss?0x39383a:0x3e3735,emissive:elite?0x9d5420:0x090507,pattern:6,metallic:.9,pulse:elite ? .35 : 0}),
       ironLight:new Material({color:metal,emissive:elite?0xb96230:0x11080b,pattern:6,metallic:.95}),
       bone:new Material({color:0xd0b8a8,emissive:0x251712,pattern:0,metallic:.1}),
@@ -361,6 +362,10 @@
       veil:new Material({color:0x5d3153,emissive:0x742658,pattern:4,metallic:0,alpha:.56,doubleSided:true,additive:true,depthWrite:false,pulse:1}),
       flash:new Material({color:0xffffff,emissive:0xffffff,pattern:0,metallic:.1,pulse:1.4})
     };
+    // La robe et le voile reprennent les teintes du corps, sans sa diffusion.
+    if(config.id==='confessor')palette.robe=palette.fleshDark.clone({translucency:0});
+    if(config.id==='twin')palette.drape=palette.flesh.clone({translucency:0});
+    return palette;
   }
 
   const contrastPalettes=new WeakMap();
@@ -377,10 +382,12 @@
     for(const [key,color] of Object.entries(colors)){
       byMaterial.set(source[key],source[key].clone({
         color,emissive:key==='ritual'?0x5c3c24:0x30444b,
-        pattern:0,metallic:.18,pulse:0,alpha:key==='veil'?.92:1,
+        pattern:0,metallic:.18,pulse:0,translucency:0,alpha:key==='veil'?.92:1,
         additive:false,depthWrite:true
       }));
     }
+    if(source.robe)byMaterial.set(source.robe,byMaterial.get(source.fleshDark));
+    if(source.drape)byMaterial.set(source.drape,byMaterial.get(source.flesh));
     const head=source.bone.clone({color:0xf1d79e,emissive:0x605135,pattern:0,metallic:.08,pulse:0,alpha:1,additive:false,depthWrite:true});
     const result={byMaterial,head,ritual:byMaterial.get(source.ritual)};
     contrastPalettes.set(source,result);
@@ -634,7 +641,7 @@
         });
         break;
       case 'confessor':
-        detail('robe',mat.fleshDark,loft=>{
+        detail('robe',mat.robe,loft=>{
           loft([[.02,.62,.47],[.16,.6,.44],[1.15,.33,.28],[1.82,.38,.34]],12);
           for(const s of sides)loft([[.03,0,0,s*.37,.42],[.65,.18,.1,s*.31,.33],[1.98,.12,.11,s*.25,.24]],5);
         });
@@ -737,7 +744,7 @@
             [-.89,0,0,s*.45,1.3],[-.73,.4,.18,s*.74,1.18],[-.49,.28,.21,0,.53],[-.38,0,0,0,.32]
           ],4),s<0?'armL':'armR',[s*.4,1.05,0],[.17,1.1,.17]);
         }
-        detail('veil',mat.flesh,loft=>{
+        detail('veil',mat.drape,loft=>{
           for(const s of sides)for(let i=0;i<3;i++){
             const x=s*(.38+i*.12);
             loft([[.3+i*.14,0,0,x*1.3,-.56],[1.36,.17,.1,x,-.38+i*.14],

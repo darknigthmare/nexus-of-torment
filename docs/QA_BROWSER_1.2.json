@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "product": "NEXUS OF TORMENT — Liturgie nerveuse",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "target": "local-build",
   "scope": "complete",
-  "executedAt": "2026-12-26T10:32:25.057Z",
-  "url": "http://127.0.0.1:53177/",
+  "executedAt": "2026-12-27T03:45:41.506Z",
+  "url": "http://127.0.0.1:55092/",
   "browser": {
     "engine": "Chromium",
     "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -44,7 +44,7 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.324742520125138,
+        "cameraYaw": -0.3852422976049099,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
@@ -429,10 +429,10 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 57,
-        "triangles": 27410,
-        "enemies": 3,
-        "queued": 8
+        "drawCalls": 58,
+        "triangles": 27662,
+        "enemies": 4,
+        "queued": 7
       }
     },
     {
@@ -450,10 +450,10 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 57,
-        "triangles": 27410,
-        "enemies": 3,
-        "queued": 8
+        "drawCalls": 58,
+        "triangles": 27662,
+        "enemies": 4,
+        "queued": 7
       }
     },
     {
@@ -464,11 +464,11 @@
       "name": "Cadence jouable à 1280x720 sur trois échantillons",
       "passed": true,
       "details": {
-        "median": 49,
+        "median": 31.3,
         "samples": [
-          49.4,
-          49,
-          42.4
+          24.4,
+          31.3,
+          40.4
         ],
         "thresholds": {
           "median": 30,
@@ -507,8 +507,8 @@
       "details": {
         "state": "playing",
         "wave": 1,
-        "distance": 0.904201729967653,
-        "forward": 0.904201729967653
+        "distance": 1.2958964333179424,
+        "forward": 1.2958964333179424
       }
     },
     {
@@ -620,6 +620,24 @@
       "passed": true
     },
     {
+      "name": "Carte d’ombres du secteur chargée",
+      "passed": true,
+      "details": {
+        "sector": "nave",
+        "wave": 100,
+        "alive": 46,
+        "boss": "archdeacon",
+        "map": 1024,
+        "ready": true,
+        "lamps": 10,
+        "instances": 288,
+        "batches": 55,
+        "draws": 140,
+        "error": 0,
+        "pad": "function"
+      }
+    },
+    {
       "name": "Horde au plafond avec Archidiacre, éclairage de la Nef et instances GPU",
       "passed": true,
       "details": {
@@ -627,10 +645,12 @@
         "wave": 100,
         "alive": 46,
         "boss": "archdeacon",
+        "map": 1024,
+        "ready": true,
         "lamps": 10,
-        "instances": 332,
-        "batches": 49,
-        "draws": 132,
+        "instances": 288,
+        "batches": 55,
+        "draws": 140,
         "error": 0,
         "pad": "function"
       }
@@ -794,10 +814,10 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 46,
-        "triangles": 18500,
-        "enemies": 0,
-        "queued": 9
+        "drawCalls": 56,
+        "triangles": 20018,
+        "enemies": 3,
+        "queued": 6
       }
     },
     {
@@ -828,10 +848,10 @@
       "name": "Service worker et cache installés",
       "passed": true,
       "details": {
-        "scope": "http://127.0.0.1:53177/",
+        "scope": "http://127.0.0.1:55092/",
         "controlled": true,
         "caches": [
-          "nexus-of-torment-build-66d55db8407e959aff45b75a40141fcece043498b2dfda03d60989b509282a85"
+          "nexus-of-torment-build-31efdffc238ea1816f93249cc91cdae37160e92f8354e4094242ded77f400217"
         ]
       }
     },
@@ -910,7 +930,7 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.33086066369308037,
+        "cameraYaw": -0.41186618790875323,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
@@ -1373,7 +1393,7 @@
       "passed": true,
       "details": {
         "before": 0,
-        "after": 2,
+        "after": 3,
         "held": true
       }
     },
@@ -1526,9 +1546,9 @@
         },
         "moved": {
           "state": "playing",
-          "z": 12.9765837069039,
-          "yaw": 0.043530821796549726,
-          "mag": 29
+          "z": 12.14719345970499,
+          "yaw": 0.5371330283018854,
+          "mag": 28
         }
       }
     },
@@ -1553,6 +1573,10 @@
     },
     {
       "name": "Quart fantôme · clavier · compteurs indépendants 12/8/1",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · clavier · ombres du portail actives par défaut",
       "passed": true
     },
     {
@@ -1622,6 +1646,10 @@
     },
     {
       "name": "Quart fantôme · clavier · huit pièces au menu hors ligne",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · clavier · ombres du portail relues hors ligne",
       "passed": true
     },
     {
@@ -1702,15 +1730,15 @@
       "name": "Quart fantôme · clavier · carnet local, jeu visible et victoire sans déclaration manuelle",
       "passed": true,
       "details": {
-        "intervals": 303,
-        "durationMs": 5668.5,
-        "meanFps": 53.45,
-        "p50Ms": 17.7,
-        "p95Ms": 27.8,
-        "maxMs": 74.2,
-        "over30FpsBudget": 9,
-        "over50Ms": 4,
-        "over100Ms": 0
+        "intervals": 310,
+        "durationMs": 12458,
+        "meanFps": 24.88,
+        "p50Ms": 18.2,
+        "p95Ms": 111.8,
+        "maxMs": 460.7,
+        "over30FpsBudget": 116,
+        "over50Ms": 75,
+        "over100Ms": 22
       }
     },
     {
@@ -1732,6 +1760,10 @@
     },
     {
       "name": "Quart fantôme · tactile · compteurs indépendants 12/8/1",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · ombres du portail actives par défaut",
       "passed": true
     },
     {
@@ -1813,6 +1845,10 @@
     },
     {
       "name": "Quart fantôme · tactile · huit pièces au menu hors ligne",
+      "passed": true
+    },
+    {
+      "name": "Quart fantôme · tactile · ombres du portail relues hors ligne",
       "passed": true
     },
     {
@@ -1966,8 +2002,8 @@
       "name": "Multi-onglets : export téléchargé contient exactement le brouillon local",
       "passed": true,
       "details": {
-        "filename": "nexus-dossier-2026-12-26.json",
-        "bytes": 3084
+        "filename": "nexus-dossier-2026-12-27.json",
+        "bytes": 3109
       }
     },
     {
@@ -2008,7 +2044,7 @@
       "name": "Version future : téléchargement de la copie originale exact octet pour octet",
       "passed": true,
       "details": {
-        "filename": "nexus-original-2026-12-26.json",
+        "filename": "nexus-original-2026-12-27.json",
         "bytes": 120
       }
     },
@@ -2022,7 +2058,7 @@
       "details": {
         "status": 200,
         "files": 36,
-        "revision": "nexus-of-torment-build-66d55db8407e959aff45b75a40141fcece043498b2dfda03d60989b509282a85"
+        "revision": "nexus-of-torment-build-31efdffc238ea1816f93249cc91cdae37160e92f8354e4094242ded77f400217"
       }
     },
     {
@@ -2108,8 +2144,8 @@
       "name": "Histoire / conflit : téléchargement exact du brouillon avant décision",
       "passed": true,
       "details": {
-        "filename": "nexus-dossier-2026-12-26.json",
-        "bytes": 5112
+        "filename": "nexus-dossier-2026-12-27.json",
+        "bytes": 5132
       }
     },
     {
@@ -2251,7 +2287,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:53177/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:55092/assets/endings.webp\")"
         ]
       }
     },
@@ -2363,7 +2399,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:53177/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:55092/assets/endings.webp\")"
         ]
       }
     },
@@ -2475,7 +2511,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:53177/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:55092/assets/endings.webp\")"
         ]
       }
     },
@@ -2587,7 +2623,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:53177/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:55092/assets/endings.webp\")"
         ]
       }
     },
@@ -2603,7 +2639,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:53177/assets/chapters.webp\")"
+          "url(\"http://127.0.0.1:55092/assets/chapters.webp\")"
         ]
       }
     },
@@ -2615,7 +2651,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:53177/assets/faces.webp\")"
+          "url(\"http://127.0.0.1:55092/assets/faces.webp\")"
         ]
       }
     },
@@ -2627,7 +2663,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:53177/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:55092/assets/evidence.webp\")"
         ]
       }
     },
@@ -2639,7 +2675,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:53177/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:55092/assets/endings.webp\")"
         ]
       }
     },
@@ -2651,7 +2687,7 @@
         "distinct": 11,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:53177/assets/bestiary.webp\")"
+          "url(\"http://127.0.0.1:55092/assets/bestiary.webp\")"
         ]
       }
     },
@@ -2667,7 +2703,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:53177/assets/weapons.webp\")"
+          "url(\"http://127.0.0.1:55092/assets/weapons.webp\")"
         ]
       }
     },
@@ -2679,7 +2715,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:53177/assets/meta.webp\")"
+          "url(\"http://127.0.0.1:55092/assets/meta.webp\")"
         ]
       }
     },
@@ -2753,7 +2789,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:53177/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:55092/assets/evidence.webp\")"
         ]
       }
     },
@@ -2867,8 +2903,8 @@
       "name": "Greffe / conflit : export téléchargé exact du brouillon conservé",
       "passed": true,
       "details": {
-        "filename": "nexus-dossier-2026-12-26.json",
-        "bytes": 4928
+        "filename": "nexus-dossier-2026-12-27.json",
+        "bytes": 4966
       }
     },
     {
@@ -2915,16 +2951,16 @@
     "arsenal": "docs/screenshots/v1.4-arsenal.png",
     "mobile-archive": "docs/screenshots/v1.4-mobile-archive.png"
   },
-  "buildRevision": "nexus-of-torment-build-66d55db8407e959aff45b75a40141fcece043498b2dfda03d60989b509282a85",
+  "buildRevision": "nexus-of-torment-build-31efdffc238ea1816f93249cc91cdae37160e92f8354e4094242ded77f400217",
   "performance": {
     "viewport": "1280x720",
-    "averageFps": 49,
-    "drawCalls": 57,
-    "triangles": 27410,
+    "averageFps": 31.3,
+    "drawCalls": 58,
+    "triangles": 27662,
     "samples": [
-      49.4,
-      49,
-      42.4
+      24.4,
+      31.3,
+      40.4
     ],
     "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "renderScale": 1,
@@ -2934,7 +2970,7 @@
   "expectedRecoverySignals": [
     {
       "type": "recovery-console",
-      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:53177/src/main.js:79:35)",
+      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:55092/src/main.js:79:35)",
       "expectedOffline": false,
       "expectedRecovery": true
     },
@@ -2954,7 +2990,7 @@
     }
   ],
   "summary": {
-    "passed": 248,
+    "passed": 253,
     "failed": 0
   }
 }
