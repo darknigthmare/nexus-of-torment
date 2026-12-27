@@ -4,8 +4,8 @@
   "version": "1.9.0",
   "target": "local-build",
   "scope": "complete",
-  "executedAt": "2026-12-27T05:56:54.089Z",
-  "url": "http://127.0.0.1:49744/",
+  "executedAt": "2026-12-27T06:29:30.153Z",
+  "url": "http://127.0.0.1:49459/",
   "browser": {
     "engine": "Chromium",
     "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -44,7 +44,7 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.3205580387371159,
+        "cameraYaw": -0.3149023219841457,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
@@ -429,10 +429,10 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 58,
-        "triangles": 28676,
-        "enemies": 4,
-        "queued": 7
+        "drawCalls": 57,
+        "triangles": 27410,
+        "enemies": 3,
+        "queued": 8
       }
     },
     {
@@ -450,10 +450,10 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 58,
-        "triangles": 28676,
-        "enemies": 4,
-        "queued": 7
+        "drawCalls": 57,
+        "triangles": 27410,
+        "enemies": 3,
+        "queued": 8
       }
     },
     {
@@ -464,11 +464,11 @@
       "name": "Cadence jouable à 1280x720 sur trois échantillons",
       "passed": true,
       "details": {
-        "median": 57.1,
+        "median": 34,
         "samples": [
-          58,
-          57.1,
-          55.3
+          42.6,
+          34,
+          26.8
         ],
         "thresholds": {
           "median": 30,
@@ -507,8 +507,8 @@
       "details": {
         "state": "playing",
         "wave": 1,
-        "distance": 0.5314481633340975,
-        "forward": 0.5314481633340975
+        "distance": 1.2208438086189197,
+        "forward": 1.2208438086189197
       }
     },
     {
@@ -630,9 +630,9 @@
         "map": 1024,
         "ready": true,
         "lamps": 10,
-        "instances": 329,
-        "batches": 49,
-        "draws": 133,
+        "instances": 309,
+        "batches": 52,
+        "draws": 135,
         "error": 0,
         "pad": "function"
       }
@@ -648,9 +648,9 @@
         "map": 1024,
         "ready": true,
         "lamps": 10,
-        "instances": 329,
-        "batches": 49,
-        "draws": 133,
+        "instances": 309,
+        "batches": 52,
+        "draws": 135,
         "error": 0,
         "pad": "function"
       }
@@ -848,10 +848,10 @@
       "name": "Service worker et cache installés",
       "passed": true,
       "details": {
-        "scope": "http://127.0.0.1:49744/",
+        "scope": "http://127.0.0.1:49459/",
         "controlled": true,
         "caches": [
-          "nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb"
+          "nexus-of-torment-build-bd937d8daec245fa0b77bcc5565a0bab96c0084f465fd64ea2ebc9c61fdbdec8"
         ]
       }
     },
@@ -935,7 +935,7 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.3609554592625107,
+        "cameraYaw": -0.3270190900264428,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
@@ -1377,8 +1377,8 @@
         "renderScale": 1,
         "buffer": "683x1477",
         "fallbackHidden": true,
-        "drawCalls": 58,
-        "triangles": 23666,
+        "drawCalls": 50,
+        "triangles": 22652,
         "enemies": 1,
         "queued": 11
       }
@@ -1551,8 +1551,8 @@
         },
         "moved": {
           "state": "playing",
-          "z": 12.978761300201056,
-          "yaw": 0.041304813863771675,
+          "z": 12.978997676434036,
+          "yaw": 0.0410574796490185,
           "mag": 29
         }
       }
@@ -1735,15 +1735,15 @@
       "name": "Quart fantôme · clavier · carnet local, jeu visible et victoire sans déclaration manuelle",
       "passed": true,
       "details": {
-        "intervals": 299,
-        "durationMs": 7452.2,
-        "meanFps": 40.12,
-        "p50Ms": 16.7,
-        "p95Ms": 50.2,
-        "maxMs": 183.4,
-        "over30FpsBudget": 50,
-        "over50Ms": 20,
-        "over100Ms": 6
+        "intervals": 246,
+        "durationMs": 9069.1,
+        "meanFps": 27.13,
+        "p50Ms": 33.3,
+        "p95Ms": 100,
+        "maxMs": 150,
+        "over30FpsBudget": 102,
+        "over50Ms": 37,
+        "over100Ms": 10
       }
     },
     {
@@ -2094,7 +2094,8 @@
     },
     {
       "name": "Atelier · tactile · choix accessibles à 320 pixels",
-      "passed": true
+      "passed": true,
+      "details": []
     },
     {
       "name": "Atelier · tactile · trois variantes choisies",
@@ -2309,7 +2310,7 @@
       "details": {
         "status": 200,
         "files": 37,
-        "revision": "nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb"
+        "revision": "nexus-of-torment-build-bd937d8daec245fa0b77bcc5565a0bab96c0084f465fd64ea2ebc9c61fdbdec8"
       }
     },
     {
@@ -2396,7 +2397,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-27.json",
-        "bytes": 5234
+        "bytes": 5196
       }
     },
     {
@@ -2538,7 +2539,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/endings.webp\")"
         ]
       }
     },
@@ -2650,7 +2651,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/endings.webp\")"
         ]
       }
     },
@@ -2762,7 +2763,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/endings.webp\")"
         ]
       }
     },
@@ -2874,7 +2875,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/endings.webp\")"
         ]
       }
     },
@@ -2890,7 +2891,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/chapters.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/chapters.webp\")"
         ]
       }
     },
@@ -2902,7 +2903,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/faces.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/faces.webp\")"
         ]
       }
     },
@@ -2914,7 +2915,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/evidence.webp\")"
         ]
       }
     },
@@ -2926,7 +2927,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/endings.webp\")"
         ]
       }
     },
@@ -2938,7 +2939,7 @@
         "distinct": 11,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/bestiary.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/bestiary.webp\")"
         ]
       }
     },
@@ -2954,7 +2955,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/weapons.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/weapons.webp\")"
         ]
       }
     },
@@ -2966,7 +2967,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/variants.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/variants.webp\")"
         ]
       }
     },
@@ -2978,7 +2979,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/meta.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/meta.webp\")"
         ]
       }
     },
@@ -3052,7 +3053,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:49744/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:49459/assets/evidence.webp\")"
         ]
       }
     },
@@ -3167,7 +3168,7 @@
       "passed": true,
       "details": {
         "filename": "nexus-dossier-2026-12-27.json",
-        "bytes": 5054
+        "bytes": 5055
       }
     },
     {
@@ -3214,16 +3215,16 @@
     "arsenal": "docs/screenshots/v1.4-arsenal.png",
     "mobile-archive": "docs/screenshots/v1.4-mobile-archive.png"
   },
-  "buildRevision": "nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb",
+  "buildRevision": "nexus-of-torment-build-bd937d8daec245fa0b77bcc5565a0bab96c0084f465fd64ea2ebc9c61fdbdec8",
   "performance": {
     "viewport": "1280x720",
-    "averageFps": 57.1,
-    "drawCalls": 58,
-    "triangles": 28676,
+    "averageFps": 34,
+    "drawCalls": 57,
+    "triangles": 27410,
     "samples": [
-      58,
-      57.1,
-      55.3
+      42.6,
+      34,
+      26.8
     ],
     "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "renderScale": 1,
@@ -3233,7 +3234,7 @@
   "expectedRecoverySignals": [
     {
       "type": "recovery-console",
-      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:49744/src/main.js:79:35)",
+      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:49459/src/main.js:79:35)",
       "expectedOffline": false,
       "expectedRecovery": true
     },

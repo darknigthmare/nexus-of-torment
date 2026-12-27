@@ -4,7 +4,7 @@
 
 ## Version vérifiée localement
 
-La commande `npm run qa:release` a validé 38 fichiers pour 6 186 850 octets. La révision du build est `nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb`. Le nom du [rapport Chrome](QA_BROWSER_1.2.json) est historique. Les [mesures de fidélité, du mixage et des reprises](QA_1.9.json) complètent les parcours du navigateur.
+La suite de livraison a validé 38 fichiers pour 6 187 445 octets. Les étapes Chrome et audit final ont été relancées après une mesure de cadence sous le seuil. La révision du build est `nexus-of-torment-build-bd937d8daec245fa0b77bcc5565a0bab96c0084f465fd64ea2ebc9c61fdbdec8`. Le nom du [rapport Chrome](QA_BROWSER_1.2.json) est historique. Les [mesures de fidélité, du mixage et des reprises](QA_1.9.json) complètent les parcours du navigateur.
 
 | Contrôle | Constat |
 |---|---|
@@ -16,7 +16,11 @@ La commande `npm run qa:release` a validé 38 fichiers pour 6 186 850 octets. La
 | Chrome | 281 sur 281, dont 70 sur le Quart et 27 sur l’atelier. Aucune erreur inattendue |
 | Audit final | 158 contrôles sur 158. `npm audit` ne signalait aucune vulnérabilité connue |
 
-Sur trois échantillons de 60 images à 1280 × 720, la cadence du combat initial atteint 58, 57,1 et 55,3 images/s. La médiane vaut 57,1. Cette mesure est spécifique au matériel et à cette scène.
+Sur trois échantillons de 60 images à 1280 × 720, la cadence du combat initial atteint 42,6, 34 et 26,8 images/s. La médiane vaut 34. Une première mesure de ce build a donné 34, 29,2 et 21,8 images/s et a échoué. Les mêmes seuils de 30 en médiane et 24 au minimum ont été conservés. Le résultat varie sur cette machine. Il ne garantit pas une cadence stable sur une partie entière.
+
+Le premier passage Linux sur `676289b` a détecté un débordement à 320 pixels. Le titre du Codex débordait aussi localement avec Verdana. La nouvelle disposition a été contrôlée avec trois polices et des commandes d’au moins 44 pixels. Les 27 contrôles d’atelier passent également sur Edge 159 et sur Chrome en rendu logiciel à 70 % sous Windows.
+
+Un contrôle complémentaire de la simulation de `676289b` a croisé les huit équipements avec les quatre difficultés, les quatre branches des Voix et le Quart. Les 160 parcours assistés ont terminé 1 664 offices avec 1 504 reprises conformes. Les achats sont financés pour le test et les ennemis sont éliminés par dégâts de scénario. Les reprises comparent notamment les emplacements, les armes achetées, le chargeur et la réserve de chacune. Le correctif du Codex n’a pas modifié le code de simulation.
 
 [Arsenal](screenshots/v1.9-arsenal.png) · [Portrait](screenshots/v1.9-portrait.png) · [Scie](screenshots/v1.9-saw.png) · [Confinement](screenshots/v1.9-capsule.png) · [Écho](screenshots/v1.9-echo.png) · [Paysage tactile](screenshots/v1.9-tactile.png)
 
@@ -26,7 +30,7 @@ Sur trois échantillons de 60 images à 1280 × 720, la cadence du combat initia
 - **Son.** Le banc Web Audio dans Chrome couvre 17 mesures dont la stéréo, le gain et le silence. Le niveau de crête du tir de confinement passe de 0,15361 à 0,07682 entre 70 et 35 %. Le mélange simultané testé atteint 0,311. La séquence assistée avec cibles préparées produit les 15 tirs et les 7 signaux attendus.
 - **Atelier et reprise.** La sélection, le lancement, la sélection directe ou le cycle, le tir et la reprise utilisent les commandes du navigateur. Les deux achats sont préparés à l’office 5 avec 1 180 unités d’Essence. La simulation avance à pas fixe pour comparer les jauges. Les chargeurs contiennent 28, 3 et 7 munitions après la reprise, malgré le changement de l’emplacement 2 au menu. La page provient du service worker et son accès direct au réseau échoue.
 - **Migration locale.** Le profil de test commence avec le build 1.6.0 issu de `6080422e`. Après installation et fermeture du client, les 37 URL du cache 1.9 correspondent à l’inventaire. La licence et le worker sont hors précache et la racine est également conservée. Le dossier est repris hors connexion dans l’Ossuaire, difficulté Nexus, avant l’office 4. Le score de 6 277, la santé de 67, les 811 unités d’Essence et les 18 éliminations sont conservés sans réparation.
-- **HTML autonome.** Le fichier de 7 986 578 octets démarre sans réseau. Les sept secteurs chargent leurs matériaux. Les deux formats de reprise contrôlés sont 1280 × 720 et 390 × 844.
+- **HTML autonome.** Le fichier de 7 987 173 octets démarre sans réseau. Les sept secteurs chargent leurs matériaux. Les deux formats de reprise contrôlés sont 1280 × 720 et 390 × 844.
 
 Le matériel tactile et la manette sont émulés. Les scénarios assistés couvrent notamment mort, reprise, boss, victoire et prolongation sans fin. Une session longue sur téléphone, un essai à la manette physique, l’écoute au casque et les parcours sans aide de nouveaux joueurs restent à mesurer. La simulation économique de 640 scénarios conserve le paquetage standard pour comparer les versions. Elle ne classe pas les huit équipements en combat humain.
 

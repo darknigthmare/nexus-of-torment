@@ -35,7 +35,10 @@ export async function auditWorkshop(browser,verify,url,shots,observePage,renderS
       check('neuf armes sans débordement',await layout());
       if(mobile){
         await page.setViewportSize({width:320,height:568});
-        check('choix accessibles à 320 pixels',await layout());
+        await page.waitForFunction(()=>innerWidth===320);
+        const overflow=await page.locator('.kit-card,.codex-shell,.kit-card h3,.modal-header h2').evaluateAll(nodes=>
+          nodes.filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>[e.tagName,e.className,e.scrollWidth,e.clientWidth]));
+        check('choix accessibles à 320 pixels',await layout()&&!overflow.length,overflow);
         await page.setViewportSize(viewport);
       }
       for(const id of ['saw','capsule','echo'])await choose(id);

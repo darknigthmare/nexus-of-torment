@@ -888,10 +888,20 @@ body.touch-mode.game-active .hud-top-right { top:calc(125px + var(--safe-top)); 
 .kit-intro { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 20px; font-size:13px; color:#dbcbc2; margin-bottom:18px; }
 .kit-intro strong,.kit-fixed { color:#ffcd9d; text-transform:uppercase; font-weight:800; letter-spacing:.12em; font-size:12px; }
 .kit-pairs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
-.kit-pair { display:grid; grid-template-rows:auto 1fr 1fr; gap:9px; }
+.kit-pair { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr 1fr; gap:9px; }
 .kit-index { color:#ddab88; font:700 12px ui-monospace,monospace; letter-spacing:.1em; }
 .kit-card { display:flex; flex-direction:column; border-top-color:#86695c; min-width:0; }
 .kit-card h3 { margin:8px 0 6px; font-size:12px; line-height:1.35; }
+.kit-card :is(h3,p,footer,.kit-stats),.codex-shell .modal-header h2 { min-width:0; overflow-wrap:anywhere; }
+.codex-shell .modal-header > div { min-width:0; }
+.codex-shell .close-button { flex:0 0 44px; height:44px; }
+@media(max-width:365px) {
+  #codex-screen { padding-inline:8px; }
+  #codex-screen .codex-shell { width:100%; padding:12px; }
+  .kit-pairs .kit-pair .kit-card { grid-template-columns:minmax(0,1fr) 32%; }
+  .kit-pairs .kit-pair .kit-card .art { grid-column:2; grid-row:1 / 3; }
+  .kit-pairs .kit-pair .kit-card h3 { letter-spacing:.03em; }
+}
 .kit-card p { margin:6px 0; line-height:1.35; }
 .kit-card footer { margin-top:auto; padding-top:4px; }
 .kit-card .art { width:100%; max-width:192px; margin:auto auto 0; }

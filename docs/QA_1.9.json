@@ -1,6 +1,6 @@
 {
   "version": "1.9.0",
-  "revision": "nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb",
+  "revision": "nexus-of-torment-build-bd937d8daec245fa0b77bcc5565a0bab96c0084f465fd64ea2ebc9c61fdbdec8",
   "chrome": "159.0.8154.113",
   "automated": true,
   "sourceComparison": {
@@ -979,8 +979,8 @@
     "errors": []
   },
   "portable": {
-    "bytes": 7986578,
-    "sha256": "91f94f6c8f8ca6266ab2357feb63d4aea909938d71c0d38d5919053ca2e1434f",
+    "bytes": 7987173,
+    "sha256": "d921e45b7e47661a250e38f7b6f613ed27932c89ea92264b34d13b706409b539",
     "tests": [
       {
         "w": 1280,
@@ -1074,7 +1074,7 @@
       "version": "1.9.0",
       "controlled": true,
       "cache": [
-        "nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb"
+        "nexus-of-torment-build-bd937d8daec245fa0b77bcc5565a0bab96c0084f465fd64ea2ebc9c61fdbdec8"
       ],
       "wave": 4,
       "score": 6277,
@@ -1084,7 +1084,7 @@
       "version": "1.9.0",
       "controlled": true,
       "cache": [
-        "nexus-of-torment-build-fd3ecd05178a6c9e7c5be6385d64528c21dc2bfc03e134d322903232c1267cbb"
+        "nexus-of-torment-build-bd937d8daec245fa0b77bcc5565a0bab96c0084f465fd64ea2ebc9c61fdbdec8"
       ],
       "wave": 4,
       "score": 6277,
@@ -1101,5 +1101,50 @@
       true,
       "grate"
     ]
+  },
+  "otherRuns": [
+    {
+      "name": "Cadence jouable à 1280x720 sur trois échantillons",
+      "passed": false,
+      "details": {
+        "median": 29.2,
+        "samples": [
+          34,
+          29.2,
+          21.8
+        ],
+        "thresholds": {
+          "median": 30,
+          "minimum": 24
+        }
+      }
+    }
+  ],
+  "branchedCampaigns": {
+    "commit": "676289b8fa7f2c6fe64898b7f6556d137b858a01",
+    "assisted": true,
+    "essenceProvided": true,
+    "passed": 160,
+    "failed": 0,
+    "offices": 1664,
+    "restores": 1504
+  },
+  "narrowScreen": {
+    "viewport": "320x568",
+    "initial": {
+      "font": "Verdana",
+      "header": {
+        "scrollWidth": 243,
+        "clientWidth": 216
+      }
+    },
+    "fixed": {
+      "noOverflow": [
+        "system-ui",
+        "Verdana",
+        "monospace"
+      ],
+      "minHeight": 44
+    }
   }
 }
