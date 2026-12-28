@@ -1,6 +1,6 @@
 # NEXUS OF TORMENT
 
-**Survival-horror d’action 3D — édition autonome 1.9.1 « Liturgie nerveuse »**
+**Survival-horror d’action 3D — édition autonome 2.0.0 « Liturgie nerveuse »**
 
 *Nexus of Torment* est un survival-horror d’action original jouable en solo au clavier et à la souris, à la manette ou au tactile. Le projet embarque son moteur WebGL 2, ses modèles 3D procéduraux, ses shaders, son audio synthétisé, son interface, sa progression roguelite et sa sauvegarde locale. La PWA installable reste jouable hors ligne après sa première mise en cache ; aucune API ni ressource distante n’est nécessaire pendant la partie.
 
@@ -10,7 +10,7 @@
 
 ## Lancer le jeu
 
-Pour obtenir un **fichier HTML autonome**, lancer `npm ci`, puis `npm run build` et `npm run portable` avec Chrome installé. Ouvrir `.qa/portable/Nexus-of-Torment-1.9.1.html`. Il embarque les images et les textures de combat, même sans connexion.
+Pour obtenir un **fichier HTML autonome**, lancer `npm ci`, puis `npm run build` et `npm run portable` avec Chrome installé. Ouvrir `.qa/portable/Nexus-of-Torment-2.0.0.html`. Il embarque les images et les textures de combat, même sans connexion.
 
 L’ouverture directe du dossier brut via `index.html` conserve le rendu procédural avec des matières neutres lorsque le navigateur interdit les images locales dans WebGL. Lancer le serveur local pour la PWA. La sauvegarde dépend de l’origine et du navigateur. Pour changer de support, exporter le dossier depuis les réglages et l’importer dans la destination.
 
@@ -75,6 +75,31 @@ Le **Briefing** du menu, aussi accessible depuis la pause, explique objectifs, �
 
 Relâcher les commandes au branchement. Une première pression active la navigation. Croix ou stick gauche pour le focus, A pour valider, B pour revenir et stick droit pour faire défiler. En combat, utiliser les deux sticks, LT pour viser, RT pour tirer, L3 pour sprinter, R3 pour frapper, A pour sauter, B pour interagir, X pour recharger et Y pour changer d’arme. LB active la doctrine et RB lance une grenade. Gauche et droite parcourent les armes, haut lance l’office pendant la préparation. Menu suspend la partie.
 
+## Corps et machines · 2.0.0
+
+Dans le **Codex**, ouvrir le Bestiaire ou l’Arsenal, puis **Examiner en 3D**. Les boss et les armes sont visibles dès le départ. Une première élimination débloque l’observation des autres castes. Tourner avec les flèches ou par glissement, agrandir avec la molette, les touches + et − ou deux doigts. La touche Début recentre la vue. La barre de lecture permet de décomposer une frappe ou un rechargement. On peut revenir au dossier sans quitter la pause.
+
+![Le Gardien, vu dans le Codex 3D](docs/screenshots/v2.0-gardien.png)
+
+- **Treize castes.** Masques, mâchoires, doigts, appuis et équipements ont des volumes articulés. Les traces de tir suivent la pièce touchée. La pente infléchit la marche et la chute.
+- **Huit surfaces.** Le cuir et le lin rejoignent les six matières de combat. Chaque surface possède une seconde image de relief, rugosité et occlusion. La lampe projette les silhouettes proches et le sol mouillé reflète le portail.
+- **Neuf armes.** La main avant suit le mécanisme pendant le rechargement. Le lanceur de confinement et la Scie de dépose conservent leurs voyants. Les armureries exposent l’arme du paquetage retenu.
+- **Sept secteurs.** Chercher les conducteurs en cuivre des grilles de choc et les doubles bobines des archives parmi les débris. L’éclairage des bornes s’éteint pendant la recharge.
+- **Réglages.** Le profil de rendu et la résolution dynamique réduisent le coût des ombres, du relief et des corps. La réduction des mouvements retire les chutes. Désactiver les effets sanglants masque également les traces sur les créatures.
+
+Les [tableaux de progression](docs/PROGRESSION.md) donnent les quantités présentes et la taille réelle des modèles. Les [contrôles techniques](docs/TECHNICAL.md) décrivent les budgets de rendu et la reproduction des captures.
+
+### Du masque à la silhouette
+
+Les deux versions tournent dans le même studio WebGL. Chaque colonne utilise ses propres modèles, ses matières et son éclairage. Sélectionner une capture pour voir les détails en taille réelle.
+
+| 1.9.1 | 2.0.0 |
+|---|---|
+| [![Visage de l’Archidiacre en 1.9.1](docs/screenshots/v1.9.1-visage.webp)](docs/screenshots/v1.9.1-visage.webp) | [![Visage de l’Archidiacre avec paupières, iris et inserts de cuivre](docs/screenshots/v2.0.0-visage.webp)](docs/screenshots/v2.0.0-visage.webp) |
+| [![Silhouette du Porte-Crochet en 1.9.1](docs/screenshots/v1.9.1-crochet.webp)](docs/screenshots/v1.9.1-crochet.webp) | [![Porte-Crochet avec palan articulé, cuir et harnais](docs/screenshots/v2.0.0-crochet.webp)](docs/screenshots/v2.0.0-crochet.webp) |
+
+En gros plan, l’Archidiacre passe de 9 898 à 55 986 triangles et le Porte-Crochet de 7 358 à 47 592. Le moteur réserve ce niveau de détail aux créatures proches. [Voir les mesures des treize castes et le coût de la horde](docs/QA_2.0.json).
+
 ## Matières · 1.9.1
 
 Le Sanctuaire est dallé de plaques oxydées. Les agrafes de la Nef maintiennent les pierres fendues et les grilles de l’Ossuaire laissent deviner les évacuations. Sur les créatures, les fibres musculaires suivent les mouvements des membres. Le masque en os garde sa surface mate. L’acier des neuf armes laisse apparaître les traces d’usinage. Le mode de contraste renforcé conserve les silhouettes unies.
@@ -85,7 +110,7 @@ Dans **Arsenal**, comparez les paires 2, 3 et 4. La scie remplace le fusil à po
 
 La scie arrache un plastron en quatre contacts. Le confinement freine un groupe au sol ou contre un mur. La lunette récompense un deuxième tir dans le même axe. Chaque outil dispose d’un modèle 3D articulé, d’une vue d’atelier, d’effets en combat et d’un indicateur lisible son coupé. Les déclenchements sonores passent par le mixeur du jeu.
 
-## Contenu de la version 1.9.1
+## Contenu de la version 2.0.0
 
 - **3 doctrines jouables** : Rempart, Exécuteur et Occultiste.
 - **4 modes** dont deux campagnes indépendantes, une intervention sectorielle en dix vagues et la survie sans fin.
@@ -154,7 +179,7 @@ Cette édition retravaille les trois arènes, les onze silhouettes ennemies et l
 
 Le dossier s’étoffe au fil des descentes. Ouvrez **Codex & greffes → Accomplissements** pour suivre les offices, les archives, les issues, les castes, les doctrines et le mode Sans fin. Chaque objectif indique son propre avancement. Une mort conserve les preuves découvertes.
 
-Le bestiaire, les armes, les greffes et le journal utilisent 65 illustrations sur neuf planches. Les sept secteurs, les créatures et les armes utilisent six textures de combat. [Voir les illustrations et les textes de génération](docs/ASSET_PROVENANCE.md).
+Le bestiaire, les armes, les greffes et le journal utilisent 65 illustrations sur neuf planches. Les sept secteurs, les créatures et les armes emploient désormais huit textures de couleur et huit cartes de relief. [Voir les illustrations et les textes de génération](docs/ASSET_PROVENANCE.md).
 
 Le [relevé de progression](docs/PROGRESSION.md) compare la campagne jouable avec les objectifs de la [bible](docs/BIBLE_DU_JEU.md). **Le Quart fantôme** est jouable depuis la version 1.6. Exécuter `npm run progress` pour actualiser les compteurs après modification du contenu. `npm test` détecte un relevé périmé.
 
@@ -190,7 +215,7 @@ Le contraste ennemi agit sur les matériaux et distingue les têtes ; les flashs
 
 Chaque secteur possède trois lumières d’ambiance, dans le budget total existant de quatre sources. Le slam du Gardien annonce sa zone réelle avant impact. Les silhouettes gardent leurs proportions au fil des dessins, les têtes suivent les pièces visibles, les ralentissements expirent proprement et la mêlée ennemie respecte les couvertures.
 
-L’affiche du menu est une illustration originale. En jeu, les modèles 3D procéduraux reçoivent les matières de l’édition 1.9.1.
+L’affiche du menu est une illustration originale. En jeu, les modèles 3D procéduraux partagent les mêmes maillages et matériaux que les études du Codex.
 
 ### PWA autonome
 
@@ -260,6 +285,13 @@ Nexus-of-Torment/
 │   │   └── audio.js           Synthèse Web Audio
 │   └── game/
 │       ├── data.js            Arsenal, classes, castes, vagues et greffes
+│       ├── patina.js          Occlusion calculée sur les pièces assemblées
+│       ├── sculpt.js          Surfaces, couleurs et maillages simplifiés
+│       ├── anatomy.js         Modèles des 13 castes et traces d’impact
+│       ├── fall.js            Corps articulés et contacts avec le décor
+│       ├── ruins.js           Débris fixes et zones humides
+│       ├── armory.js          Armes, gants, vitrines et objets
+│       ├── showcase.js        Examen 3D du bestiaire et de l’arsenal
 │       ├── arena.js           Secteurs, collisions, stations et dangers
 │       ├── entities.js        Joueur, IA, boss, projectiles et pickups
 │       ├── weapons.js         Gunplay, mêlée et modèles de vue FPS
@@ -308,7 +340,7 @@ L’installation PWA nécessite HTTPS ou le serveur local ; l’ouverture direct
 
 ## Périmètre
 
-Cette édition est un **survival-horror WebGL 2 autonome** pour navigateur desktop et mobile. Elle comprend trois secteurs, une campagne complète et un mode infini. Le multijoueur réseau, la sauvegarde cloud, le matchmaking, un backend et une boutique en ligne restent hors de cette build.
+Cette édition est un **survival-horror WebGL 2 autonome** pour navigateur desktop et mobile. Elle comprend sept secteurs, deux campagnes, le mode Intervention et un mode infini. Le multijoueur réseau, la sauvegarde cloud, le matchmaking, un backend et une boutique en ligne restent hors de cette build.
 
 ## Identité et droits
 

@@ -23,7 +23,10 @@ for (const [,file] of css.matchAll(/url\('(assets\/[\w.-]+)'\)/g)) {
 }
 html = html.replace('<link rel="stylesheet" href="styles.css">',()=>'<style>'+css+'</style>');
 const textures = {};
-for (const name of ['iron','sutures','grate','receiver','membrane','ivory']) textures[name]=await data('assets/'+name+'.webp');
+for (const name of ['iron','sutures','grate','receiver','membrane','ivory','hide','weave']){
+  textures[name]=await data('assets/'+name+'.webp');
+  textures[name+'-relief']=await data('assets/'+name+'-relief.png');
+}
 for (const [tag,file] of html.matchAll(/<script src="(src\/[\w./-]+\.js)"><\/script>/g)) {
   const js = await read(file);
   assert.doesNotMatch(js,/<\/script/i);
@@ -70,7 +73,7 @@ try {
       await page.evaluate(id=>window.nexusGame.arena.setSector(id),sector);
       if (packed) await page.waitForFunction(name=>{
         const r=window.nexusGame.renderer;
-        return r.sectorSurface===name && r.ironReady && r.receiverReady && r.membraneReady && r.ivoryReady;
+        return r.sectorSurface===name && r.ironReady && r.receiverReady && r.membraneReady && r.ivoryReady && r.reliefReady;
       },surface);
       assert.equal(await page.evaluate(()=>{
         const g=window.nexusGame;
@@ -80,6 +83,6 @@ try {
     assert.deepEqual(errors,[]);
     assert.deepEqual(requests,[]);
     await page.close();
-    console.log('OK  Lancement hors ligne dans Chrome · '+(packed?'HTML autonome et six matières':'index local et matières de secours'));
+    console.log('OK  Lancement hors ligne dans Chrome · '+(packed?'HTML autonome et huit matières et leurs cartes de relief':'index local et matières de secours'));
   }
 } finally { await browser.close(); }

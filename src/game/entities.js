@@ -339,7 +339,7 @@
 
   function part(mesh, material, position, rotation, scale, tag = '', phase = 0) {
     return {
-      mesh, material,
+      mesh, material, detail:undefined,
       basePosition:new Vec3(...position), position:new Vec3(...position),
       baseRotation:new Vec3(...rotation), rotation:new Vec3(...rotation),
       baseScale:new Vec3(...scale), scale:new Vec3(...scale), tag, phase,
@@ -359,7 +359,7 @@
       ironLight:new Material({color:metal,emissive:elite?0xb96230:0x11080b,pattern:6,metallic:.95}),
       bone:new Material({color:0xd0b8a8,emissive:0x251712,pattern:9,metallic:.1}),
       ritual:new Material({color:elite?0x753813:0x5c1019,emissive:elite?0xf2943e:light,pattern:3,metallic:.4,pulse:1}),
-      veil:new Material({color:0x5d3153,emissive:0x742658,pattern:4,metallic:0,alpha:.56,doubleSided:true,additive:true,depthWrite:false,pulse:1}),
+      veil:new Material({color:0x4d162d,emissive:0x83234b,pattern:4,metallic:0,alpha:.24,doubleSided:true,additive:true,depthWrite:false,pulse:.68}),
       flash:new Material({color:0xffffff,emissive:0xffffff,pattern:0,metallic:.1,pulse:1.4})
     };
     // La robe et le voile reprennent les teintes du corps, sans sa diffusion.
@@ -408,8 +408,9 @@
   // coutures reçoivent le même poids, même si leurs normales ou UV diffèrent.
   function skinProfile(id) {
     const {smoothstep}=M;
+    if(id.startsWith('confessor-sleeve'))return ['spine',(_,y)=>smoothstep(.15,.43,y)];
     if(id.startsWith('forearm-'))return ['spine',(_,y)=>smoothstep(.20,.53,y)];
-    if(id==='greave')return ['pelvis',(_,y)=>smoothstep(.18,.50,y)];
+    if(id==='greave')return ['knee',(_,y)=>smoothstep(.089,-.09,y)];
     if(id==='thorax')return ['pelvis',(_,y)=>smoothstep(.07,-.45,y)];
     if(id==='confessor-robe'||id==='twin-veil')return ['pelvis',(_,y)=>smoothstep(1.7,.3,y)];
     if(id==='archdeacon-cope')return ['pelvis',(_,y)=>smoothstep(1.1,-.8,y)];
@@ -584,9 +585,9 @@
     }
     switch(type){
       case 'sutured':
-        chest([0,1.05,0],[.83,1.08,.54],mat.flesh);
-        face([0,1.83,0],[.62,.7,.58],mat.bone,stitches);
-        limbs([.48,1.07,.29,.96],[.2,.42,.31,.84],mat.fleshDark);
+        chest([0,1.154,0],[.701,.906,.481],mat.flesh);
+        face([0,1.793,.046],[.345,.387,.375],mat.bone,stitches);
+        limbs([.385,1.048,.233,.927],[.161,.53,.252,1.06],mat.fleshDark);
         detail('straps',mat.ironLight,(loft,wire)=>{
           for(const s of sides){
             wire([[s*.26,.78,.08],[s*.29,1.22,.25],[s*.31,1.5,.15],[s*.28,1.51,-.14],[s*.24,.86,-.16]],.045);
@@ -598,9 +599,9 @@
         detail('throat',mat.ritual,(loft,wire)=>wire([[0,.95,.18],[0,1.2,.3],[0,1.46,.17]],.028));
         break;
       case 'hookbearer':
-        chest([0,1.28,0],[.85,1.55,.65],mat.fleshDark);
-        face([0,2.18,0],[.55,.65,.52],mat.ironLight,grille,eyes);
-        limbs([.56,1.26,.24,1.42],[.21,.45,.27,.9],mat.flesh);
+        chest([0,1.407,0],[.843,1.227,.65],mat.fleshDark);
+        face([0,2.163,.041],[.407,.473,.454],mat.ironLight,grille,eyes);
+        limbs([.489,1.297,.257,1.279],[.184,.611,.262,1.222],mat.flesh);
         detail('hook',mat.ironLight,(loft,wire)=>{
           wire([[-.33,1.68,-.1],[-.6,2.56,-.1],[-1.17,2.87,.12],[-1.24,2.53,.1]],.082);
           wire([[-1.24,2.55,.1,.049],[-1.32,2.32,.09,.08],[-1.28,2.1,.08,.102],
@@ -612,6 +613,7 @@
           }
         });
         detail('chain',mat.iron,(loft,wire,ring)=>{
+          wire([[.461,.805,.122],[.58,.619,.14]],.034);
           for(let i=0;i<5;i++)ring(.58,.62-i*.1,.14,.065,.09,.018,8);
           wire([[.58,.22,.14],[.7,.09,.23],[.83,.16,.28],[.85,.36,.3,0]],.064);
         });
@@ -649,6 +651,12 @@
         face([0,2.28,0],[.5,.6,.46],mat.fleshDark,
           (loft,wire)=>wire([[-.42,.06,.3],[0,.08,.47],[.42,.06,.3]],.08),
           (loft,wire)=>wire([[-.28,.075,.49,0],[0,.082,.55,.055],[.28,.075,.49,0]]));
+        for(const s of sides){
+          detail('sleeve'+s,mat.robe,loft=>{
+            loft([[-.633,0,0,0,.54],[-.467,.237,.193,s*.098,.551],[-.314,.434,.475,s*.092,.257],
+              [-.08,.46,.39,s*.063,.132],[.16,.452,.417],[.327,.412,.434],[.479,0]],7);
+          },s===1?'armR':'armL',[s*.516,1.332,0],[.419,1.24,.419]);
+        }
         detail('mitre',mat.flesh,loft=>loft([[1.97,.34,.3],[2.21,.28,.24],[2.4,.25,.23],[3.1,0]],7));
         detail('oblation',mat.bone,(loft,wire)=>{
           for(const s of sides){
@@ -662,7 +670,7 @@
 
       case 'grinder':
         chest([0,1.45,0],[1.65,1.65,1.2],mat.fleshDark);
-        limbs([.99,1.35,.67,1.65],[.42,.5,.56,1],mat.flesh);
+        limbs([.99,1.35,.67,1.65],[.391,.627,.53,1.254],mat.flesh);
         face([0,2.45,.05],[.72,.7,.66],mat.ironLight,grille,eyes);
         detail('saw',mat.ironLight,(loft,wire,ring)=>{
           ring(0,0,0,.49,.49,.126,24);
@@ -684,8 +692,8 @@
         break;
       case 'flayed':
         chest([0,1.25,0],[.96,1.5,.72],mat.flesh);
-        face([0,2.18,0],[.58,.64,.54],mat.bone,stitches);
-        limbs([.7,1.2,.3,1.35],[.26,.45,.34,.9],mat.fleshDark);
+        face([0,2.164,.051],[.441,.512,.493],mat.bone,stitches);
+        limbs([.659,1.239,.306,1.284],[.221,.616,.329,1.232],mat.fleshDark);
         detail('reliquary',mat.iron,(loft,wire)=>{
           loft([[.47,0,0,0,.47],[.72,.71,.18,0,.47],[1.88,.74,.18,0,.47],[1.94,0,0,0,.47]],6);
           for(const s of sides)loft([[1.5,.33,.31,.74*s],[1.8,.29,.32,.71*s],[2,0,0,.57*s]]);
@@ -733,12 +741,12 @@
         },'clapper');
         break;
       case 'twin':
-        chest([0,1.12,0],[.58,1.35,.46],mat.fleshDark);
-        face([0,1.92,0],[.48,.55,.43],mat.bone,(loft,wire)=>{
+        chest([0,1.224,0],[.632,1.12,.473],mat.fleshDark);
+        face([0,1.925,.013],[.398,.473,.393],mat.bone,(loft,wire)=>{
           wire([[0,-.46,.36,0],[0,.05,.5,.054],[0,.38,.35,.12],[0,.49,.12,0]]);
           eyes(loft,wire);
         });
-        limbs([.4,1.05,.17,1.1],[.18,.42,.21,.84],mat.flesh);
+        limbs([.4,1.05,.183,1.1],[.143,.541,.216,1.082],mat.flesh);
         for(const s of sides){
           detail('dagger'+s,mat.ritual,loft=>loft([
             [-.89,0,0,s*.45,1.3],[-.73,.4,.18,s*.74,1.18],[-.49,.28,.21,0,.53],[-.38,0,0,0,.32]
@@ -762,6 +770,9 @@
             loft([[-.18,0,0,0,.49],[.01,.094,.1,0,.51],[.23,0,0,0,.43]],5);
           });
           add(voice,i%2?mat.flesh:mat.bone,'choirHead',[Math.cos(a)*.78,Math.sin(a*2)*.35,Math.sin(a)*.78],[.42,.5,.38],a);
+          const mask=p.at(-1);
+          mask.baseRotation.y=Math.PI/2-a;
+          mask.throatRoot=mat4();mask.throatEnd=mat4();
         }
         detail('choir-nerve',mat.ironLight,(loft,wire,ring)=>{
           for(let i=0;i<10;i++){
@@ -850,7 +861,7 @@
         break;
       case 'gatekeeper':
         chest([0,2.05,0],[2.35,2.6,1.55],mat.iron);
-        limbs([1.54,1.95,.87,2.7],[.61,.62,.78,1.24],mat.ironLight);
+        limbs([1.54,1.95,.87,2.7],[.579,.811,.77,1.622],mat.ironLight);
         face([0,3.62,.08],[1.05,1.08,.92],mat.iron,(loft,wire,ring)=>{
           grille(loft,wire);
           ring(0,.1,.54,.24,.21,.062);
@@ -956,39 +967,188 @@
         const {tag,basePosition:v,baseScale:s}=p;
         if(tag==='armL'||tag==='armR') p.bone=this[tag]??=joint(this.spine,v.x,v.y+s.y*.45,v.z);
         else if(tag==='legL'||tag==='legR') p.bone=this[tag]??=joint(this.pelvis,v.x,v.y+s.y*.48,v.z);
-        else if(tag==='chain') p.bone=this.chain=joint(this.armR,.58,.62,.14);
+        else if(tag==='chain') p.bone=this.chain=joint(this.armR,.475,.774,.125);
         else if(tag==='head'||tag==='face'||tag==='mitre'||tag==='wheel'||tag==='crown') p.bone=this.neck;
         else p.bone=this.spine;
+        if(p.mesh?.name?.startsWith('forearm-')||p.mesh?.name?.startsWith('confessor-sleeve')){
+          this['elbow'+tag.at(-1)]=joint(p.bone,v.x,v.y-.012*s.y,v.z-.056*s.z);
+        }else if(p.mesh?.name==='greave'){
+          const knee=this['knee'+tag.at(-1)]=joint(p.bone,v.x,v.y+.017*s.y,v.z+.05*s.z);
+          p.ankle=this['ankle'+tag.at(-1)]={x:v.x,y:v.y-.396*s.y,z:v.z,
+            height:.104*s.y,width:s.x,knee,world:mat4(),position:new Vec3(),contact:new Vec3()};
+          p.shoeMatrix=mat4();
+        }else if(tag==='chain'||p.mesh?.name?.includes('dagger')||p.mesh?.name?.includes('gauntlet')){
+          p.distal=this['elbow'+tag.at(-1)]||this.elbowR;
+        }
+        if(tag==='throat')this.hem=joint(this.spine,0,1.393,.288);
+        if(tag==='veil'||tag==='cope'||tag==='robe'){
+          // L’ourlet possède son propre pivot sous le col. Les poids sont
+          // partagés entre la partie haute du buste et le bas du vêtement.
+          this.hem=joint(this.pelvis,0,tag==='cope'?.81:1.393,0);
+        }
         if(p.jointMatrix){
-          p.anchor=p.mesh.close.anchor==='jaw'?null:this[p.mesh.close.anchor];
+          p.anchor=p.ankle?.knee||(p.mesh.close.anchor==='jaw'?null:this[p.mesh.close.anchor]);
           // Les membranes et câbles sont rattachés au même os que la pièce,
           // mais leur racine conserve la pose de repos pendant son mouvement.
           if(p.anchor===p.bone)p.restMatrix=mat4FromTransform(mat4(),v,p.baseRotation,s);
         }
       }
     }
-    pose(enemy,walk,strike,secondary){
-      const sway=walk*.053*secondary;
-      // Les rotations autour de la verticale restent cohérentes avec le tir.
+    pose(enemy,walk,strike,secondary,phase,stride,sink){
+      const flying=enemy.config.flying, machine=enemy.quarter;
+      const weight=enemy.boss?.53:enemy.type==='grinder'?.64:1;
+      const bot=enemy.type==='sutured', cutter=enemy.type==='twin';
+      const ready=cutter?.33:bot?.262:.108;
+      const breath=Math.sin(enemy.age*2.7)*secondary;
+      const stance=enemy.gait;
+      // La largeur de la foulée suit la vitesse réellement atteinte.
+      const sway=walk*.084*secondary, step=Math.sin(phase*2);
       const turn=Math.sin(enemy.age*1.4)*.12;
-      this.pelvis.yaw=sway;
-      this.spine.yaw=-sway*2;
-      if(this.neck)this.neck.yaw=turn;
+      const recoil=enemy.reaction;
+      const kick=recoil.age<.42&&!enemy.game.settings?.reducedMotion?
+        Math.exp(-recoil.age*10.4)*Math.sin(24*recoil.age)*recoil.power:0;
+      const lateral=recoil.side*kick, axial=recoil.forward*kick;
+      this.pelvis.yaw=sway+.06*stance.side*stride;
+      this.pelvis.roll=walk*.023*secondary;
+      this.spine.yaw=-sway*2.4+.12*lateral+.031*breath;
+      // Les porteurs sans bras accusent le départ du trait dans le buste.
+      const throwback=enemy.type==='choir'||enemy.type==='cherub'||enemy.type==='confessor'||enemy.type==='bell';
+      const release=throwback?enemy.attackPulse*secondary:0;
+      this.spine.pitch=(flying||machine?0:ready*.28+stride*.062)*weight-.126*release+
+        (machine?0:breath*.017+step*.016*stride*secondary)+axial*.22;
+      this.spine.roll=-(machine?0:.028*breath+.053*walk*secondary)-lateral*.24;
+      if(this.neck){
+        this.neck.yaw=turn*secondary+.16*lateral;
+        this.neck.pitch=-this.spine.pitch*.71+(recoil.head?.57:.16)*axial
+          +(bot?.133:cutter?.089:0)+breath*.017-.159*release;
+        this.neck.roll=-this.spine.roll*.47+Math.sin(enemy.age*1.71)*.051*secondary-lateral*.41;
+      }
       const press=enemy.pressSide||0;
       const lift=enemy.state==='pressWindup'?1.1*(1-enemy.stateTimer/enemy.windupDuration):0;
-      if(this.armL)this.armL.pitch=-walk*.38-strike-(press<0?lift:0);
-      if(this.armR)this.armR.pitch=walk*.38-strike-(press>0?lift:0);
-      if(this.legL)this.legL.pitch=walk*.48;
-      if(this.legR)this.legR.pitch=-walk*.48;
+      const reach=enemy.state==='lunge'?1:0;
+      for(let index=0;index<2;index++){
+        const s=index?1:-1;
+        const upper=index?this.armR:this.armL, elbow=index?this.elbowR:this.elbowL;
+        const hip=index?this.legR:this.legL, knee=index?this.kneeR:this.kneeL;
+        if(upper){
+          const swing=s*walk*weight*(.58-.31*strike), grab=bot?(index?.404:.136):cutter?.36:.083;
+          upper.pitch=(machine?s*walk*.12:swing-grab+ready*.77+.046*breath)-strike-(press===s?lift:0)+
+            (axial+s*lateral)*.33;
+          upper.roll=s*((machine?.018:.133+ready*.14)+.058*stride+.21*Math.abs(kick)+.061*strike);
+          upper.yaw=s*(-ready*1.35+.053*breath+.048*stride);
+          if(elbow){
+            const fold=(cutter?.631:bot?(index?.493:.713):enemy.type==='hookbearer'&&index?.093:.281);
+            elbow.pitch=-fold-.046*breath-Math.max(0,-swing)*.44-.17*strike+.147*reach-.23*Math.abs(kick);
+            elbow.roll=-s*(cutter?.138:.057);
+          }
+        }
+        if(enemy.type==='confessor'&&elbow){
+          // Deux doigts lancent la Sentence. Le bras opposé retient le poids du chapelet.
+          upper.pitch=-.087+s*.157*walk+.039*breath-(index?1.17:.33)*strike+axial*.28;
+          upper.roll=s*(.11+.138*strike);
+          upper.yaw=-s*.131;
+          elbow.pitch=index?-.32-.27*strike:-.171-.147*strike;
+          elbow.roll=-s*(.057+strike*.094);
+        }
+        if(kick&&recoil.part===(index?'armR':'armL')&&elbow){
+          upper.pitch-=axial*.471;
+          upper.roll+=s*.417*Math.abs(kick);
+          elbow.pitch-=Math.abs(kick)*.542;
+        }
+        if(!hip)continue;
+        if(!knee){
+          hip.pitch=enemy.exposureTimer>0?0:-s*walk*.188;
+          continue;
+        }
+        // Un demi-cycle au sol, l'autre en retour. Le pied en appui avance
+        // à l'inverse du déplacement du corps, avec flexion du genou sur la rampe.
+        const t=(phase/Math.PI+index)%2;
+        const ground=t<1, v=ground?t:t-1;
+        const arc=ground?0:Math.sin(Math.PI*v);
+        const swing=ground?1-2*v:2*v*v*(3-2*v)-1;
+        const span=hip.y, ankle=index?this.ankleR:this.ankleL;
+        const stagger=recoil.part===(index?'legR':'legL')?kick:0;
+        const dz=span*(.381*swing*stride*stance.forward+.051*s+.161*stagger*recoil.forward);
+        const dx=span*(.047*s+.281*swing*stride*stance.side);
+        const groundY=enemy.game.arena?.sector?.floorHeight;
+        let slope=0;
+        if(groundY){
+          const x=enemy.position.x,z=enemy.position.z,C=Math.cos(enemy.yaw),S=Math.sin(enemy.yaw);
+          const scale=Math.max(.01,enemy.visualScale);
+          slope=(groundY(x+scale*((hip.x+dx)*C+dz*S),z+scale*(dz*C-(hip.x+dx)*S))-groundY(x,z))/scale;
+        }
+        const liftY=span*(arc*stride*(.193+.036*stance.speed)+.109*Math.abs(stagger));
+        ankle.lift=liftY;
+        ankle.pitch=arc*stride*(.298-.435*v)*secondary;
+        const down=Math.max(span*.43,span-ankle.y-sink-liftY-slope);
+        const thigh=hip.y-knee.y, shin=knee.y-ankle.y;
+        const d2=down*down+dz*dz+dx*dx;
+        const flex=Math.acos(clamp((d2-thigh*thigh-shin*shin)/(2*thigh*shin),-.31,1));
+        hip.pitch=-Math.atan2(dz,down)-Math.atan2(shin*Math.sin(flex),thigh+shin*Math.cos(flex));
+        hip.roll=Math.atan2(dx,down)-this.pelvis.roll;
+        hip.yaw=s*.094+stance.side*.198*stride;
+        knee.pitch=flex;
+      }
+      if(this.hem){
+        const trailing=enemy.type==='twin';
+        const i=enemy.age*(trailing?3.16:2.33);
+        const drift=Math.sin(i-1.11);
+        const follow=Math.sin(i*1.7-.64);
+        this.hem.yaw=(sway*-.41+drift*.056+follow*.029-.176*lateral)*secondary;
+        this.hem.pitch=(.018*drift+.029*follow+(trailing?.174:.082)*stride+.034*strike+.07*axial)*secondary;
+        this.hem.roll=(.024*Math.sin(i+.78)+.084*lateral+.061*stride*stance.side)*secondary;
+        if(bot){
+          // Les bandes se soulèvent au départ du coup puis retombent sur le torse.
+          this.hem.pitch=-Math.max(0,.034+.037*follow+.083*stride+.094*strike-.075*axial)*secondary;
+          this.hem.roll+=.059*walk*secondary;
+        }
+      }
       if(this.chain)this.chain.pitch=-this.armR.pitch+walk*.16;
       for(const bone of this.bones){
         const {x,y,z}=bone;
-        const m=enemy.localTransform.set(0,0,0,bone.pitch||0,bone.yaw||0,0).updateMatrix();
+        const m=enemy.localTransform.set(0,0,0,bone.pitch||0,bone.yaw||0,bone.roll||0).updateMatrix();
         m[12]=x-m[0]*x-m[4]*y-m[8]*z;
         m[13]=y-m[1]*x-m[5]*y-m[9]*z;
         m[14]=z-m[2]*x-m[6]*y-m[10]*z;
         mat4Multiply(bone.world,bone.parent?.world||enemy.rootTransform.matrix,m);
       }
+      if(this.ankleL){
+        this.plant(enemy,this.ankleL,this.legL);
+        this.plant(enemy,this.ankleR,this.legR);
+      }
+    }
+    plant(enemy,ankle,hip){
+      // Base orthonormée du sol à l'appui. Une pente transversale incline
+      // le talon aussi bien qu'une pente dans le sens de la marche.
+      const k=ankle.knee.world,m=ankle.world,scale=enemy.visualScale;
+      const pivot=M.transformPointMat4(ankle.position,ankle,k);
+      const x=pivot.x,z=pivot.z,terrain=enemy.game.arena?.sector?.floorHeight;
+      const yaw=enemy.yaw+hip.yaw+this.pelvis.yaw;
+      const c=Math.cos(yaw),s=Math.sin(yaw);
+      const eps=Math.max(.08,ankle.width*.47*scale);
+      const dx=terrain?(terrain(x+eps,z)-terrain(x-eps,z))/(eps*2):0;
+      const dz=terrain?(terrain(x,z+eps)-terrain(x,z-eps))/(eps*2):0;
+      const g=dx*c-dz*s,inv=1/Math.sqrt(1+g*g);
+      const xx=c*inv,xy=g*inv,xz=-s*inv;
+      const norm=1/Math.sqrt(1+dx*dx+dz*dz);
+      const nx=-dx*norm,ny=norm,nz=-dz*norm;
+      const zx=xy*nz-xz*ny,zy=xz*nx-xx*nz,zz=xx*ny-xy*nx;
+      const co=Math.cos(ankle.pitch),si=Math.sin(ankle.pitch);
+      m[0]=scale*xx;m[1]=scale*xy;m[2]=scale*xz;
+      m[4]=scale*(nx*co+zx*si);m[5]=scale*(ny*co+zy*si);m[6]=scale*(nz*co+zz*si);
+      m[8]=scale*(zx*co-nx*si);m[9]=scale*(zy*co-ny*si);m[10]=scale*(zz*co-nz*si);
+      const floor=terrain?terrain(x,z):enemy.position.y;
+      const emerge=enemy.rootTransform.position.y-enemy.position.y+enemy.sink*scale;
+      const target=floor+emerge+scale*(ankle.lift+ankle.height/norm);
+      // Corriger le résidu de la cinématique inverse le long du mollet.
+      // L'origine du genou reste fixe. La botte reste soudée à la cheville.
+      const stretch=(target-pivot.y)/(ankle.knee.y-ankle.y);
+      k[5]-=stretch;k[13]+=stretch*ankle.knee.y;
+      pivot.y=target;
+      m[12]=x-m[0]*ankle.x-m[4]*ankle.y-m[8]*ankle.z;
+      m[13]=target-m[1]*ankle.x-m[5]*ankle.y-m[9]*ankle.z;
+      m[14]=z-m[2]*ankle.x-m[6]*ankle.y-m[10]*ankle.z;
+      ankle.contact.set(x,floor,z);
     }
   }
 
@@ -1017,12 +1177,14 @@
       }
       this.position=position.clone();
       this.velocity=new Vec3();
-      this.yaw=Math.random()*Math.PI*2;
-      this.age=Math.random()*10;
+      // Une étude du Codex ne prélève aucun tirage de la simulation.
+      this.yaw=options.exhibit?0:Math.random()*Math.PI*2;
+      this.age=options.exhibit?1.2:Math.random()*10;
+      this.patina=options.exhibit?0:this.age*.1;
       this.spawnTimer=options.instant?0:1.15;
-      this.attackTimer=randRange(.2,1);
-      this.abilityTimer=randRange(1.5,this.config.abilityCooldown||4);
-      this.soundTimer=randRange(2,6);
+      this.attackTimer=options.exhibit?1:randRange(.2,1);
+      this.abilityTimer=options.exhibit?2:randRange(1.5,this.config.abilityCooldown||4);
+      this.soundTimer=options.exhibit?6:randRange(2,6);
       this.stunTimer=0;
       this.slowTimer=0;
       this.slowAmount=0;
@@ -1050,9 +1212,13 @@
       this.materials=palette(this.config,this.elite,this.boss);
       this.contrastMaterials=null;
       this.parts=buildEnemyVisual(this);
+      this.nextDetail=0;
       this.rig=new EnemyRig(this.parts);
+      this.gait={phase:this.age%(2*Math.PI),forward:1,side:0,speed:0,tracked:false};
+      this.reaction={side:0,forward:0,power:0,age:1,head:false,part:null};
       this.headParts=this.parts.filter(part=>part.tag==='head'||part.tag==='choirHead');
       this.bodyParts=this.parts.filter(part=>part.tag==='torso'||part.tag==='body'||part.tag==='core');
+      this.hitVolumes=hitVolumes(this);
       this.rootMatrix=mat4();
       this.rootTransform=new Transform();
       this.localTransform=new Transform();
@@ -1061,7 +1227,7 @@
       this.lastHitZone='body';
       this.dropChance = this.elite ? .4 : .16;
       const ground = game.arena?.floorHeight?.(this.position.x,this.position.z);
-      if(this.config.flying) this.position.y=(ground ?? 0)+randRange(3.2,5.2);
+      if(this.config.flying&&!options.exhibit) this.position.y=(ground ?? 0)+randRange(3.2,5.2);
       else if(ground !== undefined) this.position.y=ground;
       this.bossPhase=1;
       this.summonTimer=8;
@@ -1076,6 +1242,7 @@
     update(dt) {
       if(!this.alive) return;
       this.age+=dt;
+      this.reaction.age+=dt;
       this.attackTimer-=dt;
       this.abilityTimer-=dt;
       this.soundTimer-=dt;
@@ -1100,7 +1267,7 @@
         if(chance(dt*7)) this.game.particles.spawn({position:new Vec3(this.position.x,this.position.y+randRange(.1,this.height),this.position.z),velocity:new Vec3(randRange(-.3,.3),randRange(.5,1.8),randRange(-.3,.3)),color:this.config.emissive,size:.12,life:.7,gravity:-.5});
         return;
       }
-      if(this.stunTimer>0) return;
+      if(this.stunTimer>0){this._advanceStride(dt,0,0);return;}
       const player=this.game.player;
       if(player.dead) return;
       const toPlayer=_vA.copy(player.position).sub(this.position);
@@ -1126,6 +1293,7 @@
         if(distanceXZ<auraRange) player.addCorruption(this.config.corruptionAura*dt*(1-distanceXZ/auraRange+.2));
       }
 
+      const startX=this.position.x,startZ=this.position.z;
       if(this.quarter)this._updateQuarter(dt,dir,distanceXZ,moveSpeed);
       else if(this.type==='archdeacon') this._updateArchdeacon(dt,dir,distanceXZ,moveSpeed);
       else if(this.boss){ this._updateBoss(dt,dir,distanceXZ,moveSpeed); }
@@ -1146,6 +1314,7 @@
       }
       this.velocity.x=damp(this.velocity.x,0,5,dt);
       this.velocity.z=damp(this.velocity.z,0,5,dt);
+      this._advanceStride(dt,this.position.x-startX,this.position.z-startZ);
       const desiredYaw=Math.atan2(dir.x,dir.z);
       this.yaw+=deltaAngle(this.yaw,desiredYaw)*Math.min(1,dt*(this.state==='charge'?2:5));
     }
@@ -1554,9 +1723,18 @@
       }
       if(hit.zone==='head') damage*=hit.headMultiplier||1;
       if(this.exposureTimer>0)damage*=hit.zone==='head'?2:1.55;
+      if(damage>0&&hit.position)NT.Anatomy?.scar?.(this,hit);
       this.health-=damage;
       this.hitFlash=1;
       this.lastHitZone=hit.zone||'body';
+      const source=hit.direction;
+      if(source&&damage>0){
+        const q=this.reaction,c=Math.cos(this.yaw),s=Math.sin(this.yaw);
+        q.age=0;q.head=hit.zone==='head';q.part=hit.part||null;
+        q.forward=clamp(s*source.x+c*source.z,-1,1);
+        q.side=clamp(c*source.x-s*source.z,-1,1);
+        q.power=clamp(.24+2.2*damage/this.maxHealth,.24,1.31)*(q.head?1.32:1)*(this.boss?.53:1);
+      }
       if(hit.stun&&!this.quarter)this.stunTimer=Math.max(this.stunTimer,hit.stun);
       if(hit.slow){
         if(this.slowTimer<=0)this.slowAmount=0;
@@ -1573,96 +1751,180 @@
       this.burnTick=Math.min(this.burnTick,.08);
     }
 
-    raycast(origin,direction,maxDistance=100) {
-      let nearest=Infinity,zone=null;
-      const flying=this.config.flying;
-      const isArchdeacon=this.type==='archdeacon';
-      const baseY=this.position.y;
-      const scale=(this.elite?1.08:1)*(this.boss?1.06:1)*(this.type==='twin'?this.teleportAlpha:1);
-      const cos=Math.cos(this.yaw),sin=Math.sin(this.yaw),time=this.game.time||0;
-      const bodyCenter=_hitBody.set(this.position.x,baseY+(isArchdeacon ? .52 : (flying ? 0 : this.height*.48)),this.position.z);
-      const bodyRadius=this.radius*(this.boss?1.35:1.12);
-      let body=raySphere(origin,direction,bodyCenter,bodyRadius);
-      if(isArchdeacon||this.quarter){
-        // Les torses étroits laissent les soupapes et les vérins accessibles.
-        body=Infinity;
-        for(const part of this.bodyParts){
-          const x=part.basePosition.x,y=part.basePosition.y,z=part.basePosition.z;
-          bodyCenter.set(this.position.x+(x*cos+z*sin)*scale,baseY+y*scale,this.position.z+(-x*sin+z*cos)*scale);
-          body=Math.min(body,rayEllipsoid(origin,direction,bodyCenter,part.baseScale,scale,this.yaw+part.baseRotation.y));
-        }
+    _advanceStride(dt,dx,dz) {
+      if(dt<=0)return;
+      const gait=this.gait,span=this.rig.legL?.y||this.height*.43;
+      const distance=Math.hypot(dx,dz);
+      gait.tracked=true;
+      const step=distance<Math.max(.66,dt*22)?distance:0;
+      const speed=step/dt;
+      const amplitude=clamp(speed/Math.max(1.05,this.speed*.79),0,1.15);
+      gait.speed=damp(gait.speed,amplitude,step>0?16:21,dt);
+      if(gait.speed<.001)gait.speed=0;
+      if(step<.00001)return;
+      const c=Math.cos(this.yaw),s=Math.sin(this.yaw);
+      gait.forward=damp(gait.forward,(dx*s+dz*c)/distance,18,dt);
+      gait.side=damp(gait.side,(dx*c-dz*s)/distance,18,dt);
+      const old=gait.phase;
+      const period=1.523*span*(this.elite?1.08:1)*(this.boss?1.06:1)*Math.max(.55,gait.speed);
+      gait.phase=(old+Math.min(1.4,step*Math.PI*2/period))%(Math.PI*2);
+      const planted=old<Math.PI&&gait.phase>=Math.PI||gait.phase<old;
+      if(planted&&this.rig.legL&&gait.speed>.28&&!this.config.flying&&this.game.player?.position){
+        const distance=this.position.distanceToXZ(this.game.player.position);
+        if(distance<(this.boss?15:7.5))this.game.audio?.foley?.('step',this.position,
+          this.game.player.position,this.game.camera?.yaw,this.boss||this.type==='grinder',
+          NT.Ruins?.wet(this.game.renderer,this.game.arena,this.position)??false,gait.speed);
       }
-      if(body<nearest&&body<=maxDistance){nearest=body;zone='body';}
-      // Les quatre vérins reprennent leur position de repos dès le blocage.
-      // Un tir sur la fonte froide touche aussi, sans bonus de point faible.
-      if(this.jackSize){
-        for(let i=0;i<4;i++){
-          const x=i<2?-.65:.65,z=i%2?-.54:.54;
-          bodyCenter.set(this.position.x+(x*cos+z*sin)*scale,baseY+.7*scale,this.position.z+(-x*sin+z*cos)*scale);
-          const jack=rayEllipsoid(origin,direction,bodyCenter,this.jackSize,scale,this.yaw);
-          if(jack<nearest&&jack<=maxDistance){nearest=jack;zone=this.exposureTimer>0?'head':'body';}
-        }
-      }
-      // Même pose, échelle et dimensions que les pièces visibles ; aucun rayon global élargi.
-      if(scale>0)for(const part of this.headParts){
-        let x=part.basePosition.x,y=part.basePosition.y,z=part.basePosition.z;
-        let yaw=this.yaw+part.baseRotation.y;
-        if(part.tag==='choirHead'){
-          const angle=part.phase+time*.55;
-          x=Math.cos(angle)*.78;z=Math.sin(angle)*.78;y=Math.sin(angle*2+time)*.35;
-          yaw=this.yaw-angle;
-        }else yaw+=Math.sin(this.age*1.4+part.phase)*.12;
-        _hitHead.set(this.position.x+(x*cos+z*sin)*scale,baseY+y*scale,this.position.z+(-x*sin+z*cos)*scale);
-        const head=rayEllipsoid(origin,direction,_hitHead,part.baseScale,scale,yaw);
-        const headPriority=(isArchdeacon||this.quarter)&&head<=maxDistance&&head<=body+.5;
-        if((head<nearest&&head<=maxDistance)||headPriority){nearest=head;zone='head';}
-      }
-      return {distance:nearest,zone,hit:zone!==null};
     }
 
-    draw(renderer,time) {
-      const settings=this.game.settings||{};
-      const contrast=settings.enemyContrast
-        ? (this.contrastMaterials||(this.contrastMaterials=highContrastEnemyMaterials(this.materials,this.elite,this.boss)))
-        : null;
-      // Le hitmarker et le son restent disponibles ; l’option supprime le flash
-      // blanc plein corps au lieu de le remplacer par un autre clignotement.
-      const hitMaterial=this.hitFlash>.05&&!settings.reducedFlashes?this.materials.flash:null;
+    _pose() {
+      const gait=this.gait,calm=this.game.settings?.reducedMotion;
+      const secondary=this.secondary=calm?.25:1;
+      const stride=gait.tracked?gait.speed:clamp(Math.hypot(this.velocity.x,this.velocity.z)/Math.max(.01,this.speed),0,1);
+      const phase=gait.tracked?gait.phase:(this.age*(this.type==='grinder'||this.boss?4:7))%(2*Math.PI);
+      const walk=-Math.cos(phase)*stride;
+      const sink=this.sink=this.rig.kneeL?this.rig.legL.y*(.032+(.028+.037*Math.cos(phase*2)*secondary)*stride):0;
       const spawnT=1-clamp(this.spawnTimer/1.15,0,1);
-      const rootY=this.config.flying?this.position.y:this.position.y-(1-spawnT)*this.height*.72;
-      const scale=(this.elite?1.08:1)*(this.boss?1.06:1)*(this.type==='twin'?this.teleportAlpha:1);
+      const scale=this.visualScale=(this.elite?1.08:1)*(this.boss?1.06:1)*(this.type==='twin'?this.teleportAlpha:1);
+      const rootY=this.config.flying?this.position.y:this.position.y-(1-spawnT)*this.height*.72-sink*scale;
       this.rootTransform.position.set(this.position.x,rootY,this.position.z);
       this.rootTransform.rotation.set(0,this.yaw,0);
       this.rootTransform.scale.set(scale,scale,scale);
       this.rootTransform.updateMatrix();
-      const secondary=settings.reducedMotion ? .25 : 1;
-      const stride=clamp(Math.hypot(this.velocity.x,this.velocity.z)/this.speed,0,1);
-      const walk=Math.sin(this.age*(this.type==='grinder'||this.boss?4:7))*stride;
-      const slam=this.state==='slamWindup'?clamp(1-this.stateTimer/.9,0,1):0;
-      const rush=this.state==='windup'?clamp(1-this.stateTimer/.85,0,1):
+      const slam=this.slamPose=this.state==='slamWindup'?clamp(1-this.stateTimer/.9,0,1):0;
+      const rush=this.rushPose=this.state==='windup'?clamp(1-this.stateTimer/.85,0,1):
         this.state==='lungeWindup'?clamp(1-this.stateTimer/.48,0,1):
         this.state==='charge'||this.state==='lunge'?1:0;
-      const cast=this.type==='archdeacon'?clamp(1-this.abilityTimer/.95,0,1):0;
+      const cast=this.castPose=this.type==='archdeacon'?clamp(1-this.abilityTimer/.95,0,1):0;
       const strike=slam?slam*2.35:rush?rush*1.35:this.attackPulse*.93+cast*1.14;
-      this.rig.pose(this,walk,strike,secondary);
+      this.rig.pose(this,walk,strike,secondary,phase,stride,sink);
+    }
+
+    _headPose(part,time) {
+      const v=part.position.copy(part.basePosition);
+      part.rotation.copy(part.baseRotation);
+      if(part.tag==='choirHead'){
+        // Chaque voix regarde vers l'extérieur. La couronne et les masques
+        // partagent le même repère, y compris en mouvement réduit.
+        const turn=time*this.secondary,angle=part.phase+turn*.55;
+        v.set(Math.cos(angle)*.78,Math.sin(part.phase*2+turn*1.12)*.35,Math.sin(angle)*.78);
+        part.rotation.y=Math.PI/2-angle;
+        part.rotation.x=.066*Math.sin(part.phase+turn*1.6)*this.secondary;
+      }
+    }
+
+    raycast(origin,direction,maxDistance=100) {
+      if(!this.alive||(this.type==='twin'&&this.teleportAlpha<=0))return {distance:Infinity,zone:null,hit:false};
+      let nearest=Infinity,zone=null,partHit=null;
+      const flying=this.config.flying;
+      const isArchdeacon=this.type==='archdeacon';
+      const baseY=this.position.y;
+      const bodyCenter=_hitBody.set(this.position.x,baseY+(isArchdeacon ? .52 : (flying ? 0 : this.height*.48)),this.position.z);
+      const bodyRadius=this.radius*(this.boss?1.35:1.12);
+      let body=raySphere(origin,direction,bodyCenter,bodyRadius);
+      // Rejet large avant d'évaluer les os. Le cône d'une gerbe ne recalcule
+      // pas chaque articulation de la horde hors de la trajectoire.
+      if(body===Infinity&&M.segmentPointDistanceSq(origin,_hitEnd.copy(origin).addScaled(direction,maxDistance),bodyCenter)>
+           (this.height+this.radius+1.6)**2)return {distance:Infinity,zone:null,hit:false};
+      this._pose();
+      const scale=this.visualScale,time=this.game.time||0;
+      // La sphère de tolérance ne doit pas intercepter une balle au-dessus
+      // d’une créature encore enterrée ou autour d'un Jumeau qui se dématérialise.
+      if(isArchdeacon||this.quarter||this.spawnTimer>0||scale<1)body=Infinity;
+      if(scale>0){
+        for(const part of this.bodyParts){
+          const m=this.localTransform;
+          m.position.copy(part.basePosition);m.rotation.copy(part.baseRotation);m.scale.copy(part.baseScale);
+          m.scale.y*=1+Math.sin(this.age*2.2+part.phase)*.025;
+          mat4Multiply(_hitMatrix,part.bone.world,m.updateMatrix());
+          body=Math.min(body,rayModel(origin,direction,_hitMatrix));
+        }
+      }
+      if(body<nearest&&body<=maxDistance){nearest=body;zone='body';}
+      if(this.jackSize){
+        for(let i=0;i<4;i++){
+          const x=i<2?-.65:.65,z=i%2?-.54:.54;
+          const jack=i<2?this.rig.legL:this.rig.legR;
+          const m=this.localTransform.set(x,.7,z,0,0,0,this.jackSize.x,this.jackSize.y,this.jackSize.z);
+          mat4Multiply(_hitMatrix,jack.world,m.updateMatrix());
+          const t=rayModel(origin,direction,_hitMatrix);
+          if(t<nearest&&t<=maxDistance){nearest=t;zone=this.exposureTimer>0?'head':'body';}
+        }
+      }
+      // Le modèle visible et le tir utilisent les mêmes rotations, échelles et
+      // pivots, même si une requête survient avant le premier dessin.
+      if(scale>0)for(const part of this.headParts){
+        this._headPose(part,time);
+        const m=this.localTransform;
+        m.position.copy(part.position);m.rotation.copy(part.rotation);m.scale.copy(part.baseScale);
+        mat4Multiply(_hitMatrix,part.bone.world,m.updateMatrix());
+        const head=rayModel(origin,direction,_hitMatrix);
+        const headPriority=(isArchdeacon||this.quarter)&&head<=maxDistance&&head<=body+.5;
+        if((head<nearest&&head<=maxDistance)||headPriority){nearest=head;zone='head';}
+      }
+      // Préserver le point faible visible, même lorsque le bras remonte
+      // au cours de l'attaque. La portée est déjà bornée par le décor.
+      if(zone!=='head'&&scale>0){
+        for(const volume of this.hitVolumes){
+          if(this.stripped&&volume.part==='reliquary')continue;
+          const distance=rayLimb(origin,direction,volume,scale);
+          if(distance<nearest&&distance<=maxDistance){
+            nearest=distance;zone='body';partHit=volume.part;
+          }
+        }
+      }
+      return {distance:nearest,zone,hit:zone!==null,part:partHit||zone};
+    }
+
+    draw(renderer,time,body=null) {
+      const settings=this.game.settings||{};
+      const contrast=!body&&settings.enemyContrast
+        ? (this.contrastMaterials||(this.contrastMaterials=highContrastEnemyMaterials(this.materials,this.elite,this.boss)))
+        : null;
+      // Le hitmarker et le son restent disponibles ; l’option supprime le flash
+      // blanc plein corps au lieu de le remplacer par un autre clignotement.
+      const hitMaterial=!body&&this.hitFlash>.05&&!settings.reducedFlashes?this.materials.flash:null;
+      if(body)body.pose();
+      else this._pose();
+      const {secondary,rushPose:rush,castPose:cast,slamPose:slam}=this;
       const camera=this.game.camera?.position;
-      const close=camera&&(renderer.scaled??settings.renderScale??1)>=.8&&this.position.distanceToXZ(camera)<(this.boss?17:9);
+      const distance=camera?(body?.hip.p||this.position).distanceToXZ(camera):Infinity;
+      const standard=renderer.exhibit||(renderer.effectiveScale??renderer.scaled??settings.renderScale??1)>=.8;
+      const master=NT.Anatomy && standard && (body?body.full:this.hero??distance<(this.boss?14.5:7.8));
+      const sculpt=master || NT.Anatomy && (body?body.intermediate:this.intermediate);
+      const close=sculpt||standard&&distance<(this.boss?18:11);
+      const scars=sculpt&&settings.gore&&!settings.enemyContrast&&!hitMaterial;
+      const patina=sculpt&&!settings.enemyContrast?this.patina:0;
+      this.hasPose=Boolean(sculpt);
+      if(sculpt)this.nextDetail=this.parts.length;
       for(const p of this.parts){
         if(this.stripped && (p.tag==='reliquary'||p.tag==='lancets'||p.tag==='seal'))continue;
         // Rebuild the pose from its authored proportions: drawing must not
         // accumulate breathing scale or depend on frame rate / paused frames.
         p.position.copy(p.basePosition);p.rotation.copy(p.baseRotation);p.scale.copy(p.baseScale);
-        if(p.tag==='punch'){
+        if(!body&&p.tag==='punch'){
           if(p.phase===3&&this.exposureTimer>0)p.position.y+=.79;
           else if(this.state==='punchWindup'&&p.phase===this.beat)p.position.y+=.57*(1-this.stateTimer/this.windupDuration);
           else if(p.phase===this.beat-1)p.position.y-=.53*this.attackPulse;
         }
-        else if(p.tag==='wingL'||p.tag==='wingR')p.rotation.z+=(p.tag==='wingL'?1:-1)*Math.sin(this.age*11)*.55*secondary;
-        else if(p.tag==='wheel')p.rotation.z+=time*2.4*secondary-rush*4;
-        else if(p.tag==='bell')p.rotation.z+=Math.sin(this.age*4)*.06*this.attackPulse*secondary;
-        else if(p.tag==='clapper')p.rotation.z+=Math.sin(this.age*5)*.16*this.attackPulse*secondary;
-        else if(p.tag==='choirHead'){const a=p.phase+time*.55;p.position.x=Math.cos(a)*.78;p.position.z=Math.sin(a)*.78;p.position.y=Math.sin(a*2+time)*.35;p.rotation.y=-a;}
-        else if(p.tag==='halo')p.rotation.y+=time*.55*secondary;
+        else if(p.tag==='wingL'||p.tag==='wingR'){
+          const fold=body?M.smoothstep(0,.41,body.time):0,side=p.tag==='wingL'?1:-1;
+          p.rotation.z+=side*((Math.sin(this.age*11)*.55-this.attackPulse*.28)*secondary*(1-fold)+.794*fold);
+          p.rotation.y-=side*fold*1.082;
+        }
+        else if(p.tag==='wheel')p.rotation.z+=time*2.4*secondary-rush*4+(body?1-Math.exp(-body.time*3):0);
+        else if(p.tag==='bell'||p.tag==='clapper'){
+          // Le bourdon se balance autour de son axe et non du sol.
+          // La langue reste à l’intérieur de la couronne de dents.
+          const tongue=p.tag==='clapper',joint=tongue?1.13:1.99;
+          const turn=body?0:Math.sin(this.age*4.8+(tongue?1.3:0))*
+            (tongue?.185:.061)*this.attackPulse*secondary;
+          p.rotation.z+=turn;
+          p.position.x+=Math.sin(turn)*joint;
+          p.position.y+=(1-Math.cos(turn))*joint;
+        }
+        else if(p.tag==='choirHead')this._headPose(p,time);
+        else if(p.tag==='halo')p.rotation.y-=time*.55*secondary;
         else if(p.tag==='nerve'){
           const side=Math.sign(p.phase);
           p.rotation.z=side*((this.bossPhase-1)*.12+cast*.4+secondary*Math.sin(this.age*2+p.phase)*.09);
@@ -1671,30 +1933,99 @@
         else if(p.tag==='crown')p.rotation.y+=Math.sin(this.age*.8+p.phase)*.05*secondary;
         if(p.tag==='torso'||p.tag==='body'||p.tag==='core')p.scale.y*=1+Math.sin(this.age*2.2+p.phase)*.025;
         this.localTransform.position.copy(p.position);this.localTransform.rotation.copy(p.rotation);this.localTransform.scale.copy(p.scale);this.localTransform.updateMatrix();
-        mat4Multiply(p.worldMatrix,p.bone.world,this.localTransform.matrix);
+        let parent=p.bone.world;
+        if(sculpt&&p.distal){
+          parent=p.distal.world;
+          if(p.tag==='chain'){
+            // L'anneau suit le poignet, le crochet pend sous son point d'attache.
+            const attach=this.rig.chain, m=this.localTransform.matrix;
+            const y=attach.y,z=attach.z,c=Math.cos(attach.pitch-this.rig.elbowR.pitch),s=Math.sin(attach.pitch-this.rig.elbowR.pitch);
+            m[5]=m[10]=c;m[6]=s;m[9]=-s;m[13]=y*(1-c)+z*s;m[14]=z*(1-c)-y*s;
+          }
+        }
+        mat4Multiply(p.worldMatrix,parent,this.localTransform.matrix);
         const baseMaterial=contrast
           ? (p.tag==='head'||p.tag==='choirHead'?contrast.head:contrast.byMaterial.get(p.material)||p.material)
           : p.material;
-        const aglow=!contrast&&!settings.reducedFlashes&&(
+        const aglow=!body&&!contrast&&!settings.reducedFlashes&&(
           (p.tag==='breastplate'&&(this.bossPhase===3||slam>.1))||
           (p.tag==='lancets'&&rush>.08)||(p.tag==='wheel'&&rush>.08)||
           (p.tag==='diadem'&&cast>.15)||(p.tag==='clapper'&&this.attackPulse>.1)
         );
-        const exposed=this.exposureTimer>0&&(p.tag==='head'||p.tag==='piston'||p.tag==='legL'||p.tag==='legR'||(p.tag==='punch'&&p.phase===3));
-        const material=exposed?this.warningMaterials.exposed:aglow?this.materials.ritual:baseMaterial;
-        const mesh=close&&p.mesh?.close?p.mesh.close:p.mesh;
+        const exposed=!body&&this.exposureTimer>0&&(p.tag==='head'||p.tag==='piston'||p.tag==='legL'||p.tag==='legR'||(p.tag==='punch'&&p.phase===3));
+        const material=exposed?this.warningMaterials.exposed:aglow?this.materials.ritual:
+          sculpt&&!contrast&&p.tag==='throat'?this.materials.iron:baseMaterial;
+        if(sculpt&&p.detail===undefined)p.detail=NT.Anatomy.model(this.game.renderer,this,p);
+        const detail=master?p.detail:sculpt?p.detail?.mid:null;
+        const mesh=detail || (close&&p.mesh?.close?p.mesh.close:p.mesh);
         let joint=null;
-        if(close&&p.jointMatrix){
-          if(p.tag==='choirHead'){
+        if(detail?.anchor==='blink'){
+          // Le canthus reste fixé. Un réflexe court suit l'impact à la tête.
+          // L'horloge de l'ennemi permet de relire la pose en sens inverse.
+          const phase=(this.age+.147*this.patina)%4.37;
+          const blink=M.smoothstep(2.07,2.14,phase)*(1-M.smoothstep(2.166,2.301,phase));
+          const hit=this.reaction.head?M.smoothstep(0,.044,this.reaction.age)*
+            (1-M.smoothstep(.094,.277,this.reaction.age)):0;
+          const shut=body?1:settings.reducedMotion?0:Math.max(blink,hit);
+          const drop=this.type==='twin'?.037:this.type==='cherub'?.099:.073;
+          const m=this.localTransform.set(0,-drop*shut,.012*shut).updateMatrix();
+          joint=mat4Multiply(p.jointMatrix??=mat4(),p.worldMatrix,m);
+        }else if(detail?.anchor&&detail.anchor!=='jaw'){
+          joint=mat4Multiply(p.jointMatrix??=mat4(),this.rig[detail.anchor].world,
+            this.rig[detail.anchor]===p.bone?p.restMatrix:this.localTransform.matrix);
+        }else if(close&&(p.jointMatrix||detail?.anchor==='jaw')){
+          if(p.tag==='choirHead'||detail?.anchor==='jaw'){
+            p.jointMatrix??=mat4();
             // Pivot de la mandibule relatif au crâne en orbite.
-            const angle=secondary*(.24+.19*Math.sin(this.age*4+p.phase)+.15*this.attackPulse);
+            const angle=this.type==='cherub'?
+              secondary*(.089+.053*Math.sin(this.age*3.79)+.381*this.attackPulse):
+              secondary*(.24+.19*Math.sin(this.age*4+p.phase)+.15*this.attackPulse);
             const m=this.localTransform.set(0,0,0,angle).updateMatrix();
             m[13]=m[9]*.13;m[14]=(m[10]-1)*.13;
             joint=mat4Multiply(p.jointMatrix,p.worldMatrix,m);
-          } else joint=mat4Multiply(p.jointMatrix,p.anchor.world,p.restMatrix||this.localTransform.matrix);
+          } else if(p.anchor)joint=mat4Multiply(p.jointMatrix,p.anchor.world,p.restMatrix||this.localTransform.matrix);
         }
-        renderer.draw(mesh,p.worldMatrix,hitMaterial||material,joint);
+        if(body&&p.material===this.materials.veil)continue;
+        const visible=body?body.material(material):hitMaterial||material;
+        renderer.draw(mesh,p.worldMatrix,visible,joint,scars&&p.scar,patina);
+        if(detail?.fingers){
+          // Le pivot est exprimé en mètres. Retirer l'échelle non uniforme
+          // évite les doigts étirés lorsque la phalange se replie sur la paume.
+          const side=p.tag==='armR'?1:-1;
+          const armed=this.type==='twin'||this.type==='hookbearer'&&side>0;
+          const closed=armed?.743:this.type==='gatekeeper'?.44:.21;
+          const grip=body?.139:closed+secondary*(.087*Math.sin(this.age*4.3+side)
+            +.566*this.attackPulse+.226*rush-.116*this.gait.speed);
+          const scale=p.baseScale;
+          const matrix=this.localTransform.set(0,0,0,-grip,0,-side*grip*.36).updateMatrix();
+          const x=-side*.108*scale.x,y=-.431*scale.y,z=.427*scale.z;
+          matrix[12]=x-matrix[0]*x-matrix[4]*y-matrix[8]*z;
+          matrix[13]=y-matrix[1]*x-matrix[5]*y-matrix[9]*z;
+          matrix[14]=z-matrix[2]*x-matrix[6]*y-matrix[10]*z;
+          for(let k=0;k<4;k++){
+            const t=k===0?scale.x:k===1?scale.y:k===2?scale.z:1;
+            matrix[k*4]*=t/scale.x;matrix[k*4+1]*=t/scale.y;matrix[k*4+2]*=t/scale.z;
+          }
+          mat4Multiply(p.fingerMatrix??=mat4(),joint,matrix);
+          renderer.draw(detail.fingers,joint,visible,p.fingerMatrix,scars&&p.fingerScar,patina);
+        }
+        if(detail?.throat){
+          // Le tube part du tronc commun, puis suit sa voix en hauteur.
+          // La mâchoire garde son propre pivot et ne plie pas la trachée.
+          const yaw=p.rotation.y,v=p.position;
+          const local=this.localTransform.set(v.x,0,v.z,0,yaw,0);
+          mat4Multiply(p.throatRoot,p.bone.world,local.updateMatrix());
+          local.position.y=v.y;local.rotation.x=p.rotation.x;
+          mat4Multiply(p.throatEnd,p.bone.world,local.updateMatrix());
+          renderer.draw(detail.throat,p.throatRoot,visible,p.throatEnd,scars&&p.throatScar,patina);
+        }
+        if(detail?.boot){
+          const ankle=p.ankle;
+          mat4Multiply(p.shoeMatrix,ankle.world,this.localTransform.matrix);
+          renderer.draw(detail.boot,p.shoeMatrix,visible,null,scars&&p.bootScar,patina);
+        }
       }
+      if(body)return;
       if(this.warnings?.length)this._drawWarnings(renderer);
       if(this.elite){
         const ring=new Transform(new Vec3(this.position.x,this.position.y+.05,this.position.z),new Vec3(0,time*.8,0),new Vec3(this.radius*3.4,1,this.radius*3.4));
@@ -1706,6 +2037,15 @@
         marker.updateMatrix();renderer.draw(renderer.meshes.torusLow,marker.matrix,contrast?.ritual||this.materials.ritual);
       }
     }
+  }
+
+  const casting=new Material({pattern:6,metallic:.64});
+  function nearProp(entity,renderer,limit){
+    if(!NT.Armory?.prop||!renderer.camera?.position)return null;
+    const distance=renderer.camera.position.distanceTo(entity.position);
+    if(distance>limit)return null;
+    const model=NT.Armory.prop(renderer,entity.type);
+    return distance>5.5||renderer.effectiveScale<.86?model?.mid:model;
   }
 
   class Projectile {
@@ -1730,6 +2070,8 @@
       this.material=new Material({color:this.color,emissive:this.color,pattern:3,metallic:.1,pulse:1.2,alpha:.88,additive:true,depthWrite:false});
       this.transform=new Transform();
       this.chainMatrix=mat4();
+      this.head=new Vec3();
+      this.tail=new Vec3();
       this.trailTimer=0;
     }
     update(dt){
@@ -1788,10 +2130,31 @@
     explode(){this.game.explode(this.position,this.explosionRadius,this.explosionDamage,{source:'grenade',playerOwned:true});this.alive=false;}
     die(){if(this.fuse!==null)this.explode();else this.alive=false;}
     draw(renderer,time){
-      this.transform.position.copy(this.position);this.transform.rotation.set(time*4,time*2,0);
-      const scale=this.type === 'grenade' ? .34 : (this.type === 'hook' ? .22 : .22);
-      this.transform.scale.set(scale,scale,scale);this.transform.updateMatrix();
-      renderer.draw(this.type==='grenade'?renderer.meshes.cylinder8:renderer.meshes.sphere8,this.transform.matrix,this.material);
+      const grenade=this.type==='grenade', speed=this.velocity.length();
+      const mesh=this.game.settings?.enemyContrast?null:nearProp(this,renderer,13);
+      if(mesh){
+        const scale=grenade ? .344 : this.type==='hook' ? .462 : .382;
+        if(!grenade&&speed>.001){
+          const t=.5*scale/speed;
+          this.head.copy(this.position).addScaled(this.velocity,t);
+          this.tail.copy(this.position).addScaled(this.velocity,-t);
+          modelMatrixBetween(this.transform.matrix,this.tail,this.head,scale);
+        }else{
+          const roll=this.game.settings?.reducedMotion?0:time;
+          this.transform.position.copy(this.position);
+          this.transform.rotation.set(roll*4,roll*2,0);
+          this.transform.scale.set(scale,scale,scale);
+          this.transform.updateMatrix();
+        }
+        renderer.draw(mesh,this.transform.matrix,casting);
+      }else{
+        const scale=grenade ? .34 : .22;
+        this.transform.position.copy(this.position);
+        this.transform.rotation.set(0,0,0);
+        this.transform.scale.set(scale,scale,scale);
+        this.transform.updateMatrix();
+        renderer.draw(grenade?renderer.meshes.cylinder8:renderer.meshes.sphere8,this.transform.matrix,this.material);
+      }
       if(this.type==='hook'&&this.owner&&this.owner.alive){
         modelMatrixBetween(this.chainMatrix,new Vec3(this.owner.position.x,this.owner.position.y+1.2,this.owner.position.z),this.position,.026);
         renderer.draw(renderer.meshes.cylinder6,this.chainMatrix,this.owner.materials.ironLight);
@@ -1806,7 +2169,19 @@
       const colors={health:0xd84949,armor:0x58aebe,ammo:0xd69a55,essence:0xb75a90};
       this.color=colors[type]||0xffffff;
       this.material=new Material({color:this.color,emissive:this.color,pattern:3,metallic:.3,pulse:1,alpha:.92,additive:true,depthWrite:false});
+      // Le sceau a un rayon de 45 cm et suit la pente sous la réserve.
+      // L'objet ne se déplace pas après sa création.
+      this.seal=new Material({emissive:this.color,pattern:16,pulse:1,alpha:.76,additive:true,depthWrite:false});
       this.transform=new Transform();this.ring=new Transform();
+      this.ring.position.set(this.position.x,this.position.y-.319,this.position.z);
+      this.ring.scale.set(1.13,1,1.13);
+      this.ring.updateMatrix();
+      if(game.arena?.sector?.floorHeight){
+        const {x,z}=position, y=(u,v)=>game.arena.floorHeight(u,v);
+        const m=this.ring.matrix;
+        m[1]=(y(x+.05,z)-y(x-.05,z))*10*m[0];
+        m[9]=(y(x,z+.05)-y(x,z-.05))*10*m[10];
+      }
     }
     update(dt){
       this.life-=dt;this.age+=dt;if(this.life<=0){this.alive=false;return;}
@@ -1822,11 +2197,19 @@
       }
     }
     draw(renderer,time){
-      const bob=Math.sin(this.age*2.8)*.14;
-      this.transform.position.set(this.position.x,this.position.y+bob,this.position.z);this.transform.rotation.set(time, time*1.5,0);this.transform.scale.set(.38,.38,.38);this.transform.updateMatrix();
-      renderer.draw(this.type==='ammo'?renderer.meshes.cube:renderer.meshes.sphere8,this.transform.matrix,this.material);
-      this.ring.position.set(this.position.x,this.position.y-.305,this.position.z);this.ring.rotation.set(0,time,0);this.ring.scale.set(1.15,1.15,1.15);this.ring.updateMatrix();
-      renderer.draw(renderer.meshes.torusLow,this.ring.matrix,this.material);
+      if(renderer.camera?.seesSphere&&!renderer.camera.seesSphere(this.position,.89))return;
+      const still=this.game.settings?.reducedMotion;
+      const mesh=nearProp(this,renderer,18);
+      const bob=still?0:Math.sin(this.age*2.8)*.081;
+      this.transform.position.set(this.position.x,this.position.y+bob,this.position.z);
+      this.transform.rotation.set(0,still ? .26 : time*1.12,0);
+      const scale=mesh ? .499 : .38;
+      this.transform.scale.set(scale,scale,scale);
+      this.transform.updateMatrix();
+      renderer.draw(mesh||(this.type==='ammo'?renderer.meshes.cube:renderer.meshes.sphere8),
+        this.transform.matrix,mesh?casting:this.material);
+      this.seal.pulse=clamp(this.life/20,0,1);
+      renderer.draw(renderer.meshes.plane,this.ring.matrix,this.seal);
     }
   }
 
@@ -1841,14 +2224,83 @@
     return out;
   }
 
-  // Un rayon ramené dans l’ellipsoïde local garde son paramètre de distance monde.
-  function rayEllipsoid(origin,direction,center,dimensions,scale,yaw){
-    const cos=Math.cos(yaw),sin=Math.sin(yaw);
-    const rx=dimensions.x*scale*.5,ry=dimensions.y*scale*.5,rz=dimensions.z*scale*.5;
-    const x=origin.x-center.x,y=origin.y-center.y,z=origin.z-center.z;
-    const ox=(x*cos-z*sin)/rx,oy=y/ry,oz=(x*sin+z*cos)/rz;
-    const dx=(direction.x*cos-direction.z*sin)/rx,dy=direction.y/ry,dz=(direction.x*sin+direction.z*cos)/rz;
-    const a=dx*dx+dy*dy+dz*dz,b=ox*dx+oy*dy+oz*dz,c=ox*ox+oy*oy+oz*oz-1;
+  // Volumes d'impact liés aux articulations. Ils restent identiques aux
+  // quatre niveaux de détail et n'affectent ni le déplacement, ni l'IA.
+  function hitVolumes(enemy){
+    const rig=enemy.rig, volumes=[];
+    function link(bone,from,to,r,part='body'){
+      volumes.push({bone,from,to,r,part});
+    }
+    const spine=rig.spine;
+    for(const piece of enemy.parts){
+      const {tag,basePosition:p,baseScale:s}=piece;
+      if(tag==='torso'&&rig.neck){
+        const center=new Vec3(0,p.y+.282*s.y,p.z);
+        link(spine,center,rig.neck,.304*enemy.headParts[0].baseScale.x);
+        if(rig.armL)link(spine,rig.armL,rig.armR,.134*s.x);
+      }
+      const wrist=piece.mesh?.name?.startsWith('forearm-')||piece.mesh?.name?.startsWith('confessor-sleeve');
+      if(!wrist&&!piece.ankle)continue;
+      const side=tag.at(-1),bone=piece.bone;
+      const joint=wrist?rig['elbow'+side]:piece.ankle.knee;
+      const tip=wrist?new Vec3(p.x+(side==='L'?1:-1)*.118*s.x,p.y-.476*s.y,p.z+.516*s.z):piece.ankle;
+      link(bone,bone,joint,s.x*(wrist ? .332 : .415),tag);
+      link(joint,joint,tip,s.x*(wrist ? .24 : .328),tag);
+      if(piece.ankle){
+        const toe=new Vec3(p.x,p.y-.431*s.y,p.z+.72*s.z);
+        link(tip,tip,toe,s.y*.061,tag);
+      }
+    }
+    if(enemy.type==='bell')link(spine,new Vec3(0,1.38,0),new Vec3(0,1.93,0),.431);
+    if(enemy.type==='flayed'){
+      // La dépose retire aussi les volumes du reliquaire.
+      for(const x of [-.376,0,.376]){
+        link(spine,new Vec3(x,.762,.53),new Vec3(x,1.685,.53),.206,'reliquary');
+      }
+    }
+    return volumes;
+  }
+
+  // Intersection d'un rayon unitaire avec le manchon entre deux os, puis
+  // avec ses deux calottes. Le cas parallèle est couvert par les calottes.
+  function rayLimb(o,d,volume,scale){
+    const {bone,from,to}=volume;
+    const a=M.transformPointMat4(_limbStart,from,bone.world);
+    const b=M.transformPointMat4(_limbEnd,to,bone.world);
+    const r=scale*volume.r;
+    const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z;
+    const ox=o.x-a.x,oy=o.y-a.y,oz=o.z-a.z;
+    const lengthSq=x*x+y*y+z*z;
+    const along=x*d.x+y*d.y+z*d.z, projection=x*ox+y*oy+z*oz;
+    const slope=lengthSq-along*along;
+    let near=Infinity;
+    if(slope>1e-10){
+      const k=lengthSq*(ox*d.x+oy*d.y+oz*d.z)-projection*along;
+      const c=lengthSq*(ox*ox+oy*oy+oz*oz-r*r)-projection*projection;
+      const delta=k*k-c*slope;
+      if(delta>=0){
+        const entry=(-k-Math.sqrt(delta))/slope;
+        const axis=projection+entry*along;
+        if(axis>=0&&axis<=lengthSq&&entry>=0)near=entry;
+      }
+    }
+    return Math.min(near,raySphere(o,d,a,r),raySphere(o,d,b,r));
+  }
+
+  const _limbStart=new Vec3(),_limbEnd=new Vec3();
+
+  // Les trois axes du modèle restent orthogonaux. La transposée divisée
+  // par le carré des échelles ramène le rayon dans la sphère locale de rayon 1/2.
+  function rayModel(o,d,m){
+    const x=o.x-m[12],y=o.y-m[13],z=o.z-m[14];
+    let a=0,b=0,c=-.25;
+    for(let i=0;i<12;i+=4){
+      const u=m[i],v=m[i+1],w=m[i+2];
+      const length2=u*u+v*v+w*w;
+      if(length2<1e-12)return Infinity;
+      const ox=(x*u+y*v+z*w)/length2,dx=(d.x*u+d.y*v+d.z*w)/length2;
+      a+=dx*dx;b+=ox*dx;c+=ox*ox;
+    }
     const discriminant=b*b-a*c;
     if(discriminant<0||a<=0)return Infinity;
     const root=Math.sqrt(discriminant),near=(-b-root)/a,far=(-b+root)/a;
@@ -1856,7 +2308,7 @@
   }
 
   const _vA=new Vec3(),_vB=new Vec3(),_vC=new Vec3(),_vD=new Vec3();
-  const _hitBody=new Vec3(),_hitHead=new Vec3();
+  const _hitBody=new Vec3(),_hitEnd=new Vec3(),_hitMatrix=mat4();
 
   NT.Entities={Player,Enemy,Projectile,Pickup};
 })();

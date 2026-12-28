@@ -448,6 +448,30 @@
       this._noise({ duration:.14,gain:clamp(.08+amount*.004,.08,.22),filter:420,q:.7,type:'lowpass' });
       this._tone({ frequency:76,endFrequency:42,duration:.18,gain:.12,type:'sawtooth' });
     }
+    foley(kind,position,listener,yaw,heavy,wet,force=1){
+      if(!this.context||!this.started||!this.volume||this.context.state!=='running')return;
+      const t=this.context.currentTime,step=kind==='step';
+      // Fenêtres séparées pour que les pas d'une horde ne couvrent pas
+      // le premier impact au sol. Aucune consommation du hasard du combat.
+      if(step){
+        if(t<(this.nextFoot??0))return;
+        this.nextFoot=t+(heavy?.14:.093);
+      }else{
+        if(t<(this.nextDrop??0))return;
+        this.nextDrop=t+.071;
+      }
+      const {pan,attenuation}=this.spatialPan(position,listener,yaw);
+      const volume=attenuation*clamp(force,.27,1.3)*(step?.28:.97);
+      const offset=(.3+t*.81)%1.36;
+      this._noise({offset,pan,type:'lowpass',filter:heavy?287:424,duration:heavy?.243:.148,gain:volume*(heavy?.373:.252)});
+      this._tone({pan,type:'triangle',frequency:heavy?96:138,endFrequency:heavy?32:44,
+        delay:.009,duration:heavy?.242:.115,gain:volume*.113});
+      if(wet)this._noise({offset:offset+.176,pan,filter:1460,q:.76,duration:.32,attack:.035,gain:volume*.217});
+      else if(heavy||!step){
+        this._noise({offset:offset+.062,pan,filter:1838,q:2.63,duration:.114,gain:volume*.089});
+        this._tone({pan,frequency:heavy?453:703,endFrequency:heavy?397:635,duration:.159,gain:volume*.027,delay:.046});
+      }
+    }
     enemy(kind = 'growl', position, listener, yaw = 0) {
       this.init();
       const spatial = this.spatialPan(position, listener, yaw);

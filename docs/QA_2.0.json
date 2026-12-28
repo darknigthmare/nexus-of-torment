@@ -1,0 +1,3340 @@
+{
+  "version": "2.0.0",
+  "name": "NEXUS OF TORMENT — Liturgie nerveuse",
+  "date": "2026-12-28",
+  "base": "f22a59c916263065acffcbe2816c027a1cc350a9",
+  "build": {
+    "files": 57,
+    "bytes": 13606768,
+    "revision": "nexus-of-torment-build-6f9d86871b32a6e30b64ade2dcc2495f81f8c38d2bec41d5b7ce2fc78ed69d6b",
+    "portableBytes": 17673585,
+    "portableSHA256": "b15066ce2f5d0930adfc7229a3726f7b7d433478b06e3eef5880e402384862d5",
+    "previousPortableSHA256": "fcc7e4efa3010e48042ce7dcb90f0b4430df62ba1b39b80982005219db36d236"
+  },
+  "geometry": {
+    "originalTriangles": 89233,
+    "closeTriangles": 552894,
+    "models": [
+      {
+        "id": "sutured",
+        "name": "Le Suturé",
+        "before": 6360,
+        "close": 55269,
+        "intermediate": 15531,
+        "secondary": 6360,
+        "distant": 1014,
+        "draws": 13
+      },
+      {
+        "id": "hookbearer",
+        "name": "Le Porte-Crochet",
+        "before": 7358,
+        "close": 47592,
+        "intermediate": 11996,
+        "secondary": 7372,
+        "distant": 1560,
+        "draws": 14
+      },
+      {
+        "id": "cherub",
+        "name": "Chérubin de Chair",
+        "before": 2384,
+        "close": 24547,
+        "intermediate": 6846,
+        "secondary": 2384,
+        "distant": 648,
+        "draws": 6
+      },
+      {
+        "id": "confessor",
+        "name": "Le Confesseur",
+        "before": 3472,
+        "close": 32457,
+        "intermediate": 8203,
+        "secondary": 4312,
+        "distant": 651,
+        "draws": 9
+      },
+      {
+        "id": "grinder",
+        "name": "Ascète Broyeur",
+        "before": 7922,
+        "close": 52189,
+        "intermediate": 13500,
+        "secondary": 7922,
+        "distant": 1746,
+        "draws": 15
+      },
+      {
+        "id": "flayed",
+        "name": "L’Écorché Liturgique",
+        "before": 6502,
+        "close": 42850,
+        "intermediate": 10195,
+        "secondary": 6502,
+        "distant": 1026,
+        "draws": 14
+      },
+      {
+        "id": "bell",
+        "name": "La Cloche Vivante",
+        "before": 4728,
+        "close": 19783,
+        "intermediate": 5666,
+        "secondary": 4728,
+        "distant": 1368,
+        "draws": 5
+      },
+      {
+        "id": "twin",
+        "name": "Jumelle du Voile",
+        "before": 7048,
+        "close": 50056,
+        "intermediate": 12907,
+        "secondary": 7048,
+        "distant": 916,
+        "draws": 14
+      },
+      {
+        "id": "choir",
+        "name": "Chœur des Plaies",
+        "before": 8622,
+        "close": 42524,
+        "intermediate": 10460,
+        "secondary": 8622,
+        "distant": 1970,
+        "draws": 5
+      },
+      {
+        "id": "gatekeeper",
+        "name": "Gardien du Seuil",
+        "before": 9982,
+        "close": 54227,
+        "intermediate": 12849,
+        "secondary": 9982,
+        "distant": 2316,
+        "draws": 18
+      },
+      {
+        "id": "archdeacon",
+        "name": "Archidiacre des Nerfs",
+        "before": 9898,
+        "close": 55986,
+        "intermediate": 14420,
+        "secondary": 9898,
+        "distant": 3326,
+        "draws": 17
+      },
+      {
+        "id": "foreman",
+        "name": "Le Contremaître de fonte",
+        "before": 8267,
+        "close": 39515,
+        "intermediate": 13746,
+        "secondary": 8267,
+        "distant": 2081,
+        "draws": 12
+      },
+      {
+        "id": "clock",
+        "name": "La Pointeuse",
+        "before": 6690,
+        "close": 35899,
+        "intermediate": 11554,
+        "secondary": 6690,
+        "distant": 2010,
+        "draws": 14
+      }
+    ],
+    "sharedMoulds": 236,
+    "vertexAndIndexDataBytes": 19723823,
+    "occlusion": {
+      "parts": 140,
+      "vertices": 471036,
+      "directions": 88,
+      "digest": "a1c79126856b0bddca91f81cd0082e6c606a683311a82e05950ae0faf6245d8a"
+    }
+  },
+  "assembly": {
+    "weapons": [
+      {
+        "id": "rifle",
+        "name": "WARD-9",
+        "kind": "AUTO · BALISTIQUE",
+        "triangles": 35542,
+        "drawCalls": 11,
+        "parts": 82
+      },
+      {
+        "id": "shotgun",
+        "name": "ABSOLUTION",
+        "kind": "POMPE · CONCUSSIF",
+        "triangles": 39142,
+        "drawCalls": 14,
+        "parts": 75
+      },
+      {
+        "id": "smg",
+        "name": "SPINE RIPPER",
+        "kind": "AUTO · SUPPRESSION",
+        "triangles": 35214,
+        "drawCalls": 12,
+        "parts": 90
+      },
+      {
+        "id": "nailgun",
+        "name": "CLOUEUR RITUEL",
+        "kind": "SEMI · PERFORANT",
+        "triangles": 37648,
+        "drawCalls": 13,
+        "parts": 70
+      },
+      {
+        "id": "chainlance",
+        "name": "VESPER",
+        "kind": "LANCE-CHAÎNES · ENTRAVE",
+        "triangles": 36876,
+        "drawCalls": 14,
+        "parts": 77
+      },
+      {
+        "id": "exorcist",
+        "name": "SANCTIFICATEUR",
+        "kind": "FAISCEAU · PURIFICATEUR",
+        "triangles": 35522,
+        "drawCalls": 13,
+        "parts": 80
+      },
+      {
+        "id": "saw",
+        "name": "SCIE DE DÉPOSE",
+        "kind": "CONTACT · DÉMONTAGE",
+        "triangles": 41580,
+        "drawCalls": 14,
+        "parts": 128
+      },
+      {
+        "id": "capsule",
+        "name": "LANCE-GRENADES DE CONFINEMENT",
+        "kind": "CAPSULE · ENTRAVE",
+        "triangles": 44482,
+        "drawCalls": 12,
+        "parts": 127
+      },
+      {
+        "id": "echo",
+        "name": "LUNETTE D’ÉCHO",
+        "kind": "PRÉCISION · RÉSONANCE",
+        "triangles": 44418,
+        "drawCalls": 11,
+        "parts": 125
+      }
+    ],
+    "objects": [
+      {
+        "id": "health",
+        "name": "Soin",
+        "triangles": 1628
+      },
+      {
+        "id": "armor",
+        "name": "Armure",
+        "triangles": 762
+      },
+      {
+        "id": "ammo",
+        "name": "Munitions",
+        "triangles": 1914
+      },
+      {
+        "id": "essence",
+        "name": "Essence",
+        "triangles": 966
+      },
+      {
+        "id": "hook",
+        "name": "Crochet",
+        "triangles": 442
+      },
+      {
+        "id": "bone",
+        "name": "Éclat d’os",
+        "triangles": 180
+      },
+      {
+        "id": "sentence",
+        "name": "Sentence",
+        "triangles": 612
+      },
+      {
+        "id": "bolt",
+        "name": "Trait",
+        "triangles": 312
+      },
+      {
+        "id": "corruption",
+        "name": "Corruption",
+        "triangles": 355
+      },
+      {
+        "id": "grenade",
+        "name": "Grenade",
+        "triangles": 1848
+      },
+      {
+        "id": "shock",
+        "name": "Isolateurs",
+        "triangles": 2028
+      },
+      {
+        "id": "witness",
+        "name": "Témoin",
+        "triangles": 1962
+      },
+      {
+        "id": "archive",
+        "name": "Bande d’archive",
+        "triangles": 5276
+      },
+      {
+        "id": "seal",
+        "name": "Sceau",
+        "triangles": 456
+      },
+      {
+        "id": "stationRing",
+        "name": "Bague de station",
+        "triangles": 2428
+      },
+      {
+        "id": "pedestal",
+        "name": "Socle",
+        "triangles": 1414
+      }
+    ],
+    "sectors": [
+      {
+        "id": "sanctum",
+        "name": "Sanctuaire de Fer",
+        "parts": 1608,
+        "wetTexels": 9363,
+        "shadowPixels": 7378,
+        "hazePixels": 245422,
+        "unstablePixels": 0
+      },
+      {
+        "id": "nave",
+        "name": "Nef des Sutures",
+        "parts": 2004,
+        "wetTexels": 8035,
+        "shadowPixels": 4917,
+        "hazePixels": 213393,
+        "unstablePixels": 0
+      },
+      {
+        "id": "ossuary",
+        "name": "Ossuaire des Crochets",
+        "parts": 1635,
+        "wetTexels": 10272,
+        "shadowPixels": 7428,
+        "hazePixels": 241025,
+        "unstablePixels": 0
+      },
+      {
+        "id": "chapel",
+        "name": "Chapelle de Chair",
+        "parts": 893,
+        "wetTexels": 8227,
+        "shadowPixels": 12830,
+        "hazePixels": 190882,
+        "unstablePixels": 0
+      },
+      {
+        "id": "works",
+        "name": "Atelier du Supplice",
+        "parts": 1063,
+        "wetTexels": 5785,
+        "shadowPixels": 1326,
+        "hazePixels": 247400,
+        "unstablePixels": 0
+      },
+      {
+        "id": "gallery",
+        "name": "Galerie des Crochets",
+        "parts": 944,
+        "wetTexels": 8937,
+        "shadowPixels": 11259,
+        "hazePixels": 245709,
+        "unstablePixels": 0
+      },
+      {
+        "id": "heart",
+        "name": "Cœur du Nexus",
+        "parts": 1279,
+        "wetTexels": 8490,
+        "shadowPixels": 2630,
+        "hazePixels": 236029,
+        "unstablePixels": 0
+      }
+    ],
+    "addedParts": 9426,
+    "maps": 8,
+    "mapBytes": 4332861
+  },
+  "motion": {
+    "dropTests": [
+      {
+        "sector": "sanctum",
+        "id": "sutured",
+        "points": 17,
+        "chestAboveGroundCm": 29,
+        "firstContactMs": 367,
+        "peakConstraintDeviationPct": 1
+      },
+      {
+        "sector": "sanctum",
+        "id": "hookbearer",
+        "points": 17,
+        "chestAboveGroundCm": 33,
+        "firstContactMs": 450,
+        "peakConstraintDeviationPct": 1
+      },
+      {
+        "sector": "sanctum",
+        "id": "cherub",
+        "points": 6,
+        "chestAboveGroundCm": 19,
+        "firstContactMs": 767,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "sanctum",
+        "id": "confessor",
+        "points": 10,
+        "chestAboveGroundCm": 32,
+        "firstContactMs": 483,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "sanctum",
+        "id": "grinder",
+        "points": 17,
+        "chestAboveGroundCm": 54,
+        "firstContactMs": 433,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "sanctum",
+        "id": "flayed",
+        "points": 17,
+        "chestAboveGroundCm": 40,
+        "firstContactMs": 433,
+        "peakConstraintDeviationPct": 1
+      },
+      {
+        "sector": "sanctum",
+        "id": "bell",
+        "points": 6,
+        "chestAboveGroundCm": 46,
+        "firstContactMs": 450,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "sanctum",
+        "id": "twin",
+        "points": 17,
+        "chestAboveGroundCm": 28,
+        "firstContactMs": 400,
+        "peakConstraintDeviationPct": 1
+      },
+      {
+        "sector": "sanctum",
+        "id": "choir",
+        "points": 5,
+        "chestAboveGroundCm": 35,
+        "firstContactMs": 750,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "sanctum",
+        "id": "gatekeeper",
+        "points": 17,
+        "chestAboveGroundCm": 84,
+        "firstContactMs": 750,
+        "peakConstraintDeviationPct": 1
+      },
+      {
+        "sector": "sanctum",
+        "id": "archdeacon",
+        "points": 10,
+        "chestAboveGroundCm": 62,
+        "firstContactMs": 850,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "sanctum",
+        "id": "foreman",
+        "points": 11,
+        "chestAboveGroundCm": 88,
+        "firstContactMs": 850,
+        "peakConstraintDeviationPct": 4
+      },
+      {
+        "sector": "sanctum",
+        "id": "clock",
+        "points": 6,
+        "chestAboveGroundCm": 83,
+        "firstContactMs": 750,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "gallery",
+        "id": "sutured",
+        "points": 17,
+        "chestAboveGroundCm": 29,
+        "firstContactMs": 317,
+        "peakConstraintDeviationPct": 2
+      },
+      {
+        "sector": "gallery",
+        "id": "hookbearer",
+        "points": 17,
+        "chestAboveGroundCm": 33,
+        "firstContactMs": 367,
+        "peakConstraintDeviationPct": 1
+      },
+      {
+        "sector": "gallery",
+        "id": "cherub",
+        "points": 6,
+        "chestAboveGroundCm": 19,
+        "firstContactMs": 717,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "gallery",
+        "id": "confessor",
+        "points": 10,
+        "chestAboveGroundCm": 32,
+        "firstContactMs": 400,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "gallery",
+        "id": "grinder",
+        "points": 17,
+        "chestAboveGroundCm": 54,
+        "firstContactMs": 383,
+        "peakConstraintDeviationPct": 1
+      },
+      {
+        "sector": "gallery",
+        "id": "flayed",
+        "points": 17,
+        "chestAboveGroundCm": 40,
+        "firstContactMs": 350,
+        "peakConstraintDeviationPct": 1
+      },
+      {
+        "sector": "gallery",
+        "id": "bell",
+        "points": 6,
+        "chestAboveGroundCm": 46,
+        "firstContactMs": 400,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "gallery",
+        "id": "twin",
+        "points": 17,
+        "chestAboveGroundCm": 28,
+        "firstContactMs": 333,
+        "peakConstraintDeviationPct": 1
+      },
+      {
+        "sector": "gallery",
+        "id": "choir",
+        "points": 5,
+        "chestAboveGroundCm": 35,
+        "firstContactMs": 700,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "gallery",
+        "id": "gatekeeper",
+        "points": 17,
+        "chestAboveGroundCm": 84,
+        "firstContactMs": 633,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "gallery",
+        "id": "archdeacon",
+        "points": 10,
+        "chestAboveGroundCm": 62,
+        "firstContactMs": 783,
+        "peakConstraintDeviationPct": 0
+      },
+      {
+        "sector": "gallery",
+        "id": "foreman",
+        "points": 11,
+        "chestAboveGroundCm": 88,
+        "firstContactMs": 933,
+        "peakConstraintDeviationPct": 4
+      },
+      {
+        "sector": "gallery",
+        "id": "clock",
+        "points": 6,
+        "chestAboveGroundCm": 83,
+        "firstContactMs": 667,
+        "peakConstraintDeviationPct": 0
+      }
+    ],
+    "soleSamples": 2304,
+    "support": 1248,
+    "maxErrorMm": 0.00011927261944766343,
+    "anchoredMarks": 13,
+    "impacts": 840,
+    "blocked": 840,
+    "limbHits": 165,
+    "salvos": [
+      {
+        "label": "equilibre",
+        "touch": false,
+        "reduced": false,
+        "low": false,
+        "switching": false,
+        "cap": 6,
+        "max": 6,
+        "collision": 0,
+        "rest": 0,
+        "contact": 6,
+        "health": 125,
+        "kills": 6,
+        "shots": 12,
+        "hits": 12,
+        "headshots": 12,
+        "score": 1152.5,
+        "buffer": [
+          1280,
+          720
+        ],
+        "error": 0
+      },
+      {
+        "label": "tactile",
+        "touch": true,
+        "reduced": false,
+        "low": false,
+        "switching": false,
+        "cap": 2,
+        "max": 2,
+        "collision": 0,
+        "rest": 0,
+        "contact": 2,
+        "health": 125,
+        "kills": 6,
+        "shots": 12,
+        "hits": 12,
+        "headshots": 12,
+        "score": 1152.5,
+        "buffer": [
+          844,
+          390
+        ],
+        "error": 0
+      },
+      {
+        "label": "performance",
+        "touch": false,
+        "reduced": false,
+        "low": true,
+        "switching": false,
+        "cap": 2,
+        "max": 2,
+        "collision": 0,
+        "rest": 0,
+        "contact": 2,
+        "health": 125,
+        "kills": 6,
+        "shots": 12,
+        "hits": 12,
+        "headshots": 12,
+        "score": 1152.5,
+        "buffer": [
+          896,
+          504
+        ],
+        "error": 0
+      },
+      {
+        "label": "reduit",
+        "touch": true,
+        "reduced": true,
+        "low": false,
+        "switching": false,
+        "cap": 0,
+        "max": 0,
+        "collision": 0,
+        "rest": 0,
+        "contact": 0,
+        "health": 125,
+        "kills": 6,
+        "shots": 12,
+        "hits": 12,
+        "headshots": 12,
+        "score": 1152.5,
+        "buffer": [
+          844,
+          390
+        ],
+        "error": 0
+      },
+      {
+        "label": "transition",
+        "touch": false,
+        "reduced": false,
+        "low": false,
+        "switching": true,
+        "cap": 2,
+        "max": 4,
+        "collision": 0,
+        "rest": 0,
+        "contact": 4,
+        "health": 125,
+        "kills": 6,
+        "shots": 12,
+        "hits": 12,
+        "headshots": 12,
+        "score": 1152.5,
+        "buffer": [
+          896,
+          504
+        ],
+        "error": 0
+      }
+    ]
+  },
+  "studio": {
+    "browser": "159.0.8154.113",
+    "offline": true,
+    "actorsAndObjects": 68,
+    "motionAndWeaponPoses": 145,
+    "inspections": 26,
+    "inspectChecks": 16,
+    "defaultFraming": {
+      "models": 22,
+      "ratios": 9,
+      "poses": 91,
+      "projectedVertices": 490315644,
+      "largestAbsNdc": 0.9831923838544664,
+      "limit": 0.989
+    },
+    "comparisons": [
+      {
+        "name": "01-fer",
+        "viewport": {
+          "width": 1440,
+          "height": 810
+        },
+        "sector": "sanctum",
+        "surface": "iron",
+        "membrane": true,
+        "ivory": true,
+        "weapon": "rifle",
+        "canvas": [
+          1440,
+          810
+        ],
+        "pose": [
+          1.7,
+          12.65,
+          -0.13,
+          -0.39
+        ],
+        "height": 1.72,
+        "fov": 82,
+        "actors": [
+          [
+            "grinder",
+            -1,
+            4
+          ],
+          [
+            "sutured",
+            4,
+            4.6
+          ]
+        ],
+        "touch": false,
+        "hud": true,
+        "time": 2.2,
+        "error": 0,
+        "before": {
+          "draws": 65,
+          "instances": 20,
+          "sha256": "c6eb5791bd34929852b50b49596a1d0898ce3e53fcadd0529ed7e024875f7ab8"
+        },
+        "after": {
+          "draws": 73,
+          "instances": 28,
+          "sha256": "644410b77102f82df08cd00621bf8267bf110364ecf18ebffd187d0f9965f8f8"
+        }
+      },
+      {
+        "name": "02-nef",
+        "viewport": {
+          "width": 1440,
+          "height": 810
+        },
+        "sector": "nave",
+        "surface": "sutures",
+        "membrane": true,
+        "ivory": true,
+        "weapon": "echo",
+        "canvas": [
+          1440,
+          810
+        ],
+        "pose": [
+          -1.95,
+          -10,
+          0.155,
+          -0.15
+        ],
+        "height": 1.72,
+        "fov": 82,
+        "actors": [
+          [
+            "grinder",
+            1.8,
+            -17
+          ],
+          [
+            "sutured",
+            -3.95,
+            -15
+          ],
+          [
+            "confessor",
+            -0.5,
+            -20
+          ]
+        ],
+        "touch": false,
+        "hud": true,
+        "time": 2.2,
+        "error": 0,
+        "before": {
+          "draws": 68,
+          "instances": 27,
+          "sha256": "bec248ba321aab33ca8ca1d1c603f75bc4ba557bbcf7ab6b16a8f63b3e0a70c8"
+        },
+        "after": {
+          "draws": 85,
+          "instances": 37,
+          "sha256": "cb3614816981ea101c3ffec416c7fd0edd8e53c181f3e04c691cc90d84faa0a1"
+        }
+      },
+      {
+        "name": "03-grilles",
+        "viewport": {
+          "width": 1440,
+          "height": 810
+        },
+        "sector": "ossuary",
+        "surface": "grate",
+        "membrane": true,
+        "ivory": true,
+        "weapon": "shotgun",
+        "canvas": [
+          1440,
+          810
+        ],
+        "pose": [
+          -4.5,
+          -9.6,
+          0.24,
+          -0.275
+        ],
+        "height": 1.72,
+        "fov": 82,
+        "actors": [
+          [
+            "flayed",
+            -5.3,
+            -15.9
+          ],
+          [
+            "bell",
+            -1.6,
+            -17.1
+          ]
+        ],
+        "touch": false,
+        "hud": true,
+        "time": 2.2,
+        "error": 0,
+        "before": {
+          "draws": 64,
+          "instances": 15,
+          "sha256": "46deab6b89d0006087dab84384be5549838f9fdfa8e1a0843a1f6ffed6b7dd12"
+        },
+        "after": {
+          "draws": 71,
+          "instances": 19,
+          "sha256": "af75e94b8f9340990289139a1bb58a19a9389c4fa0fbc82f67471da4c3708d0e"
+        }
+      },
+      {
+        "name": "04-ecorche",
+        "viewport": {
+          "width": 1440,
+          "height": 810
+        },
+        "sector": "sanctum",
+        "surface": "iron",
+        "membrane": true,
+        "ivory": true,
+        "weapon": "saw",
+        "canvas": [
+          1440,
+          810
+        ],
+        "pose": [
+          0,
+          13,
+          0,
+          -0.17
+        ],
+        "height": 1.72,
+        "fov": 82,
+        "actors": [
+          [
+            "flayed",
+            -0.69,
+            10.96
+          ],
+          [
+            "grinder",
+            2.45,
+            7
+          ],
+          [
+            "sutured",
+            -3,
+            6.4
+          ]
+        ],
+        "touch": false,
+        "hud": true,
+        "time": 2.2,
+        "error": 0,
+        "before": {
+          "draws": 67,
+          "instances": 30,
+          "sha256": "ad64910d4cc2fbc3ce3a670174fddfff0b22000ea08a8c39cf7dd0d854e68f64"
+        },
+        "after": {
+          "draws": 82,
+          "instances": 42,
+          "sha256": "280b23e0f43237531b0ff8a231f5a127188f28afec3a6c9fa279d9695e56543a"
+        }
+      },
+      {
+        "name": "05-portrait",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "sector": "nave",
+        "surface": "sutures",
+        "membrane": true,
+        "ivory": true,
+        "weapon": "capsule",
+        "canvas": [
+          390,
+          844
+        ],
+        "pose": [
+          0,
+          12,
+          0,
+          0.045
+        ],
+        "height": 1.72,
+        "fov": 82,
+        "actors": [
+          [
+            "sutured",
+            -0.49,
+            8.35
+          ],
+          [
+            "flayed",
+            0.7,
+            6.55
+          ]
+        ],
+        "touch": true,
+        "hud": true,
+        "time": 2.2,
+        "error": 0,
+        "before": {
+          "draws": 61,
+          "instances": 19,
+          "sha256": "f0d70688c311a84fbe5bea1221f20deba2aaa181ad76f34bf9066457c3a70ac1"
+        },
+        "after": {
+          "draws": 67,
+          "instances": 27,
+          "sha256": "52909a4afdf3ce541c37e0bc66b6221718e863e450aa29989c224f4b56a9869c"
+        }
+      },
+      {
+        "name": "06-suture",
+        "viewport": {
+          "width": 1440,
+          "height": 810
+        },
+        "sector": "ossuary",
+        "surface": "grate",
+        "membrane": true,
+        "ivory": true,
+        "weapon": "rifle",
+        "canvas": [
+          1440,
+          810
+        ],
+        "pose": [
+          -4.2,
+          20,
+          0.14,
+          -0.28
+        ],
+        "height": 1.72,
+        "fov": 82,
+        "actors": [
+          [
+            "sutured",
+            -4.64,
+            18.48
+          ],
+          [
+            "grinder",
+            -1.1,
+            14.4
+          ]
+        ],
+        "touch": false,
+        "hud": true,
+        "time": 2.2,
+        "error": 0,
+        "before": {
+          "draws": 62,
+          "instances": 20,
+          "sha256": "f5ff6780c94a3ce2e1d8ea9b2fee093159853061096f1793461ee19137c1396d"
+        },
+        "after": {
+          "draws": 75,
+          "instances": 28,
+          "sha256": "ab60b2efe7dee197f9b7c3ee816036c07fde2e7aac757d045c3685d7a8880363"
+        }
+      }
+    ],
+    "gamepad": {
+      "chrome": "159.0.8154.113",
+      "simulated": true,
+      "steps": [
+        "Entrée gatekeeper",
+        "Stick et RB",
+        "LB",
+        "Croix",
+        "Animation",
+        "Éclairage",
+        "Retour B",
+        "Entrée capsule",
+        "Stick et RB",
+        "LB",
+        "Croix",
+        "Animation",
+        "Éclairage",
+        "Retour B",
+        "Fermer B"
+      ]
+    },
+    "proofs": [
+      {
+        "file": "docs/screenshots/v1.9.1-visage.webp",
+        "sha256": "d89ccd581ef29ad356cf6ff7b6b212d87f0b42489fe9cf24498ff0f536688078"
+      },
+      {
+        "file": "docs/screenshots/v2.0.0-visage.webp",
+        "sha256": "d44554eb1a621cd96029df4cbdd4cbf1b772f811be288d8650a3e167616a80fd"
+      },
+      {
+        "file": "docs/screenshots/v1.9.1-crochet.webp",
+        "sha256": "29ecf062132e291cd5298c2c0c84e3b0d838d0eac05b50d831ba6141ff610d58"
+      },
+      {
+        "file": "docs/screenshots/v2.0.0-crochet.webp",
+        "sha256": "614d89501803c9efe9d34b2d723b263271238f3474b6a4ed77e65724a124c676"
+      }
+    ]
+  },
+  "migration": {
+    "oldCommit": "6080422e9a49c5d90ebdd94ef21216ec0679108e",
+    "previous": "nexus-of-torment-build-c660ae81feefd0ab42640fa9e964e81835e6da5b737c64a461578e5d9e249d54",
+    "current": "nexus-of-torment-build-6f9d86871b32a6e30b64ade2dcc2495f81f8c38d2bec41d5b7ce2fc78ed69d6b",
+    "release": "2.0.0",
+    "chrome": "159.0.8154.113",
+    "checks": [
+      {
+        "incomplete": false,
+        "unavailable": 0,
+        "saved": {
+          "ok": true,
+          "next": 4,
+          "version": "1.6.0"
+        },
+        "waiting": true,
+        "cache": {
+          "relief": 8,
+          "version": "2.0.0",
+          "keys": [
+            "nexus-of-torment-build-6f9d86871b32a6e30b64ade2dcc2495f81f8c38d2bec41d5b7ce2fc78ed69d6b"
+          ],
+          "textures": 17,
+          "next": 4
+        },
+        "resumed": {
+          "state": "playing",
+          "wave": 3,
+          "sector": "ossuary",
+          "difficulty": "nexus",
+          "score": 4321,
+          "health": 61,
+          "essence": 777,
+          "kills": 19,
+          "intermission": true,
+          "webgl": 0
+        },
+        "errors": [],
+        "offlineRequests": 0
+      },
+      {
+        "incomplete": true,
+        "unavailable": 1,
+        "saved": {
+          "ok": true,
+          "next": 4,
+          "version": "1.6.0"
+        },
+        "waiting": true,
+        "cache": {
+          "relief": 8,
+          "version": "2.0.0",
+          "keys": [
+            "nexus-of-torment-build-6f9d86871b32a6e30b64ade2dcc2495f81f8c38d2bec41d5b7ce2fc78ed69d6b"
+          ],
+          "textures": 17,
+          "next": 4
+        },
+        "resumed": {
+          "state": "playing",
+          "wave": 3,
+          "sector": "ossuary",
+          "difficulty": "nexus",
+          "score": 4321,
+          "health": 61,
+          "essence": 777,
+          "kills": 19,
+          "intermission": true,
+          "webgl": 0
+        },
+        "errors": [],
+        "offlineRequests": 0
+      }
+    ]
+  },
+  "loadTest": {
+    "browser": "159.0.8154.113",
+    "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "viewport": [
+      1280,
+      720
+    ],
+    "enemies": 46,
+    "renderOnly": {
+      "method": "Rendu de la Nef avec 46 ennemis et caméra oscillante à pas de temps fixe, hors ligne, sans simulation IA. 80 images de chauffe puis 300 images par passage. Ordre ABBA.",
+      "series": [
+        {
+          "started": "2026-12-28T08:48:48.950Z",
+          "scenes": [
+            {
+              "version": "1.9.1",
+              "frames": 300,
+              "fps": 56.15,
+              "frametime": {
+                "samples": 300,
+                "medianMs": 17.7,
+                "p95Ms": 18.6
+              },
+              "submit": {
+                "samples": 300,
+                "medianMs": 1.1,
+                "p95Ms": 1.4
+              },
+              "gpu": {
+                "samples": 300,
+                "medianMs": 3.394,
+                "p95Ms": 4.354
+              },
+              "instances": 411,
+              "drawCalls": 156,
+              "error": 0,
+              "buffer": [
+                1280,
+                720
+              ]
+            },
+            {
+              "version": "2.0.0",
+              "frames": 300,
+              "fps": 51.64,
+              "frametime": {
+                "samples": 300,
+                "medianMs": 17.7,
+                "p95Ms": 28.6
+              },
+              "submit": {
+                "samples": 300,
+                "medianMs": 1.8,
+                "p95Ms": 3.4
+              },
+              "gpu": {
+                "samples": 300,
+                "medianMs": 6.36,
+                "p95Ms": 12.543
+              },
+              "near": 4,
+              "intermediate": 7,
+              "casters": 32,
+              "shadowTriangles": 180029,
+              "instances": 443,
+              "drawCalls": 208,
+              "error": 0,
+              "buffer": [
+                1280,
+                720
+              ]
+            },
+            {
+              "version": "2.0.0",
+              "frames": 300,
+              "fps": 54.86,
+              "frametime": {
+                "samples": 300,
+                "medianMs": 17.7,
+                "p95Ms": 18.9
+              },
+              "submit": {
+                "samples": 300,
+                "medianMs": 1.8,
+                "p95Ms": 3.4
+              },
+              "gpu": {
+                "samples": 300,
+                "medianMs": 7.118,
+                "p95Ms": 9.327
+              },
+              "near": 4,
+              "intermediate": 7,
+              "casters": 32,
+              "shadowTriangles": 180029,
+              "instances": 443,
+              "drawCalls": 208,
+              "error": 0,
+              "buffer": [
+                1280,
+                720
+              ]
+            },
+            {
+              "version": "1.9.1",
+              "frames": 300,
+              "fps": 53.33,
+              "frametime": {
+                "samples": 300,
+                "medianMs": 17.7,
+                "p95Ms": 22.2
+              },
+              "submit": {
+                "samples": 300,
+                "medianMs": 1.4,
+                "p95Ms": 1.7
+              },
+              "gpu": {
+                "samples": 300,
+                "medianMs": 3.532,
+                "p95Ms": 6.188
+              },
+              "instances": 411,
+              "drawCalls": 156,
+              "error": 0,
+              "buffer": [
+                1280,
+                720
+              ]
+            }
+          ]
+        },
+        {
+          "started": "2026-12-28T08:50:57.436Z",
+          "scenes": [
+            {
+              "version": "1.9.1",
+              "frames": 300,
+              "fps": 53.38,
+              "frametime": {
+                "samples": 300,
+                "medianMs": 17.7,
+                "p95Ms": 31
+              },
+              "submit": {
+                "samples": 300,
+                "medianMs": 1.2,
+                "p95Ms": 1.5
+              },
+              "gpu": {
+                "samples": 300,
+                "medianMs": 3.53,
+                "p95Ms": 5.284
+              },
+              "instances": 411,
+              "drawCalls": 156,
+              "error": 0,
+              "buffer": [
+                1280,
+                720
+              ]
+            },
+            {
+              "version": "2.0.0",
+              "frames": 300,
+              "fps": 52.87,
+              "frametime": {
+                "samples": 300,
+                "medianMs": 17.7,
+                "p95Ms": 27.4
+              },
+              "submit": {
+                "samples": 300,
+                "medianMs": 2,
+                "p95Ms": 3.3
+              },
+              "gpu": {
+                "samples": 300,
+                "medianMs": 6.529,
+                "p95Ms": 10.44
+              },
+              "near": 4,
+              "intermediate": 7,
+              "casters": 32,
+              "shadowTriangles": 180029,
+              "instances": 443,
+              "drawCalls": 208,
+              "error": 0,
+              "buffer": [
+                1280,
+                720
+              ]
+            },
+            {
+              "version": "2.0.0",
+              "frames": 300,
+              "fps": 54.92,
+              "frametime": {
+                "samples": 300,
+                "medianMs": 17.7,
+                "p95Ms": 19.5
+              },
+              "submit": {
+                "samples": 300,
+                "medianMs": 1.9,
+                "p95Ms": 2.9
+              },
+              "gpu": {
+                "samples": 300,
+                "medianMs": 6.38,
+                "p95Ms": 10.145
+              },
+              "near": 4,
+              "intermediate": 7,
+              "casters": 32,
+              "shadowTriangles": 180029,
+              "instances": 443,
+              "drawCalls": 208,
+              "error": 0,
+              "buffer": [
+                1280,
+                720
+              ]
+            },
+            {
+              "version": "1.9.1",
+              "frames": 300,
+              "fps": 52.58,
+              "frametime": {
+                "samples": 300,
+                "medianMs": 17.7,
+                "p95Ms": 27.9
+              },
+              "submit": {
+                "samples": 300,
+                "medianMs": 1.2,
+                "p95Ms": 1.8
+              },
+              "gpu": {
+                "samples": 300,
+                "medianMs": 3.771,
+                "p95Ms": 7.051
+              },
+              "instances": 411,
+              "drawCalls": 156,
+              "error": 0,
+              "buffer": [
+                1280,
+                720
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "simulatedTouchCombat": {
+      "method": "Vague 100 avec IA active, 46 ennemis au départ. Joueur invulnérable, commandes de déplacement et de tir simulées. Quatre créneaux de 8 s, contraste classique puis renforcé.",
+      "series": [
+        {
+          "started": "2026-12-28T08:49:33.495Z",
+          "scenes": [
+            {
+              "shots": 106,
+              "kills": 0,
+              "metres": 152.7,
+              "periods": [
+                {
+                  "contrast": false,
+                  "scale": 1,
+                  "buffer": [
+                    1280,
+                    720
+                  ],
+                  "frames": 405,
+                  "fps": 50.61,
+                  "simulatedTime": 7.73,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 2,
+                  "intermediate": 4,
+                  "casters": 19,
+                  "p95Ms": 31.6,
+                  "gl": 0
+                },
+                {
+                  "contrast": true,
+                  "scale": 1,
+                  "buffer": [
+                    1280,
+                    720
+                  ],
+                  "frames": 403,
+                  "fps": 50.34,
+                  "simulatedTime": 7.83,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 2,
+                  "intermediate": 4,
+                  "casters": 0,
+                  "p95Ms": 34.4,
+                  "gl": 0
+                },
+                {
+                  "contrast": false,
+                  "scale": 1,
+                  "buffer": [
+                    1280,
+                    720
+                  ],
+                  "frames": 425,
+                  "fps": 53.01,
+                  "simulatedTime": 7.83,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 2,
+                  "intermediate": 4,
+                  "casters": 27,
+                  "p95Ms": 18.9,
+                  "gl": 0
+                },
+                {
+                  "contrast": true,
+                  "scale": 1,
+                  "buffer": [
+                    1280,
+                    720
+                  ],
+                  "frames": 402,
+                  "fps": 50.2,
+                  "simulatedTime": 7.74,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 2,
+                  "intermediate": 4,
+                  "casters": 0,
+                  "p95Ms": 32.4,
+                  "gl": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "started": "2026-12-28T08:51:42.687Z",
+          "scenes": [
+            {
+              "shots": 106,
+              "kills": 0,
+              "metres": 153.13,
+              "periods": [
+                {
+                  "contrast": false,
+                  "scale": 1,
+                  "buffer": [
+                    1280,
+                    720
+                  ],
+                  "frames": 401,
+                  "fps": 50.1,
+                  "simulatedTime": 7.72,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 2,
+                  "intermediate": 4,
+                  "casters": 19,
+                  "p95Ms": 30,
+                  "gl": 0
+                },
+                {
+                  "contrast": true,
+                  "scale": 1,
+                  "buffer": [
+                    1280,
+                    720
+                  ],
+                  "frames": 390,
+                  "fps": 48.65,
+                  "simulatedTime": 7.76,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 2,
+                  "intermediate": 4,
+                  "casters": 0,
+                  "p95Ms": 35.1,
+                  "gl": 0
+                },
+                {
+                  "contrast": false,
+                  "scale": 1,
+                  "buffer": [
+                    1280,
+                    720
+                  ],
+                  "frames": 434,
+                  "fps": 54.16,
+                  "simulatedTime": 7.89,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 2,
+                  "intermediate": 4,
+                  "casters": 27,
+                  "p95Ms": 18.5,
+                  "gl": 0
+                },
+                {
+                  "contrast": true,
+                  "scale": 1,
+                  "buffer": [
+                    1280,
+                    720
+                  ],
+                  "frames": 429,
+                  "fps": 53.55,
+                  "simulatedTime": 7.96,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 2,
+                  "intermediate": 4,
+                  "casters": 0,
+                  "p95Ms": 23.2,
+                  "gl": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "adaptiveTouchCombat": {
+      "method": "Vague 100 avec IA active, 46 ennemis au départ. Joueur invulnérable, commandes de déplacement et de tir simulées. Quatre créneaux de 8 s, contraste classique puis renforcé.",
+      "series": [
+        {
+          "started": "2026-12-28T08:50:15.239Z",
+          "scenes": [
+            {
+              "shots": 110,
+              "kills": 0,
+              "metres": 151.56,
+              "periods": [
+                {
+                  "contrast": false,
+                  "scale": 1,
+                  "buffer": [
+                    1280,
+                    720
+                  ],
+                  "frames": 426,
+                  "fps": 53.13,
+                  "simulatedTime": 7.75,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 2,
+                  "intermediate": 4,
+                  "casters": 19,
+                  "p95Ms": 21.6,
+                  "gl": 0
+                },
+                {
+                  "contrast": true,
+                  "scale": 0.7600000000000001,
+                  "buffer": [
+                    973,
+                    547
+                  ],
+                  "frames": 368,
+                  "fps": 45.99,
+                  "simulatedTime": 7.61,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 0,
+                  "intermediate": 2,
+                  "casters": 0,
+                  "p95Ms": 47.8,
+                  "gl": 0
+                },
+                {
+                  "contrast": false,
+                  "scale": 0.7600000000000001,
+                  "buffer": [
+                    973,
+                    547
+                  ],
+                  "frames": 441,
+                  "fps": 55.06,
+                  "simulatedTime": 8,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 0,
+                  "intermediate": 2,
+                  "casters": 0,
+                  "p95Ms": 18.9,
+                  "gl": 0
+                },
+                {
+                  "contrast": true,
+                  "scale": 0.7600000000000001,
+                  "buffer": [
+                    973,
+                    547
+                  ],
+                  "frames": 424,
+                  "fps": 52.89,
+                  "simulatedTime": 7.85,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 0,
+                  "intermediate": 2,
+                  "casters": 0,
+                  "p95Ms": 22.6,
+                  "gl": 0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "started": "2026-12-28T08:52:25.352Z",
+          "scenes": [
+            {
+              "shots": 105,
+              "kills": 0,
+              "metres": 149.3,
+              "periods": [
+                {
+                  "contrast": false,
+                  "scale": 1,
+                  "buffer": [
+                    1280,
+                    720
+                  ],
+                  "frames": 425,
+                  "fps": 53.04,
+                  "simulatedTime": 7.77,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 2,
+                  "intermediate": 4,
+                  "casters": 19,
+                  "p95Ms": 21.6,
+                  "gl": 0
+                },
+                {
+                  "contrast": true,
+                  "scale": 0.7600000000000001,
+                  "buffer": [
+                    973,
+                    547
+                  ],
+                  "frames": 398,
+                  "fps": 49.75,
+                  "simulatedTime": 7.66,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 0,
+                  "intermediate": 2,
+                  "casters": 0,
+                  "p95Ms": 30.3,
+                  "gl": 0
+                },
+                {
+                  "contrast": false,
+                  "scale": 0.7600000000000001,
+                  "buffer": [
+                    973,
+                    547
+                  ],
+                  "frames": 445,
+                  "fps": 55.53,
+                  "simulatedTime": 7.98,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 0,
+                  "intermediate": 2,
+                  "casters": 0,
+                  "p95Ms": 18.4,
+                  "gl": 0
+                },
+                {
+                  "contrast": true,
+                  "scale": 0.6800000000000002,
+                  "buffer": [
+                    870,
+                    490
+                  ],
+                  "frames": 421,
+                  "fps": 52.57,
+                  "simulatedTime": 7.88,
+                  "enemies": [
+                    46,
+                    46
+                  ],
+                  "near": 0,
+                  "intermediate": 2,
+                  "casters": 0,
+                  "p95Ms": 25.6,
+                  "gl": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "endurance": {
+      "started": "2026-12-28T09:08:54.941Z",
+      "browser": "159.0.8154.113",
+      "portableHash": "b15066ce2f5d0930adfc7229a3726f7b7d433478b06e3eef5880e402384862d5",
+      "screen": {
+        "width": 844,
+        "height": 390
+      },
+      "pixelRatio": 2,
+      "duration": 1200,
+      "method": "Tactile simulé, deux contacts, mode sans fin à la vague 20. Dégâts ×4, invulnérabilité, renforts, armes, réserves et visée assistés.",
+      "errors": [],
+      "networkRequests": 0,
+      "minutes": [
+        {
+          "sec": 60.86,
+          "simulated": 59.87,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3250,
+          "fps": 53.41,
+          "p95Ms": 21.2,
+          "scales": [
+            0.65,
+            0.68,
+            0.76,
+            0.84,
+            0.92,
+            1
+          ],
+          "near": 2,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 28,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 306,
+          "kills": 20,
+          "hits": 199,
+          "headshots": 197,
+          "byWeapon": {
+            "rifle": 110,
+            "shotgun": 16,
+            "smg": 180,
+            "nailgun": 0
+          },
+          "metres": 201.42,
+          "twoContactFrames": 2642,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1385,
+            "VertexArray": 586,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 36.84,
+          "dom": {
+            "documents": 1,
+            "nodes": 3059,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 120.67,
+          "simulated": 119.43,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3268,
+          "fps": 54.63,
+          "p95Ms": 18.8,
+          "scales": [
+            0.65
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 39,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 485,
+          "kills": 37,
+          "hits": 268,
+          "headshots": 244,
+          "byWeapon": {
+            "rifle": 111,
+            "shotgun": 16,
+            "smg": 180,
+            "nailgun": 17,
+            "chainlance": 15,
+            "exorcist": 146
+          },
+          "metres": 415.94,
+          "twoContactFrames": 5334,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1399,
+            "VertexArray": 600,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 16.06,
+          "dom": {
+            "documents": 1,
+            "nodes": 3094,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 180.81,
+          "simulated": 179.27,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3275,
+          "fps": 54.47,
+          "p95Ms": 20,
+          "scales": [
+            0.65
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 40,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 762,
+          "kills": 51,
+          "hits": 319,
+          "headshots": 290,
+          "byWeapon": {
+            "rifle": 211,
+            "shotgun": 29,
+            "smg": 344,
+            "nailgun": 17,
+            "chainlance": 15,
+            "exorcist": 146
+          },
+          "metres": 629.96,
+          "twoContactFrames": 8024,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1399,
+            "VertexArray": 600,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 26.26,
+          "dom": {
+            "documents": 1,
+            "nodes": 3161,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 240.95,
+          "simulated": 238.6,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3287,
+          "fps": 54.66,
+          "p95Ms": 23.1,
+          "scales": [
+            0.65,
+            0.69,
+            0.71,
+            0.77
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 24,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            1019,
+            471
+          ],
+          "shots": 924,
+          "kills": 58,
+          "hits": 348,
+          "headshots": 314,
+          "byWeapon": {
+            "rifle": 215,
+            "shotgun": 29,
+            "smg": 344,
+            "nailgun": 33,
+            "chainlance": 27,
+            "exorcist": 276
+          },
+          "metres": 829.14,
+          "twoContactFrames": 10700,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1399,
+            "VertexArray": 600,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 26.28,
+          "dom": {
+            "documents": 1,
+            "nodes": 3036,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 300.82,
+          "simulated": 298.1,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3243,
+          "fps": 54.16,
+          "p95Ms": 21.1,
+          "scales": [
+            0.65,
+            0.69
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 27,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 1208,
+          "kills": 69,
+          "hits": 444,
+          "headshots": 363,
+          "byWeapon": {
+            "rifle": 330,
+            "shotgun": 44,
+            "smg": 498,
+            "nailgun": 33,
+            "chainlance": 27,
+            "exorcist": 276
+          },
+          "metres": 1036.56,
+          "twoContactFrames": 13366,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1399,
+            "VertexArray": 600,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 34.08,
+          "dom": {
+            "documents": 1,
+            "nodes": 3176,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 360.64,
+          "simulated": 357.62,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3296,
+          "fps": 55.11,
+          "p95Ms": 18.7,
+          "scales": [
+            0.65
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 26,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 1378,
+          "kills": 77,
+          "hits": 498,
+          "headshots": 386,
+          "byWeapon": {
+            "rifle": 330,
+            "shotgun": 44,
+            "smg": 498,
+            "nailgun": 48,
+            "chainlance": 42,
+            "exorcist": 416
+          },
+          "metres": 1251.04,
+          "twoContactFrames": 16073,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1399,
+            "VertexArray": 600,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 28.46,
+          "dom": {
+            "documents": 1,
+            "nodes": 3142,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 420.84,
+          "simulated": 417.58,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3343,
+          "fps": 55.51,
+          "p95Ms": 18.5,
+          "scales": [
+            0.65
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 26,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 1672,
+          "kills": 86,
+          "hits": 597,
+          "headshots": 433,
+          "byWeapon": {
+            "rifle": 436,
+            "shotgun": 59,
+            "smg": 671,
+            "nailgun": 48,
+            "chainlance": 42,
+            "exorcist": 416
+          },
+          "metres": 1482.4,
+          "twoContactFrames": 18829,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1405,
+            "VertexArray": 602,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 20.26,
+          "dom": {
+            "documents": 1,
+            "nodes": 3032,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 480.87,
+          "simulated": 477.29,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3324,
+          "fps": 55.37,
+          "p95Ms": 18.5,
+          "scales": [
+            0.65
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 41,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 1830,
+          "kills": 92,
+          "hits": 616,
+          "headshots": 449,
+          "byWeapon": {
+            "rifle": 439,
+            "shotgun": 59,
+            "smg": 671,
+            "nailgun": 65,
+            "chainlance": 54,
+            "exorcist": 542
+          },
+          "metres": 1710.1,
+          "twoContactFrames": 21576,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1405,
+            "VertexArray": 602,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 16.21,
+          "dom": {
+            "documents": 1,
+            "nodes": 3122,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 540.16,
+          "simulated": 536.45,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3335,
+          "fps": 56.26,
+          "p95Ms": 18.4,
+          "scales": [
+            0.65
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 40,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 2111,
+          "kills": 97,
+          "hits": 653,
+          "headshots": 486,
+          "byWeapon": {
+            "rifle": 540,
+            "shotgun": 74,
+            "smg": 836,
+            "nailgun": 65,
+            "chainlance": 54,
+            "exorcist": 542
+          },
+          "metres": 1932.18,
+          "twoContactFrames": 24323,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1405,
+            "VertexArray": 602,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 35.33,
+          "dom": {
+            "documents": 1,
+            "nodes": 3122,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 600.63,
+          "simulated": 596.85,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3411,
+          "fps": 56.4,
+          "p95Ms": 18.4,
+          "scales": [
+            0.65,
+            0.71
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 41,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            1049,
+            485
+          ],
+          "shots": 2275,
+          "kills": 104,
+          "hits": 669,
+          "headshots": 496,
+          "byWeapon": {
+            "rifle": 541,
+            "shotgun": 74,
+            "smg": 836,
+            "nailgun": 82,
+            "chainlance": 66,
+            "exorcist": 676
+          },
+          "metres": 2164.3,
+          "twoContactFrames": 27156,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1405,
+            "VertexArray": 602,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 35.85,
+          "dom": {
+            "documents": 1,
+            "nodes": 3142,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 660.67,
+          "simulated": 656.69,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3373,
+          "fps": 56.18,
+          "p95Ms": 18.4,
+          "scales": [
+            0.65,
+            0.71
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 1,
+          "peakProjectiles": 42,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 2579,
+          "kills": 107,
+          "hits": 713,
+          "headshots": 546,
+          "byWeapon": {
+            "rifle": 660,
+            "shotgun": 89,
+            "smg": 1006,
+            "nailgun": 82,
+            "chainlance": 66,
+            "exorcist": 676
+          },
+          "metres": 2396.18,
+          "twoContactFrames": 29943,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1405,
+            "VertexArray": 602,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 27.12,
+          "dom": {
+            "documents": 1,
+            "nodes": 3149,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 720.84,
+          "simulated": 716.82,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3401,
+          "fps": 56.52,
+          "p95Ms": 18.3,
+          "scales": [
+            0.65
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 36,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 2742,
+          "kills": 111,
+          "hits": 741,
+          "headshots": 560,
+          "byWeapon": {
+            "rifle": 660,
+            "shotgun": 89,
+            "smg": 1006,
+            "nailgun": 97,
+            "chainlance": 81,
+            "exorcist": 809
+          },
+          "metres": 2614.71,
+          "twoContactFrames": 32775,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1405,
+            "VertexArray": 602,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 34.23,
+          "dom": {
+            "documents": 1,
+            "nodes": 3075,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 780.52,
+          "simulated": 776.42,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3360,
+          "fps": 56.3,
+          "p95Ms": 18.4,
+          "scales": [
+            0.65
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 29,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 3034,
+          "kills": 118,
+          "hits": 824,
+          "headshots": 596,
+          "byWeapon": {
+            "rifle": 767,
+            "shotgun": 104,
+            "smg": 1176,
+            "nailgun": 97,
+            "chainlance": 81,
+            "exorcist": 809
+          },
+          "metres": 2825.81,
+          "twoContactFrames": 35555,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1405,
+            "VertexArray": 602,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 17.56,
+          "dom": {
+            "documents": 1,
+            "nodes": 3225,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 841.09,
+          "simulated": 836.98,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3420,
+          "fps": 56.47,
+          "p95Ms": 18.4,
+          "scales": [
+            0.65
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 27,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 3205,
+          "kills": 128,
+          "hits": 837,
+          "headshots": 605,
+          "byWeapon": {
+            "rifle": 772,
+            "shotgun": 104,
+            "smg": 1176,
+            "nailgun": 115,
+            "chainlance": 96,
+            "exorcist": 942
+          },
+          "metres": 3033.33,
+          "twoContactFrames": 38393,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1405,
+            "VertexArray": 602,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 33.58,
+          "dom": {
+            "documents": 1,
+            "nodes": 3178,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 901.02,
+          "simulated": 896.83,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3371,
+          "fps": 56.25,
+          "p95Ms": 18.4,
+          "scales": [
+            0.65
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 35,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 3494,
+          "kills": 135,
+          "hits": 937,
+          "headshots": 695,
+          "byWeapon": {
+            "rifle": 871,
+            "shotgun": 120,
+            "smg": 1350,
+            "nailgun": 115,
+            "chainlance": 96,
+            "exorcist": 942
+          },
+          "metres": 3249.48,
+          "twoContactFrames": 41182,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1405,
+            "VertexArray": 602,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 28.89,
+          "dom": {
+            "documents": 1,
+            "nodes": 3227,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 960.5,
+          "simulated": 956.19,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3344,
+          "fps": 56.22,
+          "p95Ms": 18.4,
+          "scales": [
+            0.65
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 35,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 3674,
+          "kills": 141,
+          "hits": 989,
+          "headshots": 720,
+          "byWeapon": {
+            "rifle": 871,
+            "shotgun": 120,
+            "smg": 1350,
+            "nailgun": 132,
+            "chainlance": 109,
+            "exorcist": 1092
+          },
+          "metres": 3469.61,
+          "twoContactFrames": 43956,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1405,
+            "VertexArray": 602,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 22.44,
+          "dom": {
+            "documents": 1,
+            "nodes": 3076,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 1021.05,
+          "simulated": 1016.69,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3421,
+          "fps": 56.48,
+          "p95Ms": 18.4,
+          "scales": [
+            0.65,
+            0.71,
+            0.77
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 1,
+          "peakProjectiles": 44,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            1137,
+            526
+          ],
+          "shots": 3968,
+          "kills": 142,
+          "hits": 1007,
+          "headshots": 745,
+          "byWeapon": {
+            "rifle": 990,
+            "shotgun": 134,
+            "smg": 1511,
+            "nailgun": 132,
+            "chainlance": 109,
+            "exorcist": 1092
+          },
+          "metres": 3694.73,
+          "twoContactFrames": 46795,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1405,
+            "VertexArray": 602,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 23.58,
+          "dom": {
+            "documents": 1,
+            "nodes": 3061,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 1080.48,
+          "simulated": 1076.02,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3345,
+          "fps": 56.29,
+          "p95Ms": 18.4,
+          "scales": [
+            0.77
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 40,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            1137,
+            526
+          ],
+          "shots": 4127,
+          "kills": 148,
+          "hits": 1030,
+          "headshots": 750,
+          "byWeapon": {
+            "rifle": 990,
+            "shotgun": 134,
+            "smg": 1511,
+            "nailgun": 146,
+            "chainlance": 125,
+            "exorcist": 1221
+          },
+          "metres": 3908.11,
+          "twoContactFrames": 49568,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1406,
+            "VertexArray": 603,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 24.81,
+          "dom": {
+            "documents": 1,
+            "nodes": 3174,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 1140.4,
+          "simulated": 1135.81,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3355,
+          "fps": 56,
+          "p95Ms": 18.5,
+          "scales": [
+            0.77
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 1,
+          "peakProjectiles": 45,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            1137,
+            526
+          ],
+          "shots": 4408,
+          "kills": 153,
+          "hits": 1090,
+          "headshots": 820,
+          "byWeapon": {
+            "rifle": 1095,
+            "shotgun": 149,
+            "smg": 1672,
+            "nailgun": 146,
+            "chainlance": 125,
+            "exorcist": 1221
+          },
+          "metres": 4114.29,
+          "twoContactFrames": 52337,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1407,
+            "VertexArray": 604,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 21.93,
+          "dom": {
+            "documents": 1,
+            "nodes": 3212,
+            "jsEventListeners": 232
+          }
+        },
+        {
+          "sec": 1200.73,
+          "simulated": 1195.7,
+          "wave": 20,
+          "state": "playing",
+          "online": false,
+          "frames": 3345,
+          "fps": 55.43,
+          "p95Ms": 18.5,
+          "scales": [
+            0.65,
+            0.69,
+            0.77
+          ],
+          "near": 0,
+          "mid": 2,
+          "peakFall": 2,
+          "peakProjectiles": 44,
+          "peakEnemies": 46,
+          "alive": 46,
+          "buffer": [
+            960,
+            444
+          ],
+          "shots": 4571,
+          "kills": 160,
+          "hits": 1113,
+          "headshots": 838,
+          "byWeapon": {
+            "rifle": 1097,
+            "shotgun": 149,
+            "smg": 1672,
+            "nailgun": 163,
+            "chainlance": 138,
+            "exorcist": 1352
+          },
+          "metres": 4341.35,
+          "twoContactFrames": 55115,
+          "gpu": {
+            "Texture": 18,
+            "Buffer": 1407,
+            "VertexArray": 604,
+            "Framebuffer": 2,
+            "Renderbuffer": 0,
+            "Program": 6,
+            "Shader": 0
+          },
+          "gl": 0,
+          "contextLost": false,
+          "usedMiB": 19.7,
+          "dom": {
+            "documents": 1,
+            "nodes": 3148,
+            "jsEventListeners": 232
+          }
+        }
+      ],
+      "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "finished": "2026-12-28T09:29:00.561Z",
+      "cycles": 1154,
+      "cancellations": 88,
+      "stop": {
+        "graphics": {
+          "Texture": {
+            "created": 18,
+            "deleted": 0
+          },
+          "Buffer": {
+            "created": 1435,
+            "deleted": 28
+          },
+          "VertexArray": {
+            "created": 618,
+            "deleted": 14
+          },
+          "Framebuffer": {
+            "created": 2,
+            "deleted": 0
+          },
+          "Renderbuffer": {
+            "created": 0,
+            "deleted": 0
+          },
+          "Program": {
+            "created": 6,
+            "deleted": 0
+          },
+          "Shader": {
+            "created": 12,
+            "deleted": 12
+          }
+        },
+        "ticks": 66768,
+        "pressed": 0,
+        "awake": true,
+        "touch": true,
+        "activeBodies": 0
+      }
+    }
+  },
+  "limits": [
+    "Les plans synchronisés et les salves ont été mis en scène dans le moteur.",
+    "Les campagnes utilisent une assistance de test.",
+    "Les écrans tactiles et la manette sont simulés sur PC.",
+    "Les cadences sont des mesures locales et ne valent pas pour tous les appareils."
+  ],
+  "tests": {
+    "selectedSuites": {
+      "audit": 182,
+      "runtime": 72,
+      "combat": 41,
+      "render": 33,
+      "presentation": 33,
+      "resilience": 73,
+      "input": 87,
+      "storage": 51,
+      "progression": 65,
+      "ui": 60,
+      "data": 36,
+      "story": 31,
+      "quarter": 5,
+      "polish": 36,
+      "http": 5,
+      "build": 9,
+      "release": 198
+    },
+    "browsers": [
+      {
+        "name": "Chrome",
+        "version": "159.0.8154.113",
+        "executedAt": "2026-12-28T09:30:38.294Z",
+        "scope": "complete",
+        "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "buffer": "1280x720",
+        "renderScale": 1,
+        "passed": 308,
+        "failures": 0,
+        "runtimeErrors": 0,
+        "hardware": true,
+        "samplesFps": [
+          54.8,
+          55.1,
+          53.5
+        ],
+        "medianFps": 54.8
+      },
+      {
+        "name": "Edge",
+        "version": "159.0.4402.55",
+        "executedAt": "2026-12-28T09:33:00.590Z",
+        "scope": "complete",
+        "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+        "buffer": "1280x720",
+        "renderScale": 1,
+        "passed": 308,
+        "failures": 0,
+        "runtimeErrors": 0,
+        "hardware": true,
+        "samplesFps": [
+          51.9,
+          57.1,
+          55.1
+        ],
+        "medianFps": 55.1
+      },
+      {
+        "name": "Chrome avec SwiftShader",
+        "version": "159.0.8154.113",
+        "executedAt": "2026-12-28T08:53:34.231Z",
+        "scope": "complete",
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "buffer": "896x504",
+        "renderScale": 0.7,
+        "passed": 311,
+        "failures": 0,
+        "runtimeErrors": 0,
+        "hardware": false
+      }
+    ],
+    "individualMaps": {
+      "iron": 120684,
+      "receiver": 37137,
+      "membrane": 6010,
+      "ivory": 2709,
+      "hide": 13722,
+      "weave": 6856,
+      "sutures": 142062,
+      "grate": 126443
+    },
+    "wetPixels": {
+      "sanctum": 48089,
+      "nave": 61009,
+      "ossuary": 53107,
+      "chapel": 54797,
+      "works": 50644,
+      "gallery": 30960,
+      "heart": 53096
+    },
+    "impact": {
+      "worn": {
+        "changed": 24645,
+        "darker": 21512,
+        "max": 195
+      },
+      "anchor": [
+        0.16050356436437394,
+        0.05735240630650163,
+        0.4587153519437272
+      ],
+      "zone": "head",
+      "loss": {
+        "changed": 1341,
+        "darker": 1329,
+        "max": 517
+      },
+      "repeat": {
+        "changed": 0,
+        "darker": 0,
+        "max": 0
+      },
+      "same": true,
+      "off": {
+        "changed": 0,
+        "darker": 0,
+        "max": 0
+      },
+      "renew": {
+        "changed": 0,
+        "darker": 0,
+        "max": 0
+      },
+      "clean": {
+        "changed": 0,
+        "darker": 0,
+        "max": 0
+      }
+    },
+    "shadow": {
+      "optics": {
+        "full": 2,
+        "contact": true,
+        "valleys": {
+          "changed": 72406,
+          "darker": 72406,
+          "max": 108
+        },
+        "targets": {
+          "changed": 243,
+          "darker": 137,
+          "max": 273
+        },
+        "flat": false,
+        "touch": false,
+        "reset": {
+          "changed": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "restored": true,
+        "noFlash": 1,
+        "halo": {
+          "changed": 19087,
+          "darker": 19087,
+          "max": 42
+        },
+        "off": 0,
+        "edge": {
+          "changed": 142886,
+          "darker": 41863,
+          "max": 352
+        },
+        "reused": true,
+        "ready": true,
+        "high": false,
+        "contrast": 1,
+        "economy": false,
+        "performance": 0
+      },
+      "casts": 13,
+      "faces": 55269,
+      "lamp": {
+        "changed": 9501,
+        "darker": 9430,
+        "max": 168
+      },
+      "contrast": {
+        "changed": 99245,
+        "darker": 86308,
+        "max": 631
+      },
+      "contrastDraws": 0,
+      "disabled": 0,
+      "empty": 0,
+      "low": {
+        "calls": 0,
+        "detail": 0,
+        "intermediate": 1,
+        "relief": false,
+        "shadow": 512
+      },
+      "full": {
+        "calls": 13,
+        "detail": 1,
+        "relief": true,
+        "shadow": 1024
+      },
+      "restored": {
+        "changed": 0,
+        "darker": 0,
+        "max": 0
+      }
+    },
+    "keyboardAndTouch": [
+      {
+        "input": "mouse",
+        "started": "2026-12-28T09:00:00.414Z",
+        "finished": "2026-12-28T09:00:54.805Z",
+        "method": "Clics, touches et mouvements souris CDP, visée calculée à partir des positions lues. Sans injection de dégâts, de ressources, de temps ni de victoire.",
+        "steps": 13,
+        "sector": "sanctum",
+        "mode": "campaign",
+        "difficulty": "unstable",
+        "screen": [
+          [
+            1440,
+            810
+          ]
+        ],
+        "shots": 32,
+        "hits": 18,
+        "headshots": 18,
+        "kills": 9,
+        "score": 1477,
+        "timeSec": 22.41,
+        "checkpoint": true,
+        "pausedWave": 2,
+        "lostWave": 2,
+        "healthAtDeath": 0,
+        "nextWave": 1,
+        "newHealth": 105,
+        "newMagazine": 30,
+        "errors": 0,
+        "glErrors": 0,
+        "networkRequests": 0,
+        "offline": true
+      },
+      {
+        "input": "touch",
+        "started": "2026-12-28T09:07:31.235Z",
+        "finished": "2026-12-28T09:08:36.017Z",
+        "method": "Actions tactiles CDP dans Chrome mobile émulé, visée calculée à partir des positions lues. Sans injection de dégâts, de ressources, de temps ni de victoire.",
+        "steps": 13,
+        "sector": "sanctum",
+        "mode": "campaign",
+        "difficulty": "containment",
+        "screen": [
+          [
+            390,
+            844
+          ],
+          [
+            844,
+            390
+          ],
+          [
+            390,
+            844
+          ]
+        ],
+        "shots": 19,
+        "hits": 17,
+        "headshots": 16,
+        "kills": 8,
+        "score": 1324.5,
+        "timeSec": 29.05,
+        "checkpoint": true,
+        "pausedWave": 2,
+        "lostWave": 2,
+        "healthAtDeath": 0,
+        "nextWave": 1,
+        "newHealth": 125,
+        "newMagazine": 30,
+        "errors": 0,
+        "glErrors": 0,
+        "networkRequests": 0,
+        "offline": true
+      }
+    ],
+    "offlineAudio": {
+      "sampleRate": 48000,
+      "checked": [
+        {
+          "kind": "step",
+          "x": -2,
+          "heavy": false,
+          "wet": false,
+          "force": 1,
+          "pan": true,
+          "rms": [
+            0.0012546126667410222,
+            0.0002938092576228348
+          ],
+          "peak": 0.011084501631557941,
+          "tail": 0.0006105321226641536
+        },
+        {
+          "kind": "step",
+          "x": 2,
+          "heavy": false,
+          "wet": false,
+          "force": 1,
+          "pan": true,
+          "rms": [
+            0.0002938092576228348,
+            0.0012546126667410222
+          ],
+          "peak": 0.011084501631557941,
+          "tail": 0.0006105321226641536
+        },
+        {
+          "kind": "step",
+          "x": 0,
+          "heavy": false,
+          "wet": true,
+          "force": 1,
+          "pan": true,
+          "rms": [
+            0.0012161152935098024,
+            0.0012161152935098024
+          ],
+          "peak": 0.017443249002099037,
+          "tail": 0.003100399160757661
+        },
+        {
+          "kind": "land",
+          "x": 0,
+          "heavy": true,
+          "wet": false,
+          "force": 1,
+          "pan": true,
+          "rms": [
+            0.004998977823925487,
+            0.004998977823925487
+          ],
+          "peak": 0.04582735896110535,
+          "tail": 0.010046620853245258
+        },
+        {
+          "kind": "land",
+          "x": 0,
+          "heavy": true,
+          "wet": true,
+          "force": 1,
+          "pan": true,
+          "rms": [
+            0.005336058846011933,
+            0.005336058846011933
+          ],
+          "peak": 0.04986705258488655,
+          "tail": 0.01317751407623291
+        },
+        {
+          "kind": "land",
+          "x": 0,
+          "heavy": true,
+          "wet": true,
+          "force": 0,
+          "pan": true,
+          "rms": [
+            0,
+            0
+          ],
+          "peak": 0,
+          "tail": 0
+        },
+        {
+          "kind": "land",
+          "x": -2,
+          "heavy": true,
+          "wet": true,
+          "force": 1,
+          "pan": false,
+          "rms": [
+            0.005143004550904868,
+            0.005143004550904868
+          ],
+          "peak": 0.048000022768974304,
+          "tail": 0.012792286463081837
+        }
+      ],
+      "source": "AudioManager.foley",
+      "channels": 2
+    }
+  }
+}

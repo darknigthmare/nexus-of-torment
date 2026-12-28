@@ -10,6 +10,8 @@ import { auditStorageTabs, auditFutureSave } from './browser-storage-audit.mjs';
 import { auditShellRepair } from './browser-shell-audit.mjs';
 import { auditStory } from './browser-story-audit.mjs';
 import { auditGamepad } from './browser-gamepad.mjs';
+import { auditShowcase } from './browser-showcase.mjs';
+import { auditMaterials } from './browser-materials.mjs';
 import { auditWorkshop } from './browser-workshop.mjs';
 import { auditQuarter } from './browser-quarter.mjs';
 import { auditUpgradeConflict } from './browser-upgrade-storage-audit.mjs';
@@ -72,7 +74,7 @@ async function ready(page) {
 function waitForSurfaces(page) {
   return page.waitForFunction(() => {
     const r = window.nexusGame.renderer;
-    return r.ironReady && r.receiverReady && r.membraneReady && r.ivoryReady;
+    return r.ironReady && r.receiverReady && r.membraneReady && r.ivoryReady && r.reliefReady;
   });
 }
 async function snapshot(page) {
@@ -179,7 +181,7 @@ async function collectFailureDiagnostics() {
 let qaServer;
 async function startBuiltServer(port = 0) {
   const dist = path.join(root, 'dist');
-  verify('Build dist disponible pour le navigateur', fs.existsSync(path.join(dist, 'index.html')), dist);
+  verify('Build dist disponible pour le navigateur', fs.existsSync(path.join(dist, 'index.html')), path.relative(root, dist));
   const types = {
     '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8',
     '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8',
@@ -239,6 +241,13 @@ try {
   await ready(page);
   const boot = await snapshot(page);
   verify('Boot WebGL2 sans fallback', boot.state === 'menu' && boot.webgl2 && boot.fallbackHidden, boot);
+  const graphics = await page.evaluate(() => {
+    const {gl,drawCalls,triangles}=window.nexusGame.renderer;
+    const {alpha,antialias,depth}=gl.getContextAttributes();
+    return {alpha,antialias,depth,drawCalls,triangles};
+  });
+  verify('Menu opaque sans rendu 3D caché ni double anticrénelage',
+    graphics.drawCalls===0&&graphics.triangles===0&&!graphics.alpha&&!graphics.antialias&&graphics.depth,graphics);
   const menu = await page.evaluate(() => ({
     classes:document.querySelectorAll('.class-card').length,
     difficulties:document.querySelectorAll('#difficulty option').length,
@@ -520,8 +529,33 @@ try {
   const decoded = await page.evaluate(async names => Promise.all(names.map(async name => {
     const img = new Image(); img.src = 'assets/' + name + '.webp';
     await img.decode(); return [name,img.naturalWidth,img.naturalHeight];
-  })), ["faces","bestiary","weapons","variants","grafts","meta","evidence","chapters","endings","iron","sutures","grate","receiver","membrane","ivory"]);
-  verify('Quinze planches et textures WebP décodées hors ligne', decoded.length === 15 && decoded.every(([,w,h]) => w >= 1000 && h >= 1000), decoded);
+  })), ["faces","bestiary","weapons","variants","grafts","meta","evidence","chapters","endings","iron","sutures","grate","receiver","membrane","ivory","hide","weave"]);
+  verify('Dix-sept planches et textures WebP décodées hors ligne', decoded.length === 17 && decoded.every(([,w,h]) => w >= 1000 && h >= 1000), decoded);
+  const materials = await page.evaluate(async () => {
+    const r=window.nexusGame.renderer,gl=r.gl,active=gl.getParameter(gl.ACTIVE_TEXTURE);
+    const files=['iron','sutures','grate','receiver','membrane','ivory','hide','weave'];
+    const sizes=await Promise.all(files.map(async id=>{
+      const img=new Image();
+      img.src='assets/'+id+'-relief.png';
+      await img.decode();
+      return [id,img.naturalWidth,img.naturalHeight];
+    }));
+    const slots=[];
+    for(const [key,texture] of Object.entries(r.reliefTextures)){
+      const name='u'+key[0].toUpperCase()+key.slice(1);
+      for(const [suffix,tex] of [['',r[key+'Texture']],['Relief',texture]]){
+        const location=gl.getUniformLocation(r.program,name+suffix);
+        if(!location||!gl.isTexture(tex))continue;
+        const slot=gl.getUniform(r.program,location);
+        gl.activeTexture(gl.TEXTURE0+slot);
+        if(gl.getParameter(gl.TEXTURE_BINDING_2D)===tex)slots.push(slot);
+      }
+    }
+    gl.activeTexture(active);
+    return {sizes,slots,ready:r.reliefReady,error:gl.getError(),capacity:gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)};
+  });
+  verify('Huit cartes de relief en cache et six jeux de textures résidents',materials.sizes.length===8&&materials.sizes.every(([,w,h])=>w>=384&&w===h)&&
+    new Set(materials.slots).size===12&&materials.ready&&!materials.error&&Math.max(...materials.slots)<materials.capacity,materials);
   const offlineBoot = await snapshot(page);
   verify('PWA redémarre hors-ligne',
     offlineBoot.state === 'menu' && offlineBoot.webgl2 && offlineBoot.fallbackHidden, offlineBoot);
@@ -606,11 +640,13 @@ try {
   await auditGamepad(browser, url, verify);
   await auditQuarter(browser, verify, url, shots, observePage, renderScaleOverride);
   await auditWorkshop(browser, verify, url, shots, observePage, renderScaleOverride);
+  report.inspection=await auditShowcase(browser,verify,url,shots,observePage);
+  report.materials=await auditMaterials(browser,verify,url,observePage);
   await auditStorageTabs(browser, verify, url, shots, observePage);
   await auditFutureSave(browser, verify, url, shots, observePage);
   await auditShellRepair(browser, verify, url, observePage);
   }
-  await auditStory(browser, verify, url, shots, observePage);
+  await auditStory(browser, verify, url, shots, observePage, renderScaleOverride);
   await auditUpgradeConflict(browser, verify, url, observePage);
 
   const realErrors = unexpectedErrors();

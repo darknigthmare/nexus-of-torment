@@ -51,7 +51,7 @@
         amber: new Material({ color:0x4a3423, emissive:D.COLORS.amber, pattern:3, metallic:.6, pulse:.7 }),
         portal: new Material({ color:0x260b18, emissive:0xa3315a, pattern:4, metallic:0, alpha:.48, doubleSided:true, additive:true, depthWrite:false, pulse:1.1 }),
         glass: new Material({ color:0x536a71, emissive:0x102327, pattern:0, alpha:.23, doubleSided:true, depthWrite:false }),
-        blood: new Material({ color:0x4c080d, emissive:0x070001, pattern:2, alpha:.62, doubleSided:true, depthWrite:false }),
+        blood: new Material({ color:0x4c080d, emissive:0x070001, pattern:12, alpha:.62, doubleSided:true, depthWrite:false }),
         hazard: new Material({ color:0x5c0710, emissive:0xf02030, pattern:3, alpha:.52, doubleSided:true, additive:true, depthWrite:false, pulse:1.2 }),
         shock: new Material({ color:0x18454b, emissive:0x49e0e8, pattern:3, alpha:.62, doubleSided:true, additive:true, depthWrite:false, pulse:1.4 }),
         objectiveRitual: new Material({ color:0x5c0710, emissive:0xff3945, pattern:3, alpha:.34, doubleSided:true, additive:true, depthWrite:false, pulse:1.1 }),
@@ -112,6 +112,7 @@
       this.decals.length = 0;
       this.objectiveZone = null;
       this.gateRingA = this.gateRingB = this.gateRingC = this.portalDisc = null;
+      if(this.game.fallen)this.game.fallen.length=0;
       this.currentSectorId = sector.id;
       this.sector = sector;
       this.shortcutOpen=false;
@@ -120,6 +121,7 @@
       this.lamps = [];
       this.gatePulse = 0;
       this._buildSector(sector);
+      NT.Ruins?.dress(this);
       for (const part of this.staticDraws || []) {
         if (part.batched) part.mesh.dispose();
       }
@@ -149,7 +151,7 @@
         const surface = this.materials[material] || this.materials.rust;
         if (surface.pattern === 1 && !metalCovers.has(surface)) metalCovers.set(surface, surface.clone({ pattern:5 }));
         const cover = metalCovers.get(surface) || surface;
-        this._part('cube',cover,[x,y,z],[0,0,0],[sx,sy,sz],true,'cover');
+        this._part(this.meshes.castPlate?'castPlate':'cube',cover,[x,y,z],[0,0,0],[sx,sy,sz],true,'cover');
         this._armorCover(x,y,z,sx,sy,sz,surface);
       }
 
@@ -181,7 +183,8 @@
     _beam(a,b,width,depth,material,tag) {
       const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];
       const yaw = dx || dz ? Math.atan2(-dz,dx) : 0;
-      this._part('cube',material,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],
+      const shape=tag==='rib'&&material===this.materials.bone&&this.meshes.vaultRib?'vaultRib':'cube';
+      this._part(shape,material,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],
         [0,yaw,-Math.atan2(Math.hypot(dx,dz),dy)],[width,Math.hypot(dx,dy,dz)+.025,depth],false,tag);
     }
 
@@ -226,7 +229,7 @@
     _armorCover(x,y,z,sx,sy,sz,surface) {
       const m=this.materials,alongX=sx>sz;
       const length=Math.max(sx,sz),width=Math.min(sx,sz);
-      const rib=(u,h,w,height,d,mat)=>this._part('cube',mat,
+      const rib=(u,h,w,height,d,mat)=>this._part(this.meshes.castPlate?'castPlate':'cube',mat,
         [x+(alongX?u:0),y+h,z+(alongX?0:u)],null,alongX?[w,height,d]:[d,height,w],false,'cladding');
       rib(0,.5*sy-.07,length+.04,.15,width+.065,m.steel);
       rib(0,-.5*sy+.13,length+.04,.26,width+.065,m.wallDark);
@@ -309,11 +312,12 @@
             const [x0,y0]=points[index-1], [x1,y1]=points[index];
             const base=[s*x0,y0,z], tip=[s*x1,y1,z];
             this._beam(base,tip,1.08,1.3,m.bone,'rib');
-            this._beam([s*x0,y0,z+.64],[s*x1,y1,z+.64],.18,.13,m.fleshDark,'suture');
+            this._chain(new Vec3(s*x0,y0,z+.667),new Vec3(s*x1,y1,z+.667),.158,m.fleshDark);
             const angle=Math.atan2(y1-y0,s*(x1-x0));
             for(const t of [.22,.5,.78]) {
-              this._part('cube',m.rust,[s*(x0+(x1-x0)*t),y0+(y1-y0)*t,z+.72],
-                [0,0,angle],[.085,.64,.12],false,'staple');
+              const staple=this.meshes.staple;
+              this._part(staple?'staple':'cube',m.rust,[s*(x0+(x1-x0)*t),y0+(y1-y0)*t,z+.726],
+                [0,0,angle+s*.127*Math.sin(y1+z+t*7)],staple?[1,1,1]:[.085,.64,.12],false,'staple');
             }
           }
           this._beam([s*11.3,6.6,z],[s*17,9.3,z],.65,1.1,m.steel,'rib');
@@ -359,6 +363,14 @@
         } else {
           const h=5.1+.36*(i%4);
           this._part('cylinder6',m.steel,[X,(9+h)/2,Z],null,[.13,9-h,.13],false,'hoist');
+          if(this.meshes.meatHook){
+            const rot=[0,-a-Math.PI/2+.24*Math.cos(i*13),0];
+            this._part('swivel',m.steel,[X,h,Z],rot,[1,1,1],false,'hoist');
+            this._part('meatHook',m.rust,[X,h,Z],rot,[1,1,1],false,'meat-hook');
+            this._part('cylinder12',m.rust,[X,h+.59,Z],rot,[.188,.42,.188],false,'hoist');
+            this._part('cylinder12',m.wallDark,[X,h+.74,Z],rot,[.255,.14,.255],false,'hoist');
+            continue;
+          }
           this._part('cylinder8',m.rust,[X,h,Z],null,[.62,.65,.62],false,'hoist');
           let last=[X,h,Z];
           for (const [t,dy] of [[-.35,-.65],[-.18,-1.04],[.18,-1.1],[.49,-.86],[.48,-.4]]) {
@@ -425,17 +437,32 @@
       const [x,y,z]=gate.position;
       const m=this.materials,accent=m[this.sector.objectiveAccent] || m.ritual;
       const spin=velocity=>(part,time)=>{part.transform.rotation.y=this.game.settings?.reducedMotion?0:time*velocity;};
-      this.gateRingA=this._dynamic('torus',m.wallDark,[x,y,z],[Math.PI/2,0,0],[gate.outer,1.3,gate.outer],spin(.1));
-      this.gateRingB=this._dynamic('torusLow',m.rust,[x,y,z+.08],[Math.PI/2,0,0],[gate.middle,1.15,gate.middle],spin(-.18));
-      this.gateRingC=this._dynamic('torusLow',accent,[x,y,z+.16],[Math.PI/2,0,0],[gate.inner,.9,gate.inner],spin(.27));
+      const ring=(diameter,depth,width,velocity,metal,power)=>{
+        const glow=Float32Array.from(accent.emissive,k=>k*power);
+        const mat=metal.clone({emissive:glow,pattern:15,metallic:.83,pulse:.29*power});
+        return this._dynamic('race',mat,[x,y,z+depth],[Math.PI/2,0,0],
+          [diameter,width,diameter],spin(velocity),'bearing');
+      };
+      this.gateRingA=ring(gate.outer,0,1.44,.1,m.wallDark,.42);
+      this.gateRingB=ring(gate.middle,.14,1.27,-.18,m.rust,.26);
+      this.gateRingC=ring(gate.inner,.294,1.04,.27,m.steel,1.7);
       for(let index=0;index<24;index++) {
         const a=index*Math.PI/12,radius=.395*gate.outer;
         const major=index%3===0;
-        this._part('cube',major?accent:m.steel,[x+Math.cos(a)*radius,y+Math.sin(a)*radius,z+.28],
-          [0,0,a],[major?1.04:.48,.24,.31],false,'gate-tooth');
+        const tooth=(distance,depth,w,h,length,material)=>{
+          this._part('cube',material,[x+Math.cos(a)*distance,y+Math.sin(a)*distance,z+depth],
+            [0,0,a],[w,h,length],false,'gate-tooth');
+        };
+        tooth(radius,.184,major?1.107:.454,major?.357:.229,.166,major?m.rust:m.steel);
+        tooth(radius,.271,major?.91:.361,major?.159:.118,.083,major?accent:m.wallDark);
+        for(const s of [-1,1]){
+          const d=radius+s*(major?.476:.143);
+          this._part('cylinder8',m.steel,[x+Math.cos(a)*d,y+Math.sin(a)*d,z+.325],
+            [Math.PI/2,0,0],[.117,.067,.117],false,'stator');
+        }
       }
-      const veil=m.portal.clone({color:accent.color,emissive:accent.emissive,pattern:7,alpha:.82});
-      this.portalDisc=this._dynamic('cylinder12',veil,[x,y,z+.22],[Math.PI/2,0,0],[gate.disc,.035,gate.disc],(part,time)=>{
+      const veil=m.portal.clone({color:accent.color,emissive:accent.emissive,pattern:7,alpha:.977,additive:false});
+      this.portalDisc=this._dynamic('iris',veil,[x,y,z+.237],[Math.PI/2,0,0],[gate.disc,.035,gate.disc],(part,time)=>{
         part.transform.rotation.y=this.game.settings?.reducedMotion?0:time*.2;
         const pulse=1+(this.game.settings?.reducedMotion?0:Math.sin(time*1.3)*.025)+this.gatePulse*.08;
         part.transform.scale.set(gate.disc*pulse,.035,gate.disc*pulse);
@@ -453,6 +480,18 @@
       }
     }
 
+    _mountStation(station,index) {
+      const arm=station.type==='armory';
+      const scale=arm?.818:.685;
+      const p=station.position;
+      station.transform=new Transform(p.clone().add(new Vec3(0,.91,0)),new Vec3(0,index*.9,0),new Vec3(scale,scale,scale));
+      station.ringTransform=new Transform(p.clone().add(new Vec3(0,1.22,0)),new Vec3(),new Vec3(1.75,.56,1.75));
+      // L'anneau est opaque même si la lumière d'origine provient d'un portail.
+      station.signal=station.material.clone({pattern:3,alpha:1,doubleSided:false,additive:false,depthWrite:true,pulse:.53});
+      station.exhibit=station.signal.clone({pattern:0,metallic:.77,emissive:station.signal.emissive.map(c=>.47*c)});
+      this.stations.push(station);
+    }
+
     _buildSectorStations(defs) {
       defs.forEach((row,index)=>{
         const [id,type,x,z,materialName,base] = row;
@@ -466,9 +505,7 @@
           unlockWave:type==='armory'?D.WEAPONS[weapon].unlockWave:1,
           cooldown:0,active:true
         };
-        station.transform=new Transform(station.position.clone().add(new Vec3(0,.82,0)),new Vec3(0,index*.9,0),new Vec3(.64,.62,.64));
-        station.ringTransform=new Transform(station.position.clone().add(new Vec3(0,1.22,0)),new Vec3(0,0,0),new Vec3(1.75,.34,1.75));
-        this.stations.push(station);
+        this._mountStation(station,index);
         const m=this.materials;
         this._part('cylinder8',m.wallDark,[x,y+.25,z],[0,0,0],[2.1,.5,2.1],true,'station');
         this._part('cylinder8',m.steel,[x,y+.5,z],null,[1.95,.09,1.95],false,'socket');
@@ -600,9 +637,7 @@
       defs.forEach((station,index)=>{
         station.cooldown=0;
         station.active=true;
-        station.transform=new Transform(station.position.clone().add(new Vec3(0,.52,0)),new Vec3(0,index*.9,0),new Vec3(1.4,1.05,1.4));
-        station.ringTransform=new Transform(station.position.clone().add(new Vec3(0,1.35,0)),new Vec3(0,0,0),new Vec3(1.75,1.75,1.75));
-        this.stations.push(station);
+        this._mountStation(station,index);
         this._part('cylinder8',this.materials.wallDark,[station.position.x,.25,station.position.z],[0,0,0],[2.1,.5,2.1],true,'station');
       });
     }
@@ -799,11 +834,11 @@
         station.cooldown=Math.max(0,station.cooldown-dt);
         if (!this.game.settings?.reducedMotion) {
           station.transform.rotation.y+=dt*(station.type === 'armory' ? .55 : .28);
-          station.transform.position.y=station.position.y+.82+Math.sin(time*1.8+station.position.x)*.05;
+          station.transform.position.y=station.position.y+.91+Math.sin(time*1.8+station.position.x)*.05;
           station.ringTransform.rotation.y-=dt*.7;
           station.ringTransform.position.y=station.position.y+1.22+Math.sin(time*2.2+station.position.z)*.04;
           const s=1.75+Math.sin(time*2.4+station.position.x)*.08;
-          station.ringTransform.scale.set(s,.34,s);
+          station.ringTransform.scale.set(s,.56,s);
         }
         station.transform.updateMatrix();
         station.ringTransform.updateMatrix();
@@ -817,12 +852,19 @@
       for(const part of this.staticDraws) r.draw(part.mesh,part.matrix,part.material);
       for(const part of this.dynamicParts) r.draw(part.mesh,part.matrix||part.transform.matrix,part.material);
       for(const station of this.stations){
-        const unavailable=station.type==='armory' && (this.game.wave<station.unlockWave || this.game.player?.unlockedWeapons?.has(station.weapon));
-        const material=unavailable?this.materials.wallDark:station.material;
-        r.draw(this.meshes.cube,station.transform.matrix,material);
-        r.draw(this.meshes.torusLow,station.ringTransform.matrix,material);
+        const arm=station.type==='armory';
+        const unavailable=station.cooldown>0||arm&&(this.game.wave<station.unlockWave||this.game.player?.unlockedWeapons?.has(station.weapon));
+        const far=r.camera&&station.position.distanceToXZ(r.camera.position)>(r.effectiveScale<.8?5:9);
+        const material=unavailable?this.materials.wallDark:station.signal;
+        const id=arm?'seal':station.type==='med'?'health':station.type;
+        const prop=NT.Armory?.prop(r,id), ring=NT.Armory?.prop(r,'stationRing');
+        const gun=arm&&!far&&!unavailable&&NT.Armory?.hologram(r,this.game.weapons?.visuals[station.weapon]);
+        const off=unavailable?(this.stationOff??=this.materials.wallDark.clone({pattern:0})):null;
+        r.draw(gun||(far?prop?.mid:prop)||this.meshes.cube,station.transform.matrix,
+          off||(gun?station.exhibit:this.materials.steel));
+        r.draw((far?ring?.mid:ring)||this.meshes.torusLow,station.ringTransform.matrix,material);
       }
-      for(const decal of this.decals) r.draw(this.meshes.plane,decal.matrix,decal.material);
+      if(this.game.settings?.gore)for(const decal of this.decals) r.draw(this.meshes.plane,decal.matrix,decal.material);
       this._drawObjectiveZone(time);
       this._drawStoryObjects(time);
       this._drawHazards(time);
@@ -846,13 +888,18 @@
       const angle = this.game.settings?.reducedMotion ? 0 : time*.18;
       transform.position.set(position.x,position.y+.12,position.z);
       transform.rotation.set(0,0,0); transform.scale.set(.85,.24,.85); transform.updateMatrix();
-      renderer.draw(this.meshes.cube,transform.matrix,this.materials.steel);
+      const foot=NT.Armory?.prop(renderer,'pedestal'), item=NT.Armory?.prop(renderer,witness?'witness':'archive');
+      const far=renderer.camera&&position.distanceToXZ(renderer.camera.position)>9;
+      renderer.draw((far?foot?.mid:foot)||this.meshes.cube,transform.matrix,this.materials.steel);
       transform.position.y = position.y+.88;
-      transform.rotation.set(0,angle,0); transform.scale.set(witness?.58:.48,witness?.88:.72,.28); transform.updateMatrix();
-      renderer.draw(this.meshes.cube,transform.matrix,material);
-      transform.position.y = position.y+1.52;
-      transform.scale.set(.2,.2,.2); transform.updateMatrix();
-      renderer.draw(witness?this.meshes.sphere8:this.meshes.cube,transform.matrix,material);
+      transform.rotation.set(0,angle,0);
+      transform.scale.set(witness?.81:.72,witness?.95:.72,witness?.81:.72);
+      transform.updateMatrix();
+      renderer.draw((far?item?.mid:item)||this.meshes.cube,transform.matrix,material);
+      transform.position.y = position.y+1.54;
+      transform.scale.set(.18,.18,.18); transform.updateMatrix();
+      const seal=NT.Armory?.prop(renderer,'seal');
+      renderer.draw(seal?.mid||this.meshes.sphere8,transform.matrix,material);
     }
 
     addBloodDecal(position,size=1,color=0x4c080d) {
@@ -860,6 +907,13 @@
       const transform=new Transform(new Vec3(position.x,this.floorHeight(position.x,position.z)+.012,position.z),new Vec3(0,Math.random()*Math.PI*2,0),new Vec3(size*randRange(.7,1.25),1,size*randRange(.55,1.15)));
       transform.updateMatrix();
       const material=this.materials.blood.clone({color:colorHex(color),alpha:randRange(.32,.6)});
+      // Conserver l'empreinte dans le plan du sol, y compris sur la pente.
+      if(this.sector?.floorHeight){
+        const x=position.x,z=position.z,m=transform.matrix;
+        const gx=(this.floorHeight(x+.05,z)-this.floorHeight(x-.05,z))*10;
+        const gz=(this.floorHeight(x,z+.05)-this.floorHeight(x,z-.05))*10;
+        m[1]=gx*m[0]+gz*m[2];m[9]=gx*m[8]+gz*m[10];
+      }
       this.decals.push({matrix:transform.matrix,material});
       if(this.decals.length>55) this.decals.shift();
     }

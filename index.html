@@ -164,6 +164,39 @@
 
     <section id="codex-screen" class="screen overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="codex-title"><div class="modal-shell codex-shell"><header class="modal-header"><div><div class="eyebrow">ARCHIVES DU NŒUD</div><h2 id="codex-title">Codex de confinement</h2></div><button class="close-button" data-close="codex-screen" aria-label="Fermer le codex">×</button></header><nav class="tab-row" role="tablist" aria-label="Sections du codex"><button class="tab active" data-tab="bestiary" role="tab" aria-selected="true" aria-controls="codex-content">BESTIAIRE</button><button class="tab" data-tab="arsenal" role="tab" aria-selected="false" aria-controls="codex-content">ARSENAL</button><button class="tab" data-tab="meta" role="tab" aria-selected="false" aria-controls="codex-content">GREFFES</button><button class="tab" data-tab="records" role="tab" aria-selected="false" aria-controls="codex-content">DOSSIER</button></nav><div id="codex-content" class="codex-content" role="tabpanel"></div></div></section>
 
+    <section id="inspection-screen" class="screen hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="study-title" aria-describedby="study-instructions">
+      <header>
+        <div class="eyebrow"><span id="study-series"></span><span id="study-index"></span></div>
+        <button type="button" class="secondary-button" id="study-back" data-study="back"><span aria-hidden="true">←</span> Retour au codex</button>
+      </header>
+      <div id="study-stage" role="group" aria-labelledby="study-title" aria-describedby="study-note">
+        <span class="study-reticle" aria-hidden="true"></span>
+        <output id="study-angle" aria-live="off"></output>
+        <div id="study-track">
+          <span id="study-phase" aria-hidden="true"></span>
+          <input type="range" id="study-cycle" min="0" max="180" step="1" value="0" aria-label="Décomposer le mouvement" />
+        </div>
+      </div>
+      <div class="study-dossier">
+        <div class="eyebrow" id="study-kind"></div>
+        <h2 id="study-title"></h2>
+        <p id="study-note"></p>
+        <p id="study-record"></p>
+        <button type="button" data-study="animate" aria-pressed="false" class="secondary-button" id="study-motion"></button>
+        <button type="button" data-study="light" aria-pressed="false" class="secondary-button">Lumière rasante</button>
+      </div>
+      <footer>
+        <p id="study-instructions">Faites glisser pour tourner. Utilisez les flèches et les touches + et −, ou pincez pour zoomer.</p>
+        <div class="study-tools" role="group" aria-label="Angle et grossissement">
+          <button type="button" data-study="left" class="secondary-button" aria-label="Pivoter à gauche">↶</button>
+          <button type="button" data-study="right" class="secondary-button" aria-label="Pivoter à droite">↷</button>
+          <button type="button" data-study="away" class="secondary-button" aria-label="Éloigner">−</button>
+          <button type="button" data-study="near" class="secondary-button" aria-label="Rapprocher">+</button>
+          <button type="button" data-study="reset" class="secondary-button">Recentrer</button>
+        </div>
+      </footer>
+    </section>
+
     <section id="settings-screen" class="screen overlay-screen hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div class="modal-shell settings-shell"><header class="modal-header"><div><div class="eyebrow">CONFIGURATION OPÉRATEUR</div><h2 id="settings-title">Réglages</h2></div><button class="close-button" data-close="settings-screen" aria-label="Fermer les réglages">×</button></header><div class="settings-grid">
       <button id="bindings-button" class="secondary-button bindings-entry">COMMANDES CLAVIER / SOURIS</button>
       <label><span>Sensibilité souris <b id="sensitivity-value">1.00</b></span><input id="sensitivity" type="range" min="0.25" max="2.5" step="0.05" value="1"></label>
@@ -175,7 +208,11 @@
       <label><span>Taille du HUD</span><select id="hud-scale"><option value="0.85">Compacte</option><option value="1" selected>Normale</option><option value="1.15">Grande</option></select></label>
       <label><span>Intensité des secousses <b id="shake-intensity-value">100%</b></span><input id="shake-intensity" type="range" min="0" max="1" step="0.1" value="1"></label>
       <label class="toggle-row"><span>Balancement de caméra</span><input id="head-bob" type="checkbox" checked></label>
-      <label class="toggle-row"><span>Ombres projetées du portail</span><input id="gate-shadows" type="checkbox"></label>
+      <label class="toggle-row"><span>Lissage des contours 3D</span><input id="edge-smoothing" type="checkbox" aria-describedby="smoothing-note"></label>
+      <small id="smoothing-note">En qualité Équilibrée ou Élevée. Avec la brume, les sources intenses diffusent une lueur. Le mode Flashs réduits la désactive.</small>
+      <label class="toggle-row"><span>Ombres de proximité</span><input id="contact-shading" type="checkbox" aria-describedby="contact-note"></label>
+      <small id="contact-note">Renforce le relief des plis, des mains et du décor. Sur ordinateur, avec lissage et résolution suffisante. Désactivé en contraste renforcé.</small>
+      <label class="toggle-row"><span>Ombres du portail et des créatures</span><input id="gate-shadows" type="checkbox"></label>
       <label class="toggle-row"><span>Brume lumineuse et rayons adaptatifs</span><input id="volumetric-light" type="checkbox"></label>
       <label class="toggle-row"><span>Ambiance spatialisée</span><input id="spatial-audio" type="checkbox"></label>
       <label class="toggle-row"><span>Flashs réduits</span><input id="reduced-flashes" type="checkbox"></label>
@@ -214,9 +251,16 @@
   <script src="src/game/quarter-art.js"></script>
   <script src="src/game/quarter.js"></script>
   <script src="src/game/progression.js"></script>
+  <script src="src/game/patina.js"></script>
+  <script src="src/game/sculpt.js"></script>
+  <script src="src/game/anatomy.js"></script>
+  <script src="src/game/ruins.js"></script>
   <script src="src/game/arena.js"></script>
+  <script src="src/game/fall.js"></script>
   <script src="src/game/entities.js"></script>
+  <script src="src/game/armory.js"></script>
   <script src="src/game/weapons.js"></script>
+  <script src="src/game/showcase.js"></script>
   <script src="src/game/ui.js"></script>
   <script src="src/game/game.js"></script>
   <script src="src/main.js"></script>

@@ -1,5 +1,24 @@
 # Provenance des visuels originaux
 
+## Les corps du Nœud · 2.0.0
+
+Les treize créatures sont sculptées en JavaScript dans [anatomy.js](../src/game/anatomy.js) avec les surfaces paramétriques de [sculpt.js](../src/game/sculpt.js). Le bestiaire dessiné du Nœud sert de référence pour conserver les silhouettes et les insignes. Les gants, les composants des armes, les réserves, les projectiles et les stations proviennent de [armory.js](../src/game/armory.js). Les reliefs architecturaux et les débris des sept secteurs viennent de [ruins.js](../src/game/ruins.js). Ces maillages sont construits dans le moteur WebGL 2. Les vues des trois variantes de l’atelier sont recalculées depuis les modèles du jeu avec [weapon-plates.mjs](../tools/weapon-plates.mjs).
+
+Les deux albédos ci-dessous sont des créations originales réalisées avec **OpenAI Image Generation** à partir de texte, puis encodées en WebP. Les dimensions des échantillons décrites dans les consignes donnent l’échelle recherchée pour la texture. Il s’agit d’images de synthèse.
+
+- [Cuir · hide.webp](../assets/hide.webp) pour les gants, harnais, poignées et courroies.
+- [Lin · weave.webp](../assets/weave.webp) pour les manches, épaisseurs des habits et voiles.
+
+Les [huit cartes de relief](../tools/bake-relief.mjs) dérivent des six albédos de la 1.9.1 et de ces deux ajouts. Chaque PNG associe les composantes X et Y de la normale, la rugosité et l’occlusion locale. Les canaux sont estimés séparément à partir du grain et de la structure du matériau. Les [ombres de proximité sur les personnages et les armes](../src/game/patina.js) sont calculées hors ligne à partir des maillages en pose de référence, en projetant leurs triangles depuis 88 directions avec [bake-patina.mjs](../tools/bake-patina.mjs).
+
+### Consigne du cuir
+
+> A single square seamless PHOTOGRAPHIC ALBEDO TEXTURE for physically based 3D rendering, entire frame a continuous close-up surface of a 24 cm wide swatch of heavily used vegetable-tanned oxhide, neutral medium-dark umber taupe. Straight down orthographic scan, parallel polarized diffuse even lighting, edge to edge, full bleed. Supple matte leather grain with densely detailed irregular pebbled pores, tiny diagonal crease networks, fine shallow stress fractures, patches of rubbed and burnished grain at differing scales, spare pale scratch marks and oils worn deep into the pores, believable minute tone and patina variation across the whole tile. Cleanly resolved tactile high frequency detail like a high-end forensic reference material scan. Muted natural brown-gray mid values with lifted shadows. Flat, seamless and repeatable in both axes. No lighting gradient, bevel, edges, border, white, horizon, hem, seam, stitching, cuts, motif, embossed design, large folds, props, vignette, dark corners, watermark, text, letters or labels. Exactly one uniformly flat albedo material map, no grid, no sphere, no normal map.
+
+### Consigne du lin
+
+> Single square photoreal tileable 3D game material ALBEDO, a flat 26 cm wide swatch of ancient densely woven, slightly distressed unbleached linen canvas. Orthographic material library capture looking perpendicular to the surface. Full frame everywhere. A muted ash-beige, taupe grey medium tone natural fabric with irregular individual flax fibres, patchy thread wear, sparse pulled lint, tactile crossweave, tiny unstaged flaws, faint darker umber discoloration mottling and a few fine loose threads. Genuine woven warp and weft in contact with one another, subtle as in a museum conservation photograph of old unpatterned church robes. Tiny weft threads should be sharply resolved, very evenly dispersed. No directional lighting, neutral shadowless cross-polarised exposure, no vignette or gradient. Seamless uniform surface on all edges. No objects, hem, seams, folds, fringes, stitching lines, ornamental motifs, lines, symbols, larger patterns, grid of samples, text, numbers, watermarks or borders. Just one flat textile color texture with authentic wear. Continuous full bleed, tileable in both axes.
+
 ## Matières · 1.9.1
 
 Six surfaces originales ont été créées pour ce jeu avec OpenAI Image Generation. Les descriptions ci-dessous résument les consignes. Leur aspect s’inspire de photographies sous lumière diffuse. Aucun relevé physique de matériau n’a servi de source. Les six cartes carrées de 1 254 pixels de côté sont encodées en WebP à qualité 0,88 dans Chrome. La planche des trois armes de l’atelier a été rendue à nouveau dans WebGL.

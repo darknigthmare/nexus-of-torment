@@ -25,15 +25,25 @@ const requiredFiles = [
   'manifest.webmanifest', 'sw.js', 'icons/nexus-icon.svg',
   'start-game.bat', 'start-game.sh', 'README.md', 'CHANGELOG.md', 'LICENSE',
   'src/core/math.js', 'src/core/engine.js', 'src/core/audio.js',
-  'src/game/data.js', 'src/game/arena.js', 'src/game/entities.js',
-  'src/game/weapons.js', 'src/game/ui.js', 'src/game/game.js', 'src/main.js',
+  'src/game/data.js', 'src/game/patina.js', 'src/game/sculpt.js', 'src/game/anatomy.js', 'src/game/ruins.js', 'src/game/arena.js', 'src/game/fall.js', 'src/game/entities.js',
+  'src/game/armory.js', 'src/game/weapons.js', 'src/game/showcase.js', 'src/game/ui.js', 'src/game/game.js', 'src/main.js',
   'tools/check.mjs', 'tools/audit.mjs', 'tools/runtime-smoke.mjs', 'tools/http-smoke.mjs', 'tools/build.mjs', 'tools/browser-qa.mjs',
   '.github/workflows/ci.yml', 'assets/nexus-keyart-v1.png', 'docs/ASSET_PROVENANCE.md',
+  'assets/hide.webp','assets/weave.webp',
+  'tools/volley-smoke.mjs', 'tools/studio.mjs','tools/sculpt-smoke.mjs','tools/relief-smoke.mjs','tools/bake-relief.mjs',
+  'assets/iron-relief.png',
+  'assets/sutures-relief.png',
+  'assets/grate-relief.png',
+  'assets/receiver-relief.png',
+  'assets/membrane-relief.png',
+  'assets/ivory-relief.png',
+  'assets/hide-relief.png',
+  'assets/weave-relief.png',
   'assets/iron.webp', 'assets/sutures.webp', 'assets/grate.webp', 'assets/receiver.webp', 'assets/membrane.webp', 'assets/ivory.webp',
   'docs/BIBLE_DU_JEU.md', 'docs/PROGRESSION.md', 'tools/bible-progress.mjs', 'tools/iron-smoke.mjs', 'tools/arena-batch-smoke.mjs',
   'src/core/gamepad.js', 'tools/environment-smoke.mjs', 'tools/enemy-art-smoke.mjs', 'tools/weapon-art-smoke.mjs',
   'tools/modern-render-smoke.mjs', 'tools/gamepad-smoke.mjs', 'tools/anomalies-smoke.mjs',
-  'tools/browser-gamepad.mjs',
+  'tools/browser-gamepad.mjs', 'tools/browser-showcase.mjs', 'tools/browser-materials.mjs',
   'tools/combat-contract-smoke.mjs', 'tools/render-contract-smoke.mjs', 'tools/presentation-contract-smoke.mjs',
   'tools/resilience-contract-smoke.mjs', 'tools/ui-contract-smoke.mjs',
   'tools/input-contract-smoke.mjs', 'tools/storage-pwa-contract-smoke.mjs', 'tools/gameplay-polish-contract-smoke.mjs',
@@ -114,7 +124,8 @@ if (releaseAudit) {
       'Trois portraits de doctrine distincts chargés',
       'Textures du décor et des armes liées au shader dans la Nef',
       'Textures distinctes des chairs et des os liées au shader hors ligne',
-      'Quinze planches et textures WebP décodées hors ligne',
+      'Dix-sept planches et textures WebP décodées hors ligne',
+      'Huit cartes de relief en cache et six jeux de textures résidents',
       'Matière de secteur chargée sur le GPU · iron',
       'Matière de secteur chargée sur le GPU · sutures',
       'Matière de secteur chargée sur le GPU · grate',
@@ -225,6 +236,21 @@ if (releaseAudit) {
       ['arsenal','portrait','saw','capsule','echo','tactile'].every(name=>
         fs.existsSync(path.join(root,'docs/screenshots/v1.9-'+name+'.png'))),
       'Atelier accessible en combat, en tactile et après reprise');
+    const inspections=['quatre boss et dossiers verrouillés','Gardien 3D','rotation, inclinaison et zoom',
+      'pose et lumière','arrêt sur une frappe','retour au même dossier','arsenal et sauvegarde intacts'];
+    const passed=(name)=>browserChecks.some(c=>c.name===name&&c.passed);
+    expect(['clavier','tactile'].every(device=>inspections.every(label=>passed('Inspection · '+device+' · '+label))) &&
+      passed('Inspection · tactile · paysage') && passed('Inspection · partie suspendue préservée') &&
+      ['gardien','archidiacre','mobile-garde','mobile-capsule','paysage'].every(name=>
+        fs.existsSync(path.join(root,'docs/screenshots/v2.0-'+name+'.png'))) &&
+      browserEvidence.inspection?.length===8 && browserEvidence.inspection.every(v=>v.triangles>6000&&!v.error&&!v.overflow),
+      'Codex 3D au clavier, en pause et au toucher dans les deux orientations');
+    expect(passed('Impact ancré dans la pose, retrait sans trace et sans appel supplémentaire')&&
+      passed('Patine individuelle sous éclairage identique')&&passed('Optique · ombres de proximité et retour au tampon écran'),
+      'Traces articulées, patine et occlusion en WebGL');
+    expect(passed('Optique · lissage, halo et état WebGL') && passed('Reliefs · huit matériaux à l’image') && passed('Reliefs · humidité des secteurs') &&
+      passed('Reliefs · ombres mobiles et contraste') && passed('Reliefs · budget réduit et récupération'),
+      'Réponse des matériaux et lecture de la trame WebGL');
     const qEvidence=['clavier-foreman','clavier-clock','tactile-foreman','tactile-clock','journal','portrait'];
     expect(qEvidence.every(name=>fs.existsSync(path.join(root,'docs/screenshots/v1.8-'+name+'.png'))) &&
       ['clavier','tactile'].every(device=>['rechargement et reprise hors ligne','victoire assistée et extraction','journal et gravures hors ligne'].every(label=>

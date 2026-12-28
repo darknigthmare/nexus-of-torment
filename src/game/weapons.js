@@ -11,6 +11,50 @@
   const wheelHub=[-.218,.04,-.738], wheelYaw=.63;
   const spindleX=-.103, spindleY=.023-.103;
 
+  // Origine de la paume et inclinaison dans le repère du mécanisme mobile.
+  // Le chargeur d'un fusil, une batterie latérale et un barillet n'ont pas
+  // la même prise. La deuxième moitié de la manche reste solidaire du bras.
+  const loadingGrip={
+    rifle:      [.004,-.259,-.166,1.455,.04,.06],
+    smg:        [.004,-.242,-.167,1.43,.04,.06],
+    echo:       [0,-.239,-.176,1.48,.08,.08],
+    nailgun:    [-.064,-.302,-.194,-.16,-.16,.19],
+    chainlance: [-.142,-.175,-.244,-.06,-.17,.26],
+    saw:        [-.133,-.122,-.126,-.17,-.08,.14],
+    exorcist:   [-.127,-.069,-.182,-.15,-.09,.07],
+    shotgun:    [-.122,-.102,-.087,-.29,-.027,.058],
+    capsule:    [-.11,-.174,-.15,-.053,-.085,.116]
+  };
+
+  // Rotation minimale de l'avant-bras autour du poignet. Les deux os
+  // partagent ce pivot même lorsque la culasse bascule de 50 degrés.
+  function alignSleeve(weapon,visual,hand,grasp){
+    if(!grasp)return hand;
+    const out=visual.sleeveMatrix;
+    const arm=weapon.sleeveDirection.set(-.541,-.561,.626);
+    M.transformDirectionMat4(arm,arm,hand);
+    const dir=weapon.sleeveTarget.copy(weapon.aimRight).scale(-.39)
+      .addScaled(weapon.aimUp,-.79).addScaled(weapon.aimForward,-.617).normalize();
+    const axis=Vec3.cross(arm,dir,weapon.sleeveAxis);
+    const magnitude=axis.length();
+    if(magnitude<1e-6)return hand;
+    axis.scale(1/magnitude);
+    const angle=Math.atan2(magnitude,arm.dot(dir))*grasp;
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const {x,y,z}=axis;
+    out.set(hand);
+    for(let i=0;i<12;i+=4){
+      const a=hand[i],b=hand[i+1],d=hand[i+2];
+      const v=(x*a+y*b+z*d)*(1-c);
+      out[i]=a*c+s*(y*d-z*b)+x*v;
+      out[i+1]=b*c+s*(z*a-x*d)+y*v;
+      out[i+2]=d*c+s*(x*b-y*a)+z*v;
+    }
+    for(let i=0;i<3;i++)out[12+i]+=(hand[i]-out[i])*(-.144)
+      +(hand[i+4]-out[i+4])*(-.091)+(hand[i+8]-out[i+8])*.083;
+    return out;
+  }
+
   function impactNormal(position, direction, collider, height) {
     if (collider?.tag === 'floor') {
       if (!height) return new Vec3(0,1,0);
@@ -62,6 +106,9 @@
       this.aimForward=new Vec3();
       this.aimRight=new Vec3();
       this.aimUp=new Vec3();
+      this.sleeveDirection=new Vec3();
+      this.sleeveTarget=new Vec3();
+      this.sleeveAxis=new Vec3();
       this.rootMatrix=mat4();
       this.tempTransform=new Transform();
       this.materials=this._createMaterials();
@@ -87,7 +134,7 @@
         charge:new Material({color:0x174f47,emissive:0x45e9b5,metallic:.45}),
         resonance:new Material({color:0x472966,emissive:0xcb9cff,metallic:.4}),
         void:new Material({color:0x050506,metallic:.12}),
-        glove:new Material({color:0x241e1b,emissive:0x060504,pattern:6,metallic:.08}),
+        glove:new Material({color:0x241e1b,emissive:0x060504,pattern:10,metallic:.08}),
         muzzle:new Material({color:0xffa84d,emissive:0xff8d2d,pattern:3,metallic:0,alpha:.86,additive:true,depthWrite:false,pulse:1.4}),
         muzzleReduced:new Material({color:0xcf985f,emissive:0x25190f,pattern:0,metallic:0,alpha:.16,additive:true,depthWrite:false,pulse:0})
       };
@@ -95,11 +142,18 @@
 
     _createVisuals(){
       const renderer=this.game.renderer, mesh=renderer.meshes, m=this.materials;
+      const machining=NT.Armory?.build(renderer);
       const half=Math.PI/2, barrel=[half,0,0], axle=[0,0,half], flat=[0,0,0];
       // Toutes les pièces d’un même mécanisme se déplacent dans le même repère.
       const make=(id,length,height,light)=>{
         const parts=[];
         const add=(shape,material,p,s,tag='',r=flat,joint='frame')=>{
+          if(machining){
+            if(shape===mesh.cube&&material.pattern===6&&tag!=='rib'&&tag!=='division'&&tag!=='temperature'&&tag!=='tooth')
+              shape=tag==='grip'||tag==='mag'||tag==='case'?machining.cast:machining.rounded;
+            else if(shape===mesh.cylinder12&&material.pattern===6)shape=machining.outer;
+            else if(shape===mesh.cylinder8&&material.pattern===6)shape=machining.cap;
+          }
           const part=visualPart(shape,material,p,r,s,tag);
           part.joint=joint;
           parts.push(part);
@@ -210,8 +264,8 @@
           tube(m.dark,0,-.057,-.646,.087,.618,'tube');
           tube(m.brass,0,.032,-.958,.113,.035);
           box(m.dark,[0,.085,-.643],[.025,.014,.643],'rib');
-          tube(m.brown,0,-.049,-.528,.163,.325,'pump','support');
-          for(let i=0;i<9;i++)tube(m.dark,0,-.049,-.395-.034*i,.17,.011,'flute','support');
+          tube(m.brown,0,-.049,-.528,.163,.325,'pump','pump');
+          for(let i=0;i<9;i++)tube(m.dark,0,-.049,-.395-.034*i,.17,.011,'flute','pump');
           for(let i=0;i<4;i++){
             const z=.018-.065*i;
             add(mesh.cylinder8,m.oxblood,[-.126,-.035,z],[.056,.168,.056],'shell',[0,0,-.17],'feed');
@@ -337,41 +391,44 @@
           for(let i=0;i<6;i++)tube(m.dark,0,.02,-.568-i*.036,.18,.012);
         }
 
-        // Poignets, renforts, phalanges et pouce sur le fût et la poignée.
         const palmX=-.096, palmY=pump||drum?-.133:-.096;
-        // Les anneaux restent centrés sur l’axe du bras même pendant le pompage.
-        const sleeve=[half+.691,0,.56];
-        const cuff=(s,t,d,h,tag)=>add(mesh.cylinder12,s,[
-          -.208-.531*t,palmY-.18-.54*t,support+.169+.652*t
-        ],[d,h,d],tag,sleeve,'support');
-        // Le coude des variantes doit sortir du cadre quand la main cherche la recharge.
-        if(saw||scope||drum)cuff(m.glove,.18,.155,.94,'armL');
-        else cuff(m.glove,0,.155,.58,'armL');
-        cuff(m.dark,-.139,.173,.082,'cuff');
-        for(let i=0;i<4;i++)cuff(m.dark,-.059+i*.064,.17,.021,'seam');
-        cuff(m.brass,-.139,.18,.009,'buckle');
-        add(mesh.sphere8,m.glove,[palmX,palmY,support],[.143,.151,.208],'handL',[.1,0,-.51],'support');
-        add(mesh.sphere6,m.glove,[-.119,palmY+.08,support-.032],[.074,.159,.079],'thumb',[-.59,.18,-.21],'support');
-        for(let i=0;i<4;i++){
-          const z=support-.075+.046*i;
-          add(mesh.sphere6,m.glove,[-.02,palmY-.032,z],[.169,.067,.051],'finger',flat,'support');
-          add(mesh.sphere6,m.glove,[.052,palmY-.017,z],[.046,.072,.052],'tip',flat,'support');
-          add(mesh.sphere6,m.dark,[-.129,palmY+.026,z],[.064,.068,.048],'knuckle',flat,'support');
+        if(machining){
+          machining.fit(id,add,m,radius,height,length,support,palmY);
+        }else{
+          // Les anneaux restent centrés sur l’axe du bras même pendant le pompage.
+          const sleeve=[half+.691,0,.56];
+          const cuff=(s,t,d,h,tag)=>add(mesh.cylinder12,s,[
+            -.208-.531*t,palmY-.18-.54*t,support+.169+.652*t
+          ],[d,h,d],tag,sleeve,'support');
+          // Le coude des variantes doit sortir du cadre quand la main cherche la recharge.
+          if(saw||scope||drum)cuff(m.glove,.18,.155,.94,'armL');
+          else cuff(m.glove,0,.155,.58,'armL');
+          cuff(m.dark,-.139,.173,.082,'cuff');
+          for(let i=0;i<4;i++)cuff(m.dark,-.059+i*.064,.17,.021,'seam');
+          cuff(m.brass,-.139,.18,.009,'buckle');
+          add(mesh.sphere8,m.glove,[palmX,palmY,support],[.143,.151,.208],'handL',[.1,0,-.51],'support');
+          add(mesh.sphere6,m.glove,[-.119,palmY+.08,support-.032],[.074,.159,.079],'thumb',[-.59,.18,-.21],'support');
+          for(let i=0;i<4;i++){
+            const z=support-.075+.046*i;
+            add(mesh.sphere6,m.glove,[-.02,palmY-.032,z],[.169,.067,.051],'finger',flat,'support');
+            add(mesh.sphere6,m.glove,[.052,palmY-.017,z],[.046,.072,.052],'tip',flat,'support');
+            add(mesh.sphere6,m.dark,[-.129,palmY+.026,z],[.064,.068,.048],'knuckle',flat,'support');
+          }
+          box(m.brass,[-.202,palmY-.06,support+.046],[.039,.021,.062],'clasp',[-.21,0,.22],'support');
+          add(mesh.cylinder12,m.glove,[.171,-.257,.152],[.162,.45,.151],'armR',[half+.45,0,-.593]);
+          add(mesh.sphere8,m.glove,[.06,-.17,.002],[.171,.161,.172],'handR',[.05,0,.22]);
+          for(let i=0;i<3;i++)add(mesh.sphere6,m.glove,[.002,-.224+.042*i,-.041],[.133,.044,.081],'finger');
         }
-        box(m.brass,[-.202,palmY-.06,support+.046],[.039,.021,.062],'clasp',[-.21,0,.22],'support');
-        add(mesh.cylinder12,m.glove,[.171,-.257,.152],[.162,.45,.151],'armR',[half+.45,0,-.593]);
-        add(mesh.sphere8,m.glove,[.06,-.17,.002],[.171,.161,.172],'handR',[.05,0,.22]);
-        for(let i=0;i<3;i++)add(mesh.sphere6,m.glove,[.002,-.224+.042*i,-.041],[.133,.044,.081],'finger');
 
         const groups=[];
-        for(const name of ['frame','support','feed','bolt','gauge','wheel']){
+        for(const name of ['frame','support','pump','feed','bolt','gauge','wheel']){
           const members=parts.filter(p=>p.joint===name);
           if(!members.length)continue;
           // La géométrie reste en mémoire pendant toute la durée de la partie.
           groups.push({name,draws:renderer.batchStatic?.(members)??members,transform:new Transform(),world:mat4()});
         }
         const muzzle=saw?M.transformPointMat4(new Vec3(),new Vec3(0,0,-.19),mount):new Vec3(0,.023,-length);
-        return {parts,groups,height,muzzle,mount};
+        return {parts,groups,height,muzzle,mount,support,palmY,triggerMatrix:mat4(),sleeveMatrix:mat4()};
       };
       return {
         rifle:make('rifle',.84,.184,m.red),
@@ -629,7 +686,7 @@
       for(const enemy of this.game.enemies){
         if(!enemy.alive||enemy.spawnTimer>.65)continue;
         const hit=enemy.raycast(origin,direction,maxDistance);
-        if(hit.hit)hits.push({enemy,distance:hit.distance,zone:hit.zone});
+        if(hit.hit)hits.push({enemy,distance:hit.distance,zone:hit.zone,part:hit.part});
       }
       hits.sort((a,b)=>a.distance-b.distance);
       if(this.game.modeId==='quarter'){
@@ -658,7 +715,7 @@
         const hitPosition=origin.clone().addScaled(direction,distance);
         if(strip)this.game.spawnTracer(this.getMuzzleWorldPosition(),hitPosition,config.tracerColor,.035);
         if(capsule)this._placeTrap(hitPosition,direction);
-        const result=hit.enemy.takeDamage(damage,{zone:hit.zone,headMultiplier,direction,weapon:config.id,source:'weapon',stun:config.special === 'chain_pull' ? .32 : config.special === 'purifier' ? .05 : 0,slow:config.special === 'chain_pull' ? .42 : 0,slowDuration:config.special === 'chain_pull' ? 1.65 : 0});
+        const result=hit.enemy.takeDamage(damage,{zone:hit.zone,part:hit.part,position:hitPosition,headMultiplier,direction,weapon:config.id,source:'weapon',stun:config.special === 'chain_pull' ? .32 : config.special === 'purifier' ? .05 : 0,slow:config.special === 'chain_pull' ? .42 : 0,slowDuration:config.special === 'chain_pull' ? 1.65 : 0});
         if(config.special==='chain_pull'){
           this.game.spawnArc(origin,hitPosition,config.tracerColor);
           if(!hit.enemy.boss&&hit.enemy.alive){
@@ -831,18 +888,38 @@
       const reducedMotion=this.game.settings?.reducedMotion;
       const motion=reducedMotion?.22:1;
       const reload=this.reloading?clamp(1-this.reloadTimer/this.reloadDuration,0,1):0;
-      const feed=Math.sin(Math.PI*clamp((reload-.16)/.59,0,1))*motion;
-      const reach=Math.sin(Math.PI*clamp((reload-.07)/.83,0,1))*motion;
-      const pump=this.currentId==='shotgun'&&this.cooldown>0?
+      const feed=M.smoothstep(.22,.424,reload)*(1-M.smoothstep(.52,.737,reload))*motion;
+      const grasp=M.smoothstep(.024,.218,reload)*(1-M.smoothstep(.745,.966,reload))*motion;
+      const arc=4*grasp*(motion-grasp);
+      const pump=this.currentId==='shotgun'&&this.cooldown>0&&!this.reloading?
         Math.sin(Math.PI*clamp((1-this.cooldown*this.current().fireRate-.11)/.51,0,1))*motion:0;
+      const id=this.currentId, drum=id==='capsule',vertical=id==='rifle'||id==='smg'||id==='echo';
+      const side=id==='shotgun'||id==='exorcist'||id==='saw';
+      const indexing=drum?clamp(this.cooldown*this.current().fireRate*3-2,0,1):0;
+      const spin=reducedMotion?0:-Math.PI*.5*indexing;
+      const fx=drum?spindleX-.157*feed:-(side?.163:vertical?.066:.091)*feed;
+      const fy=drum?spindleY-.05*feed:-(side?.063:vertical?.222:.265)*feed;
+      const fz=feed*(drum?.052:vertical?.042:.018);
+      const roll=drum?spin:-.094*feed;
       for(const group of visual.groups){
         if(!group.draws.length)continue;
         let parent=this.rootMatrix;
         if(group.name!=='frame'){
           const local=group.transform;
           if(group.name==='support'){
-            const lowFeed=this.currentId==='rifle'||this.currentId==='smg'||this.currentId==='nailgun'||this.currentId==='echo';
-            local.set(-.031*reach,-(lowFeed?.239:.105)*feed,.274*reach+.118*pump,-.061*reach,0,-.165*reach);
+            const [x,y,z,rx,ry,rz]=loadingGrip[id];
+            // L'arc de sortie contourne le dessous du fût avant la saisie.
+            // Pendant l'extraction la paume et la pièce gardent le même repère.
+            const grip=grasp/motion,cs=Math.cos(roll),sn=Math.sin(roll);
+            const px=grasp*(cs*x-sn*y)+grip*fx-(drum?grip*(1-motion)*spindleX:0);
+            const py=lerp(visual.palmY,cs*y+sn*x,grasp)+grip*fy-(drum?grip*(1-motion)*spindleY:0);
+            const pz=lerp(visual.support,z,grasp)+grip*fz;
+            local.set(px-.112*arc,py-.138*arc,pz+.118*pump,rx*grasp,ry*grasp,rz*grasp+grip*roll);
+            const m=local.updateMatrix();
+            // Pivot de la paume, sans déplacer l'origine commune des armes.
+            for(let i=0;i<3;i++)m[12+i]-=m[4+i]*visual.palmY+m[8+i]*visual.support;
+          }else if(group.name==='pump'){
+            local.set(0,0,.118*pump);
           } else if(group.name==='gauge'){
             // Une seule barre derrière quatre caches fixes suit le chargeur réel.
             const state=this.state();
@@ -855,27 +932,33 @@
             local.set(0,0,0,reducedMotion ? 0 : this.sawAngle||0);
           } else if(group.name==='bolt'){
             local.set(0,0,this.muzzleFlash*.068*motion,0,0,0);
-          } else if(this.currentId==='capsule'){
-            // Le barillet sort à gauche pour le rechargement. Un tir avance d’un cran.
-            const indexing=clamp(this.cooldown*this.current().fireRate*3-2,0,1);
-            const angle=reducedMotion ? 0 : -Math.PI*.5*indexing;
-            local.set(spindleX-.157*feed,spindleY-.05*feed,.052*feed,0,0,angle);
           } else {
-            const sideFeed=this.currentId==='shotgun'||this.currentId==='exorcist'||this.currentId==='saw';
-            local.set(-feed*(sideFeed?.163:.037),-feed*(sideFeed?.043:.283),.018*feed,0,0,-.094*feed);
+            local.set(fx,fy,fz,0,0,roll);
           }
-          mat4Multiply(group.world,parent,local.updateMatrix());
+          mat4Multiply(group.world,parent,group.name==='support'?local.matrix:local.updateMatrix());
           parent=group.world;
         }
         for(const draw of group.draws){
           if(draw.batched)renderer.draw(draw.mesh,parent,draw.material);
           else {
             mat4Multiply(draw.world,parent,draw.matrix);
-            renderer.draw(draw.mesh,draw.world,draw.material);
+            let joint=null;
+            if(draw.mesh?.weightBuffer){
+              if(draw.tag==='handL'){
+                joint=alignSleeve(this,visual,draw.world,grasp);
+              }else if(draw.tag==='handR'){
+                // Compression de l'index contre la détente au départ du coup.
+                const pull=reducedMotion?0:this.muzzleFlash*.015;
+                joint=visual.triggerMatrix;
+                joint.set(draw.world);
+                for(let i=0;i<3;i++)joint[12+i]+=draw.world[8+i]*pull;
+              }
+            }
+            renderer.draw(draw.mesh,draw.world,draw.material,joint);
           }
         }
       }
-      if(this.muzzleFlash>0){
+      if(this.muzzleFlash>0&&!this.inspection){
         const local=visual.muzzle;
         const reduced=Boolean(this.game.settings?.reducedFlashes);
         const size=(.081+this.muzzleFlash*.184)*(reduced?.4:1);

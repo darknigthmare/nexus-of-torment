@@ -12,17 +12,20 @@ try {
   const resource=path=>new URL('../'+path,import.meta.url);
   await page.goto(resource('version.json').href);
   await page.evaluate(()=>document.body.innerHTML='<canvas width="2440" height="1000"></canvas>');
-  for(const name of ['core/math','core/engine','game/data','game/entities','game/weapons'])
+  for(const name of ['core/math','core/engine','game/data','game/patina','game/sculpt','game/entities','game/armory','game/weapons'])
     await page.addScriptTag({content:await readFile(resource('src/'+name+'.js'),'utf8')});
   const textures={};
-  for(const name of ['iron','receiver','membrane','ivory'])textures[name]='data:image/webp;base64,'+(await readFile(resource('assets/'+name+'.webp'))).toString('base64');
+  for(const name of ['iron','receiver','membrane','ivory','hide','weave']){
+    textures[name]='data:image/webp;base64,'+(await readFile(resource('assets/'+name+'.webp'))).toString('base64');
+    textures[name+'-relief']='data:image/png;base64,'+(await readFile(resource('assets/'+name+'-relief.png'))).toString('base64');
+  }
   await page.evaluate(textures=>{
     const nt=window.NT;
     nt.portableTextures=textures;
     window.r=new nt.Engine.Renderer(document.querySelector('canvas'));
     r.batchStatic=null;
   },textures);
-  await page.waitForFunction(()=>r.receiverReady&&r.ironReady&&r.membraneReady&&r.ivoryReady);
+  await page.waitForFunction(()=>r.receiverReady&&r.ironReady&&r.membraneReady&&r.ivoryReady&&r.reliefReady);
   const image=await page.evaluate(()=>{
     const {Math:M,WeaponSystem}=window.NT;
     const w=new WeaponSystem({renderer:r,settings:{},player:{modifiers:{magazineMul:1}}});

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'nexus-of-torment-v1.9.1-r1';
+const CACHE_VERSION = 'nexus-of-torment-v2.0.0-r1';
 const CACHE_PREFIX = 'nexus-of-torment-';
 // Le build remplace null par les SHA-256 des octets publiés (textes LF, binaires intacts).
 const SHELL_INTEGRITY = null;
@@ -25,6 +25,16 @@ const APP_SHELL = [
   './assets/receiver.webp',
   './assets/membrane.webp',
   './assets/ivory.webp',
+  './assets/hide.webp',
+  './assets/weave.webp',
+  './assets/iron-relief.png',
+  './assets/sutures-relief.png',
+  './assets/grate-relief.png',
+  './assets/receiver-relief.png',
+  './assets/membrane-relief.png',
+  './assets/ivory-relief.png',
+  './assets/hide-relief.png',
+  './assets/weave-relief.png',
   './src/core/math.js',
   './src/core/engine.js',
   './src/core/audio.js',
@@ -32,9 +42,16 @@ const APP_SHELL = [
   './src/game/story.js',
   './src/game/quarter-arenas.js', './src/game/quarter-art.js', './src/game/quarter.js',
   './src/game/progression.js',
+  './src/game/patina.js',
+  './src/game/sculpt.js',
+  './src/game/anatomy.js',
+  './src/game/ruins.js',
   './src/game/arena.js',
+  './src/game/fall.js',
   './src/game/entities.js',
+  './src/game/armory.js',
   './src/game/weapons.js',
+  './src/game/showcase.js',
   './src/game/ui.js',
   './src/game/game.js',
   './src/main.js',

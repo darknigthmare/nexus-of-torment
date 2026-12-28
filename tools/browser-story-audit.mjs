@@ -19,6 +19,15 @@ async function activateFixture(page) {
 async function ready(page) {
   await page.waitForFunction(()=>window.nexusGame?.state==='menu',null,{timeout:15000});
 }
+// Conserver le profil demandé du lancement au rechargement du dossier.
+// Le réglage passe par l’interface et la sauvegarde, comme pour le Quart.
+async function useProfile(page,renderScale,touch=false){
+  if(renderScale!==.7)return;
+  const press=selector=>touch?page.locator(selector).tap():page.locator(selector).click();
+  await press('#settings-button');
+  await page.locator('#render-scale').selectOption('0.7');
+  await press('[data-close="settings-screen"]');
+}
 async function checkSprites(page, verify, scope, atlas, count) {
   const result = await page.locator(scope+' .art-'+atlas).evaluateAll(async elements => {
     const styles = elements.map(el => getComputedStyle(el));
@@ -121,7 +130,7 @@ async function completeOffice(page) {
   });
 }
 
-export async function auditStory(browser,verify,url,shots,observePage) {
+export async function auditStory(browser,verify,url,shots,observePage,renderScale=null) {
   const context=await browser.newContext({viewport:{width:1280,height:720},colorScheme:'dark',serviceWorkers:'allow'});
   const page=await context.newPage(); observePage(page,'story');
   try {
@@ -136,6 +145,7 @@ export async function auditStory(browser,verify,url,shots,observePage) {
     verify('Journal neuf sans révéler les missions et fins futures',await page.locator('#codex-content').evaluate(el=>/Arrêt de travail/.test(el.textContent) && !/Les noms sortent|Les trois relais/.test(el.textContent)));
     await page.screenshot({path:path.join(shots,'v1.3-journal-new.png')});
     await page.locator('[data-close="codex-screen"]').click();
+    await useProfile(page,renderScale);
     const variants=[['seal','purge','sealed','containment','bulwark'],['listen','preserve','witness','unstable','executioner'],['seal','preserve','scar','red','occultist'],['listen','purge','scar','nexus','bulwark']];
     for(let run=0;run<variants.length;run++) {
       const [protocol,testimony,ending,difficulty,doctrine]=variants[run];
@@ -149,7 +159,7 @@ export async function auditStory(browser,verify,url,shots,observePage) {
           const surface={1:'iron',4:'sutures',7:'grate'}[wave];
           await page.waitForFunction(name=>{
             const r=window.nexusGame.renderer;
-            return r.sectorSurface===name && r.ironReady && r.receiverReady && r.membraneReady && r.ivoryReady;
+            return r.sectorSurface===name && r.ironReady && r.receiverReady && r.membraneReady && r.ivoryReady && r.reliefReady;
           },surface);
           verify('Matière de secteur chargée sur le GPU · '+surface,await page.evaluate(()=>{
             const r=window.nexusGame.renderer, gl=r.gl;
@@ -200,7 +210,9 @@ export async function auditStory(browser,verify,url,shots,observePage) {
             await page.keyboard.press('Escape');
             verify('Échap ne choisit pas et ne reprend pas le combat',await page.evaluate(()=>window.nexusGame.state==='story-choice'&&!window.nexusGame.story.choices.protocol));
             await auditStoryConflict(context,page,verify,observePage);
-            await page.reload({waitUntil:'domcontentloaded'}); await ready(page); await page.locator('#continue-button').click();
+            await page.reload({waitUntil:'domcontentloaded'}); await ready(page);
+            if(renderScale===.7)verify('Histoire · profil Performance conservé après rechargement',await page.evaluate(()=>window.nexusGame.renderer.renderScale===.7));
+            await page.locator('#continue-button').click();
             await page.locator('#story-choice-screen').waitFor({state:'visible'});
             verify('Reprise au choix non résolu sans fausse réparation',await page.evaluate(raw=>{const g=window.nexusGame,old=JSON.parse(raw);return g.story.pendingChoiceId==='protocol'&&!g.save.status.recovered&&g.player.maxHealth===old.player.maxHealth&&g.player.maxArmor===old.player.maxArmor;},before));
           }
@@ -232,6 +244,7 @@ export async function auditStory(browser,verify,url,shots,observePage) {
   const touch=await mobile.newPage(); observePage(touch,'story-mobile');
   try {
     await touch.goto(url,{waitUntil:'domcontentloaded'}); await ready(touch);
+    await useProfile(touch,renderScale,true);
     await touch.locator('#start-button').tap();
     await touch.evaluate(()=>{window.nexusGame.player.invulnerable=120;});
     const id=await touch.evaluate(()=>window.nexusGame.storyArchives[0].id);

@@ -1,6 +1,79 @@
-# Rapport QA — 1.9.1 · Matières
+# Rapport QA — 2.0.0 · Corps et machines
 
-27 décembre 2026 · Windows · WebGL 2 sur Radeon RX 6800 XT · [Mesures et empreintes](QA_1.9.1.json) · [Rapport Chrome](QA_BROWSER_1.2.json)
+28 décembre 2026 · Windows · WebGL 2 sur Radeon RX 6800 XT · [Mesures détaillées](QA_2.0.json) · [Rapport Chrome](QA_BROWSER_1.2.json) · [Périmètre de la bible](PROGRESSION.md)
+
+Le build local contient **57 fichiers** pour **13 606 768 octets**. Son cache porte la révision `nexus-of-torment-build-6f9d86871b32a6e30b64ade2dcc2495f81f8c38d2bec41d5b7ce2fc78ed69d6b`. Le jeu autonome pèse 17 673 585 octets. Les empreintes des éditions autonomes et les paramètres des six comparaisons figurent dans les mesures.
+
+### Parcours de jeu
+
+| Navigateur | Contrôles | Tampon de rendu | Trois échantillons, en images/s | Médiane |
+|---|---:|---|---|---:|
+| Chrome 159.0.8154.113 | 308 / 308 | 1280 × 720 | 54,8 · 55,1 · 53,5 | 54,8 |
+| Edge 159.0.4402.55 | 308 / 308 | 1280 × 720 | 51,9 · 57,1 · 55,1 | 55,1 |
+| Chrome avec SwiftShader 159.0.8154.113 | 311 / 311 | 896 × 504 | Fonctionnel | — |
+
+La validation matérielle exige au moins 30 images/s en médiane et 24 pour chaque échantillon de 60 images. Le moteur logiciel vérifie les fonctionnalités au profil Performance. Les deux parcours du Quart utilisent un clavier et des contacts tactiles simulés. Ils vérifient les boss Q06 et Q12, la reprise Q08, les huit pièces et la sortie. La première campagne couvre aussi la mort, une nouvelle tentative, les choix et la victoire. Les parcours assistés ne mesurent pas la difficulté d’une première partie humaine.
+
+Les tests locaux incluent 72 comportements du moteur, 41 contrôles de combat et progression, 87 assertions de commandes et 51 contrats de stockage et de PWA. Les campagnes de dix vagues couvrent trois secteurs sur quatre difficultés. Le build reproductible sous Node 22.24.0 passe ses 9 contrôles et l’audit de livraison en valide 198. Les suites se recoupent.
+
+Deux parcours automatisés de l’édition autonome n’ont utilisé que les commandes du jeu avec une visée calculée sur les positions observées. Les dégâts, les ressources et le temps sont ceux du jeu. Tous deux ont atteint la greffe, lancé la vague 2, suspendu et repris le combat, attendu la mort puis sélectionné **Nouvelle tentative**. Le clavier utilise le verrouillage réel du pointeur. Le tactile passe du portrait au paysage, puis revient en portrait durant la pause. La coupure réseau est contrôlée à chaque étape.
+
+| Parcours dans le Sanctuaire | Tirs | Touches | Éliminations | Nouvelle tentative |
+|---|---:|---:|---:|---|
+| Clavier et souris, Brèche instable | 32 | 18 | 9 | Vague 1, 105 PV, 30 cartouches |
+| Tactile, Confinement local | 19 | 17 | 8 | Vague 1, 125 PV, 30 cartouches |
+
+### Corps, armes et matières
+
+Les treize modèles proches totalisent 552 894 triangles contre 89 233 en 1.9.1. Ce total compte un représentant de chaque caste à pleine résolution. Les 236 maillages de proximité et de moyenne distance sont partagés entre les ennemis. Le pré-calcul de l’occlusion couvre 471 036 sommets sur 140 pièces des corps et de l’arsenal.
+
+Les tests mesurent 1 248 appuis au sol, 26 chutes en terrain plat ou incliné, 840 impacts et autant de tirs bloqués. Parmi les touches, 165 sont isolées sur un bras ou une jambe. Cinq salves de douze tirs à la tête reproduisent les plafonds de corps simulés et les transitions de qualité, y compris sans chute en mouvement réduit.
+
+Chrome vérifie séparément les huit cartes de relief et l’humidité des sept secteurs. Sur le Suturé, l’ombre de la lampe modifie 9 501 pixels. Revenir au réglage initial laisse 0 pixel différent. Le rendu du même impact est stable et couper le sang rétablit la surface propre. Les 9 426 éléments fixes de détail conservent les parcours de collision.
+
+Le cadrage de 22 modèles sur 9 formats et 91 poses chacun reste sous la limite de 0,989 en coordonnées normalisées. Les 26 vues du Codex complètent les 68 rendus d’atelier, 145 poses et six scènes en jeu. Les 15 étapes à la manette simulée contrôlent aussi le retour au dossier et la conservation de la sauvegarde.
+
+Dans Chrome, sept rendus stéréo avec OfflineAudioContext à 48 kHz isolent les pas et les chutes. Ils comparent le canal dominant à gauche et à droite, la traîne sur sol humide, le centrage sans spatialisation et le silence à volume nul. Les sondes numériques ne remplacent pas une écoute au casque.
+
+### Nef des Sutures avec 46 ennemis
+
+La comparaison change de version dans l’ordre 1.9.1, 2.0.0, 2.0.0 et 1.9.1. Deux séries indépendantes utilisent une caméra oscillante à 1 280 × 720, avec 80 images de chauffe puis 300 images mesurées par passage, sans IA. Chaque ligne donne les quatre passages de la version concernée.
+
+| Version | Images/s | Plage des médianes GPU | Appels de dessin |
+|---|---|---:|---:|
+| 1.9.1 | 56,15 · 53,33 · 53,38 · 52,58 | 3,39–3,77 ms | 156 |
+| 2.0.0 | 51,64 · 54,86 · 52,87 · 54,92 | 6,36–7,12 ms | 208 |
+
+Avec IA active, deux essais par mode alternent contraste standard et renforcé pendant quatre créneaux de huit secondes. Le profil tactile simulé obtient 48,65–54,16 i/s à définition fixe, et 45,99–55,53 i/s en mode adaptatif. L’échelle relevée en fin de créneau varie entre 68 et 100 %. Ces mesures sur PC dépendent du pilote et de la charge de la machine.
+
+### Vingt minutes hors ligne
+
+Chrome émule un écran de 844 × 390 à densité double. Le test fait durer la vague 20 en mode sans fin, avec invulnérabilité, renforts, munitions, visée assistée et dégâts multipliés par quatre pour provoquer des chutes. Il alterne les six armes de base.
+
+**1 154 gestes à deux contacts**, dont 88 annulations, 4 571 tirs et 160 éliminations sur 66 767 images. La cadence sur une minute va de 53,41 à 56,52 images/s. Le relevé final compte 0 commande maintenue. Aucun relevé ne signale de perte de contexte ni d’erreur WebGL. Le navigateur est resté hors ligne sur les vingt relevés, avec 0 requête HTTP. La résolution automatique utilise des échelles de 65 à 100 % et termine à 960 × 444 pixels. Les compteurs de ressources sont ceux du PC de test.
+
+### Mise à jour hors ligne
+
+Le banc local reconstruit la 1.6.0 publique depuis `6080422e9a49c5d90ebdd94ef21216ec0679108e`. Dans le second essai, la carte de relief de l’ivoire renvoie volontairement HTTP 503. Le navigateur conserve alors le jeu et la sauvegarde précédente. Après une installation réussie et la fermeture de l’ancien onglet, le cache unique de la 2.0.0 contient 17 WebP et 8 cartes. Hors ligne, les deux profils retrouvent l’Ossuaire en difficulté Nexus entre les vagues 3 et 4 avec 61 PV, 777 essences, 19 éliminations et 4 321 points.
+
+### Reproduire les mesures
+
+Après `npm ci`, lancer `npm run qa:release` et `npm run portable`. Les contrôles de migration demandent l’historique Git de la version 1.6.0. Pour la comparaison des versions, placer également le HTML autonome de la 1.9.1 dans `.qa/portable/`. Exécuter les essais de cadence séparément. La variable `NEXUS_CHROME_PATH` désigne le navigateur installé.
+
+```sh
+node tools/browser-migration.mjs
+node tools/browser-horde.mjs --compare
+node tools/browser-horde.mjs
+node tools/browser-horde.mjs --adaptive
+node tools/browser-inspection-pad.mjs .qa/portable/Nexus-of-Torment-2.0.0.html
+node tools/browser-endurance.mjs .qa/portable/Nexus-of-Torment-2.0.0.html 20
+```
+
+Ces résultats concernent le build local. Le déploiement sur le domaine public se vérifie séparément. Le tactile, la manette et le casque restent à éprouver sur du matériel physique.
+
+## Historique — 1.9.1 · Matières
+
+27 décembre 2026 · Windows · WebGL 2 sur Radeon RX 6800 XT · [Mesures et empreintes](QA_1.9.1.json) · [Rapport Chrome de la 1.9.1](https://github.com/darknigthmare/nexus-of-torment/blob/f22a59c916263065acffcbe2816c027a1cc350a9/docs/QA_BROWSER_1.2.json)
 
 La version de 7 695 941 octets répartis sur 40 fichiers porte l’empreinte `683db41cea3171b65ab6f303197211cd3f041aea721ad02edd53713fc29a142b`. Les six matières et la planche d’armes sont présentes dans le dossier de livraison, le cache PWA et l’édition autonome. Les sept secteurs ont été chargés hors ligne.
 

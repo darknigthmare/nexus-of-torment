@@ -49,7 +49,7 @@ try{
     },weapon);
     if(touch)await page.locator('#start-button').tap();
     else await page.locator('#start-button').click();
-    await page.waitForFunction(()=>{const g=window.nexusGame,r=g.renderer;return g.state==='playing'&&g.input.combatReady()&&r.ironReady&&r.receiverReady&&r.membraneReady!==false&&r.ivoryReady!==false});
+    await page.waitForFunction(()=>{const g=window.nexusGame,r=g.renderer;return g.state==='playing'&&g.input.combatReady()&&r.ironReady&&r.receiverReady&&r.membraneReady!==false&&r.ivoryReady!==false&&r.reliefReady!==false});
     await page.evaluate(({pose,weapon,actors})=>{
       const g=window.nexusGame,w=g.weapons,[x,z,yaw,pitch]=pose;
       resetSeed();
@@ -76,7 +76,7 @@ try{
       const g=window.nexusGame,r=g.renderer;
       g.ui.updateHUD();g.render();
       const p=g.camera.position;
-      return {sector:g.sectorId,surface:r.sectorSurface,membrane:r.membraneReady,ivory:r.ivoryReady,weapon:g.weapons.currentId,
+      return {sector:g.sectorId,surface:r.sectorSurface,membrane:r.membraneReady,ivory:r.ivoryReady,relief:r.reliefReady,weapon:g.weapons.currentId,
         canvas:[r.canvas.width,r.canvas.height],pose:[p.x,p.z,g.camera.yaw,g.camera.pitch],height:p.y,fov:g.camera.fov,
         actors:g.enemies.map(e=>[e.type,e.position.x,e.position.z]),
         touch:g.input.touchMode,hud:!!document.querySelector('#hud').getClientRects().length,

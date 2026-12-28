@@ -153,7 +153,10 @@
       const root = ui.activeModal || [ui.pauseScreen,ui.upgradeScreen,ui.storyChoiceScreen,
         ui.victoryScreen,ui.gameoverScreen,ui.pointerLockScreen,ui.mainMenu].find(visible);
       if (!root) return;
-      if (this.look.y) {
+      if (ui.showcase?.active) {
+        if(this.look.x||this.look.y)ui.showcase.rotate(this.look.x*dt*2.7,this.look.y*dt*1.6);
+        if(held(edge,4)||held(edge,5))ui.showcase.action(held(edge,4)?'away':'near');
+      }else if (this.look.y) {
         const pane = root.querySelector('.modal-shell,.victory-shell,.upgrade-shell') || root;
         pane.scrollTop += this.look.y * 640 * dt;
       }
@@ -189,9 +192,11 @@
         current.selectedIndex = options[(next+options.length)%options.length].index;
         current.dispatchEvent(new Event('change',{bubbles:true}));
       } else if (current.type === 'range' && horizontal) {
-        if (repeat) return;
+        const study = current.id === 'study-cycle';
+        if (repeat && !study) return;
         const before = current.value;
-        if (step > 0) current.stepUp(); else current.stepDown();
+        const ticks = study ? (repeat ? 9 : 3) : 1;
+        if (step > 0) current.stepUp(ticks); else current.stepDown(ticks);
         if (current.value !== before) current.dispatchEvent(new Event('input',{bubbles:true}));
       } else if (confirm) {
         current.click();

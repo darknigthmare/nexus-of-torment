@@ -48,6 +48,8 @@
     enemyContrast: false,
     volumetricLight: true,
     gateShadows: true,
+    edgeSmoothing: true,
+    contactShading: true,
     workshop: Object.freeze({ saw:false, capsule:false, echo:false }),
     spatialAudio: true,
     subtitles: true,
@@ -140,13 +142,13 @@
       this.stats = this._newStats();
 
       this.enemies = [];
+      this.fallen = [];
       this.projectiles = [];
       this.pickups = [];
       this.tracers = [];
       this.arcs = [];
       this.rings = [];
       this.hallucinations = [];
-      this.menuEntities = [];
 
       this.loadout = D.loadout(this.settings.workshop);
       this.player = new Player(this);
@@ -177,7 +179,6 @@
       this.lightD = new Vec3();
 
       this._bindLifecycle();
-      this._buildMenuScene();
       this.ui.showMainMenu();
     }
 
@@ -298,7 +299,7 @@
       if (changed) {
         // Une transition change le lieu et ses menaces, jamais la construction
         // du survivant, son arsenal, ses ressources ou ses délais de capacité.
-        for (const key of ['enemies','projectiles','pickups','tracers','arcs','rings','hallucinations','spawnQueue']) if (this[key]) this[key].length = 0;
+        for (const key of ['enemies','fallen','projectiles','pickups','tracers','arcs','rings','hallucinations','spawnQueue']) if (this[key]) this[key].length = 0;
         this.spawnsRemaining = 0; this.spawnTimer = 0; this.chainStormTimer = 0;
         this.particles.clear(); this.arena.reset();
         this.sectorId = id; this.arena.setSector(this.sectorId);
@@ -453,19 +454,6 @@
       return true;
     }
 
-    _buildMenuScene() {
-      this.wave = 8;
-      this.difficulty = D.DIFFICULTIES.unstable;
-      this.currentModifier = D.WAVE_MODIFIERS[0];
-      this.menuEntities = [
-        new Enemy(this, 'hookbearer', new Vec3(-5,0,-5), { instant:true }),
-        new Enemy(this, 'cherub', new Vec3(4,3.6,-8), { instant:true }),
-        new Enemy(this, 'gatekeeper', new Vec3(0,0,-14), { instant:true })
-      ];
-      this.menuEntities[2].health = this.menuEntities[2].maxHealth;
-      this.wave = 0;
-    }
-
     start() {
       this.lastFrame = performance.now();
       requestAnimationFrame(now => this._frame(now));
@@ -474,12 +462,20 @@
     _frame(now) {
       const dt = Math.min(.05, Math.max(0, (now - this.lastFrame) / 1000));
       this.lastFrame = now;
-      this.time += dt;
+      // Les poses, la brume et les impulsions partagent l'horloge du monde.
+      // L'inspection dispose d'une horloge et d'une caméra indépendantes.
+      if (!this.ui?.showcase?.active && (this.state === 'playing' || this.state === 'dying')) {
+        this.time += dt;
+      }
       try {
         this.input.pad?.poll(dt);
         this.update(dt);
-        const animatedState = this.state === 'playing' || this.state === 'dying';
-        if (animatedState || now - this.lastRender >= 100) {
+        const animatedState = this.state === 'playing' || this.state === 'dying' || this.ui?.showcase?.animating;
+        // L'affiche du menu est opaque. Garder les entrées, l'audio et la
+        // préparation progressive des moules sans dessiner la scène cachée.
+        if (this.state === 'menu' && !this.ui?.showcase?.active) {
+          if (dt < .04) NT.Anatomy?.prime(this);
+        } else if (animatedState || now - this.lastRender >= 100) {
           this.renderer.adaptResolution?.(this.settings.adaptiveResolution, this.state === 'playing', now - this.lastRender);
           this.render();
           this.lastRender = now;
@@ -546,6 +542,7 @@
       this.runFinalized = false;
       this.stats = this._newStats();
       this.enemies.length = 0;
+      if(this.fallen)this.fallen.length=0;
       this.projectiles.length = 0;
       this.pickups.length = 0;
       this.tracers.length = 0;
@@ -605,6 +602,7 @@
       this.ui.hideStoryChoice?.();
       this.input.exitLock();
       this.enemies.length = 0;
+      if(this.fallen)this.fallen.length=0;
       this.projectiles.length = 0;
       this.pickups.length = 0;
       this.tracers.length = 0;
@@ -693,10 +691,12 @@
 
     update(dt) {
       this.ui.update(dt);
+      if (this.ui?.showcase?.active) {
+        this.ui.showcase.update(dt);
+        this.audio.update?.(dt,0,.05,false);
+        return;
+      }
       if (this.state === 'menu') {
-        this._updateMenu(dt);
-        this.arena.update(dt, this.time);
-        this.particles.update(dt);
         this.audio.update?.(dt, 0, .08, false);
         return;
       }
@@ -738,31 +738,6 @@
       this.particles.update(dt);
       const intensity = clamp(this.enemies.length / 24 + (isBossWave(this) ? .18 : 0), 0, 1);
       this.audio.update?.(dt, this.player.corruption, intensity, Boolean(this.enemies.find(enemy => enemy.alive && enemy.boss)));
-    }
-
-    _updateMenu(dt) {
-      const radius = 17.5;
-      const angle = this.time * .055 + .35;
-      this.camera.position.set(Math.sin(angle) * radius, 4.2 + Math.sin(this.time*.18)*.35, Math.cos(angle) * radius - 3.5);
-      const target = new Vec3(0, 2.2, -6);
-      const dx = target.x - this.camera.position.x;
-      const dy = target.y - this.camera.position.y;
-      const dz = target.z - this.camera.position.z;
-      this.camera.yaw = Math.atan2(dx, -dz);
-      this.camera.pitch = Math.atan2(dy, Math.hypot(dx,dz));
-      this.camera.shake.set(0,0,0);
-      for (const enemy of this.menuEntities) {
-        enemy.age += dt;
-        enemy.yaw += Math.sin(this.time*.2 + enemy.position.x) * dt * .025;
-      }
-      if (chance(dt * 1.4)) {
-        this.particles.spawn({
-          position:new Vec3(randRange(-11,11), randRange(.1,4), randRange(-15,8)),
-          velocity:new Vec3(randRange(-.1,.1), randRange(.15,.55), randRange(-.1,.1)),
-          color:chance(.7)?0x9d2937:0xc58a4a,
-          size:randRange(.035,.11), life:randRange(1.4,3.8), gravity:-.05, drag:.25, alpha:.45
-        });
-      }
     }
 
     _handleInteraction() {
@@ -1236,6 +1211,7 @@
       // encore actifs. Le mode sans fin repart du même survivant et du même
       // arsenal, mais jamais avec les menaces résiduelles de la campagne.
       this.enemies.length = 0;
+      if(this.fallen)this.fallen.length=0;
       this.projectiles.length = 0;
       this.pickups.length = 0;
       this.tracers.length = 0;
@@ -1450,6 +1426,7 @@
       this.spawnQueue.length = 0;
       this.spawnsRemaining = 0;
       this.enemies.length = 0;
+      if(this.fallen)this.fallen.length=0;
       this.projectiles.length = 0;
       this.pickups.length = 0;
       this.tracers.length = 0;
@@ -1839,6 +1816,7 @@
         this.explode(enemy.position, enemy.boss ? 7 : 4.2, this.player.modifiers.ruptureDamage || 62, { playerOwned:true, source:'rupture', color:0x9a2937 });
       }
       this.audio.enemy('death', enemy.position, this.player.position, this.camera.yaw);
+      NT.Fall?.add(this,enemy,hit);
       if (enemy.boss && ((['campaign','story'].includes(this.modeId) && this.wave === 10) || (this.modeId === 'quarter' && this.wave === 12))) this._beginExtraction();
       else if (enemy.boss && this.waveObjective?.type==='boss') {
         this.waveObjective.phase='cleanup';
@@ -1968,6 +1946,7 @@
     }
 
     _updateEffects(dt) {
+      NT.Fall?.update(this,dt);
       for (const tracer of this.tracers) tracer.life -= dt;
       for (const arc of this.arcs) arc.life -= dt;
       for (const ring of this.rings) ring.life -= dt;
@@ -1979,26 +1958,31 @@
     }
 
     render() {
+      if (this.ui?.showcase?.active) return this.ui.showcase.render();
+      if (this.state === 'menu') return;
       this._configureAtmosphereAndLights();
-      this.renderer.begin(this.camera, this.settings.reducedMotion ? 0 : this.time, this.arena, this.state === 'menu' ? this.menuEntities : this.enemies);
+      this.renderer.begin(this.camera, this.settings.reducedMotion ? 0 : this.time, this.arena, null);
+      // Les matrices des ennemis servent d'abord aux ombres sur le sol.
+      // Les lots couleur sont soumis après les objets opaques du secteur.
+      NT.Anatomy?.select(this);
+      this.renderer.beginActors?.();
+      for (const enemy of this.enemies) {
+        // Marge pour les membres animés, les ailes et la sortie du sol.
+        // L’IA, les indicateurs de cible et les attaques restent actifs hors champ.
+        if (enemy.boss || enemy.objectiveMarked || this.camera.seesSphere(enemy.position, enemy.height + 1.5)) {
+          enemy.draw(this.renderer, this.time);
+        }
+      }
+      NT.Fall?.draw(this);
+      // Les chevilles dans la carte de contact suivent la pose de cette image.
+      this.renderer._updateFields?.(this.arena,this.enemies);
+      this.renderer.projectActors?.();
+      this.renderer.beginRelief?.(this.settings,this.input.touchMode);
       this.arena.draw(this.time);
       if (this.modeId === 'quarter') NT.Quarter.draw(this,this.time);
-
-      if (this.state === 'menu') {
-        for (const enemy of this.menuEntities) enemy.draw(this.renderer, this.time);
-      } else {
-        for (const pickup of this.pickups) pickup.draw(this.renderer, this.time);
-        this.renderer.beginActors?.();
-        for (const enemy of this.enemies) {
-          // Marge pour les membres animés, les ailes et la sortie du sol.
-          // L’IA, les indicateurs de cible et les attaques restent actifs hors champ.
-          if (enemy.boss || enemy.objectiveMarked || this.camera.seesSphere(enemy.position, enemy.height + 1.5)) {
-            enemy.draw(this.renderer, this.time);
-          }
-        }
-        this.renderer.endActors?.();
-        for (const projectile of this.projectiles) projectile.draw(this.renderer, this.time);
-      }
+      for (const pickup of this.pickups) pickup.draw(this.renderer, this.time);
+      this.renderer.endActors?.();
+      for (const projectile of this.projectiles) projectile.draw(this.renderer, this.time);
 
       this._drawWeaponFields();
       this._drawEffects();
@@ -2008,6 +1992,7 @@
         this.renderer.clearDepth();
         this.weapons.drawViewmodel(this.renderer, this.time);
       }
+      this.renderer.finish?.(this.settings,this.input.touchMode);
     }
 
     _configureAtmosphereAndLights() {
@@ -2020,13 +2005,19 @@
       this.renderer.setAtmosphere({
         clearColor:clear,
         fogColor:fog,
-        fogNear:this.currentModifier?.fogNear ?? (this.state === 'menu' ? 10 : 18),
-        fogFar:this.currentModifier?.fogFar ?? (this.state === 'menu' ? 62 : 76),
+        fogNear:this.currentModifier?.fogNear ?? 18,
+        fogFar:this.currentModifier?.fogFar ?? 76,
         ambient
       });
-      const cameraLight = this.lightA.copy(this.camera.position).addScaled(this.camera.forward, 1.5);
+      // Lampe sur l'épaule gauche. Ce décalage évite d'éclairer un
+      // adversaire à bout portant depuis l'intérieur de son thorax.
+      const cameraLight = this.lightA.copy(this.camera.position).addScaled(this.camera.forward,.21);
+      const yaw=this.camera.yaw;
+      cameraLight.x-=.48*Math.cos(yaw);
+      cameraLight.z-=.48*Math.sin(yaw);
+      cameraLight.y+=.57;
       const flash = this.settings.reducedFlashes || this.state !== 'playing' ? 0 : this.weapons?.muzzleFlash || 0;
-      this.renderer.setLight(0, cameraLight, flash ? 0xffb278 : blackout ? 0xb7d0d8 : 0xffe4d2, (blackout ? 7.5 : 5.2) + flash*3.4);
+      this.renderer.setLight(0, cameraLight, flash ? 0xffb278 : blackout ? 0xb7d0d8 : 0xffe4d2, (blackout ? 7.5 : 4.26) + flash*3.4);
       // Three authored sector lights share the existing four-light shader budget
       // with the player light. The third becomes a readable boss accent in combat.
       const lights = (this.arena.sector || D.SECTORS[this.sectorId] || D.SECTORS.sanctum).lighting;

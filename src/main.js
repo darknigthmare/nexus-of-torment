@@ -70,6 +70,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) suspendForFocusLoss(); });
     canvas.addEventListener('webglcontextlost', event => {
       event.preventDefault();
+      if(game.ui?.showcase?.active)game.ui.showcase.close(false);
       game.graphicsUnavailable = true;
       game.state = 'graphics-lost';
       game.input.enabled = false;
@@ -155,8 +156,8 @@
     const fallback = document.getElementById('webgl-fallback');
     if (!canvas) throw new Error('Canvas principal introuvable.');
     try {
-      const probe = canvas.getContext('webgl2');
-      if (!probe) throw new Error('WebGL 2 n’est pas disponible sur ce navigateur ou ce GPU.');
+      // Le premier getContext fixe les options pour toute la vie du canevas.
+      // Le moteur le crée opaque et prend en charge le lissage final.
       const game = new window.NT.NexusGame(canvas);
       protectLifecycle(game, canvas, fallback);
       window.nexusGame = game;

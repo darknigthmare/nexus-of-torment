@@ -3,12 +3,15 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const context=vm.createContext({window:{}});
-for(const f of ['core/math','core/engine','game/data','game/quarter-arenas','game/arena','game/entities']){
+for(const f of ['core/math','core/engine','game/data','game/quarter-arenas','game/sculpt','game/ruins','game/arena','game/entities']){
   vm.runInContext(fs.readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8'),context,{filename:f});
 }
 const {Data,QuarterSectors,Arena,Engine,Entities,Math:{Vec3}}=context.window.NT;
 assert.deepEqual(Object.keys(Data.SECTORS),['sanctum','nave','ossuary']);
 assert.deepEqual(Object.keys(QuarterSectors),['chapel','works','gallery','heart']);
+// Résoudre les décors dans les mêmes moules que ceux transmis à WebGL.
+const forms=context.window.NT.Ruins.forms(mesh=>mesh);
+assert(forms.castPlate.triangles>12);
 const game={
   renderer:{meshes:new Proxy({},{get:(_,key)=>key}),draw(){}},
   camera:new Engine.Camera(),input:{mouseDX:0,mouseDY:0,keyAny:()=>false,consume:()=>false,pad:{}},
@@ -31,7 +34,7 @@ for(const [id,sector] of Object.entries(QuarterSectors)){
   assert.ok(arena.staticParts.every(p=>p.matrix.every(Number.isFinite)));
   assert.ok(arena.dynamicParts.length<=12);
   for(const p of [...arena.staticParts,...arena.dynamicParts]) {
-    assert.ok(Object.hasOwn(Engine.Geometry,p.mesh.replace(/\d+$/,'')) || ['torusLow','cone8','cone6'].includes(p.mesh),p.mesh);
+    assert.ok(Object.hasOwn(forms,p.mesh)||Object.hasOwn(Engine.Geometry,p.mesh.replace(/\d+$/,'')) || ['torusLow','cone8','cone6'].includes(p.mesh),p.mesh);
     assert.ok(p.material,p.tag);
   }
   for(const option of [false,true]){

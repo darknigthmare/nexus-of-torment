@@ -67,7 +67,7 @@ try {
     },id);
     await page.waitForFunction(()=>{
       const r=window.nexusGame.renderer;
-      return r.ironReady && r.receiverReady && r.membraneReady && r.ivoryReady;
+      return r.ironReady && r.receiverReady && r.membraneReady && r.ivoryReady && r.reliefReady;
     });
     const {images,...result}=await page.evaluate(()=>{
       const g=window.nexusGame,r=g.renderer,s=r.shadow,gl=r.gl;

@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.0 — Corps et machines
+
+- Reprise des treize castes en trois dimensions. Les détails de proximité et les versions intermédiaires partagent proportions, apparence et mouvements. Les doigts se referment, les six voix du Chœur ont une mâchoire et une gorge animées.
+- Examen de 22 modèles dans le Codex avec rotation, zoom, lumière rasante et lecture image par image. Conservation de la progression, de la caméra de jeu et de la pause.
+- Visée sur les articulations animées, bouclier amovible, réaction localisée, impacts fixés à la surface, pas et chutes sonorisés. La Jumelle invisible cesse d’intercepter les tirs.
+- Huit albédos associés à huit cartes de relief, rugosité et occlusion. Occlusion des pièces assemblées, ombres de silhouettes, lissage des arêtes et halo réglables. Le rendu à définition réduite garde une charge bornée.
+- Neuf armes retravaillées avec les gants, la pompe, les chargeurs et les mécanismes. Vitrines d’armurerie liées au paquetage, bobines de choc, archives et Témoin modélisés. Les réserves mineures indiquent leur durée de vie.
+- Habillage des sept secteurs. Débris, agrafes, évents de refroidissement, conduites, passerelles, surfaces humides et portails rainurés suivent les volumes de collision existants.
+- Préparation progressive des modèles au menu sans calculer d’arène cachée. Un seul lissage de la 3D. Les anciens formats de sauvegarde et de reprise sont conservés.
+
 ## 1.9.1 — Matières
 
 - Six textures de combat originales pour les sols, les parois, le métal usiné, les chairs et les os.

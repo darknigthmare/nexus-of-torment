@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "product": "NEXUS OF TORMENT — Liturgie nerveuse",
-  "version": "1.9.1",
+  "version": "2.0.0",
   "target": "local-build",
   "scope": "complete",
-  "executedAt": "2026-12-27T07:58:26.941Z",
-  "url": "http://127.0.0.1:50649/",
+  "executedAt": "2026-12-28T09:30:38.294Z",
+  "url": "http://127.0.0.1:63796/",
   "browser": {
     "engine": "Chromium",
     "executable": "C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -28,7 +28,7 @@
     {
       "name": "Build dist disponible pour le navigateur",
       "passed": true,
-      "details": "C:\\Users\\chuck\\Documents\\Codex\\2026-08-25\\ajoute-dans-chaque-github-qui-n\\games\\nexus-of-torment\\dist"
+      "details": "dist"
     },
     {
       "name": "Chargement HTTP desktop",
@@ -44,16 +44,27 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.3159373034755639,
+        "cameraYaw": 0,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
-        "buffer": "1280x720",
+        "buffer": "300x150",
         "fallbackHidden": true,
-        "drawCalls": 64,
-        "triangles": 19850,
+        "drawCalls": 0,
+        "triangles": 0,
         "enemies": 0,
         "queued": 0
+      }
+    },
+    {
+      "name": "Menu opaque sans rendu 3D caché ni double anticrénelage",
+      "passed": true,
+      "details": {
+        "alpha": false,
+        "antialias": false,
+        "depth": true,
+        "drawCalls": 0,
+        "triangles": 0
       }
     },
     {
@@ -429,8 +440,8 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 58,
-        "triangles": 27662,
+        "drawCalls": 56,
+        "triangles": 203745,
         "enemies": 4,
         "queued": 7
       }
@@ -450,8 +461,8 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 58,
-        "triangles": 27662,
+        "drawCalls": 56,
+        "triangles": 203745,
         "enemies": 4,
         "queued": 7
       }
@@ -491,8 +502,8 @@
       "details": {
         "state": "playing",
         "wave": 1,
-        "distance": 0.6953467111070886,
-        "forward": 0.6953467111070886
+        "distance": 0.554928771268294,
+        "forward": 0.554928771268294
       }
     },
     {
@@ -614,9 +625,9 @@
         "map": 1024,
         "ready": true,
         "lamps": 10,
-        "instances": 247,
+        "instances": 293,
         "batches": 61,
-        "draws": 144,
+        "draws": 141,
         "error": 0,
         "pad": "function"
       }
@@ -632,9 +643,9 @@
         "map": 1024,
         "ready": true,
         "lamps": 10,
-        "instances": 247,
+        "instances": 293,
         "batches": 61,
-        "draws": 144,
+        "draws": 141,
         "error": 0,
         "pad": "function"
       }
@@ -798,8 +809,8 @@
         "renderScale": 1,
         "buffer": "1280x720",
         "fallbackHidden": true,
-        "drawCalls": 47,
-        "triangles": 18500,
+        "drawCalls": 46,
+        "triangles": 140253,
         "enemies": 0,
         "queued": 9
       }
@@ -832,10 +843,10 @@
       "name": "Service worker et cache installés",
       "passed": true,
       "details": {
-        "scope": "http://127.0.0.1:50649/",
+        "scope": "http://127.0.0.1:63796/",
         "controlled": true,
         "caches": [
-          "nexus-of-torment-build-683db41cea3171b65ab6f303197211cd3f041aea721ad02edd53713fc29a142b"
+          "nexus-of-torment-build-6f9d86871b32a6e30b64ade2dcc2495f81f8c38d2bec41d5b7ce2fc78ed69d6b"
         ]
       }
     },
@@ -844,7 +855,7 @@
       "passed": true
     },
     {
-      "name": "Quinze planches et textures WebP décodées hors ligne",
+      "name": "Dix-sept planches et textures WebP décodées hors ligne",
       "passed": true,
       "details": [
         [
@@ -921,8 +932,83 @@
           "ivory",
           1254,
           1254
+        ],
+        [
+          "hide",
+          1254,
+          1254
+        ],
+        [
+          "weave",
+          1254,
+          1254
         ]
       ]
+    },
+    {
+      "name": "Huit cartes de relief en cache et six jeux de textures résidents",
+      "passed": true,
+      "details": {
+        "sizes": [
+          [
+            "iron",
+            512,
+            512
+          ],
+          [
+            "sutures",
+            512,
+            512
+          ],
+          [
+            "grate",
+            512,
+            512
+          ],
+          [
+            "receiver",
+            512,
+            512
+          ],
+          [
+            "membrane",
+            512,
+            512
+          ],
+          [
+            "ivory",
+            512,
+            512
+          ],
+          [
+            "hide",
+            384,
+            384
+          ],
+          [
+            "weave",
+            384,
+            384
+          ]
+        ],
+        "slots": [
+          0,
+          7,
+          1,
+          8,
+          5,
+          9,
+          6,
+          10,
+          13,
+          11,
+          14,
+          12
+        ],
+        "ready": true,
+        "error": 0,
+        "capacity": 16
+      }
     },
     {
       "name": "PWA redémarre hors-ligne",
@@ -933,14 +1019,14 @@
         "mode": "campaign",
         "sector": "sanctum",
         "difficulty": "unstable",
-        "cameraYaw": -0.3302453908861502,
+        "cameraYaw": 0,
         "webgl2": true,
         "gpuRenderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
         "renderScale": 1,
-        "buffer": "1280x720",
+        "buffer": "300x150",
         "fallbackHidden": true,
-        "drawCalls": 64,
-        "triangles": 19850,
+        "drawCalls": 0,
+        "triangles": 0,
         "enemies": 0,
         "queued": 0
       }
@@ -960,7 +1046,7 @@
     {
       "name": "Build dist disponible pour le navigateur",
       "passed": true,
-      "details": "C:\\Users\\chuck\\Documents\\Codex\\2026-08-25\\ajoute-dans-chaque-github-qui-n\\games\\nexus-of-torment\\dist"
+      "details": "dist"
     },
     {
       "name": "Chargement HTTP mobile",
@@ -1375,8 +1461,8 @@
         "renderScale": 1,
         "buffer": "683x1477",
         "fallbackHidden": true,
-        "drawCalls": 58,
-        "triangles": 23666,
+        "drawCalls": 57,
+        "triangles": 164723,
         "enemies": 1,
         "queued": 11
       }
@@ -1396,7 +1482,7 @@
       "passed": true,
       "details": {
         "before": 0,
-        "after": 3,
+        "after": 2,
         "held": true
       }
     },
@@ -1549,8 +1635,8 @@
         },
         "moved": {
           "state": "playing",
-          "z": 12.926120058572348,
-          "yaw": 0.08236229351279016,
+          "z": 12.977804586468928,
+          "yaw": 0.04229415072278411,
           "mag": 29
         }
       }
@@ -1733,15 +1819,15 @@
       "name": "Quart fantôme · clavier · carnet local, jeu visible et victoire sans déclaration manuelle",
       "passed": true,
       "details": {
-        "intervals": 304,
-        "durationMs": 5418.3,
-        "meanFps": 56.11,
-        "p50Ms": 16.7,
-        "p95Ms": 33.1,
-        "maxMs": 66.6,
-        "over30FpsBudget": 10,
-        "over50Ms": 3,
-        "over100Ms": 0
+        "intervals": 303,
+        "durationMs": 6045.3,
+        "meanFps": 50.12,
+        "p50Ms": 17.7,
+        "p95Ms": 30.4,
+        "maxMs": 129.4,
+        "over30FpsBudget": 13,
+        "over50Ms": 6,
+        "over100Ms": 2
       }
     },
     {
@@ -2213,6 +2299,611 @@
       }
     },
     {
+      "name": "Inspection · clavier · quatre boss et dossiers verrouillés",
+      "passed": true,
+      "details": [
+        0,
+        4
+      ]
+    },
+    {
+      "name": "Inspection · clavier · Gardien 3D",
+      "passed": true,
+      "details": {
+        "id": "gatekeeper",
+        "active": true,
+        "angle": -0.18,
+        "tilt": -0.057,
+        "zoom": 1,
+        "played": 0,
+        "animated": false,
+        "name": "Gardien du Seuil",
+        "triangles": 54229,
+        "note": 118,
+        "width": 847,
+        "height": 591,
+        "error": 0,
+        "focus": "study-back",
+        "splitWords": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "Inspection · clavier · rotation, inclinaison et zoom",
+      "passed": true,
+      "details": {
+        "id": "gatekeeper",
+        "active": true,
+        "angle": 0.21269908169872415,
+        "tilt": -0.17300000000000001,
+        "zoom": 1.2485713778642835,
+        "played": 0,
+        "animated": false,
+        "name": "Gardien du Seuil",
+        "triangles": 54229,
+        "note": 118,
+        "width": 847,
+        "height": 591,
+        "error": 0,
+        "focus": "study-back",
+        "splitWords": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "Inspection · clavier · pose et lumière",
+      "passed": true,
+      "details": {
+        "id": "gatekeeper",
+        "active": true,
+        "angle": 0.21269908169872415,
+        "tilt": -0.17300000000000001,
+        "zoom": 1.2485713778642835,
+        "played": 0.15879999999999997,
+        "animated": false,
+        "name": "Gardien du Seuil",
+        "triangles": 54229,
+        "note": 118,
+        "width": 847,
+        "height": 591,
+        "error": 0,
+        "focus": "study-motion",
+        "splitWords": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "Inspection · clavier · arrêt sur une frappe",
+      "passed": true,
+      "details": {
+        "position": 73,
+        "phase": "Armement",
+        "state": "slamWindup",
+        "pose": 0.5061982059889559,
+        "tilt": -0.057,
+        "angle": -0.18,
+        "paused": true,
+        "value": "Armement · 41 %"
+      }
+    },
+    {
+      "name": "Inspection · clavier · retour au même dossier",
+      "passed": true
+    },
+    {
+      "name": "Inspection · clavier · arsenal et sauvegarde intacts",
+      "passed": true,
+      "details": []
+    },
+    {
+      "name": "Inspection · partie suspendue préservée",
+      "passed": true
+    },
+    {
+      "name": "Inspection · tactile · quatre boss et dossiers verrouillés",
+      "passed": true,
+      "details": [
+        0,
+        4
+      ]
+    },
+    {
+      "name": "Inspection · tactile · Gardien 3D",
+      "passed": true,
+      "details": {
+        "id": "gatekeeper",
+        "active": true,
+        "angle": -0.18,
+        "tilt": -0.057,
+        "zoom": 1,
+        "played": 0,
+        "animated": false,
+        "name": "Gardien du Seuil",
+        "triangles": 54229,
+        "note": 118,
+        "width": 360,
+        "height": 477,
+        "error": 0,
+        "focus": "study-back",
+        "splitWords": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "Inspection · tactile · rotation, inclinaison et zoom",
+      "passed": true,
+      "details": {
+        "id": "gatekeeper",
+        "active": true,
+        "angle": 0.5680000000000001,
+        "tilt": -0.155,
+        "zoom": 1.7384614210862377,
+        "played": 0,
+        "animated": false,
+        "name": "Gardien du Seuil",
+        "triangles": 54229,
+        "note": 118,
+        "width": 360,
+        "height": 477,
+        "error": 0,
+        "focus": "study-back",
+        "splitWords": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "Inspection · tactile · pose et lumière",
+      "passed": true,
+      "details": {
+        "id": "gatekeeper",
+        "active": true,
+        "angle": 0.5680000000000001,
+        "tilt": -0.155,
+        "zoom": 1.7384614210862377,
+        "played": 0.177,
+        "animated": false,
+        "name": "Gardien du Seuil",
+        "triangles": 54229,
+        "note": 118,
+        "width": 360,
+        "height": 477,
+        "error": 0,
+        "focus": "study-motion",
+        "splitWords": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "Inspection · tactile · arrêt sur une frappe",
+      "passed": true,
+      "details": {
+        "position": 76,
+        "phase": "Armement",
+        "state": "slamWindup",
+        "pose": 0.6168006633697629,
+        "tilt": -0.057,
+        "angle": -0.18,
+        "paused": true,
+        "value": "Armement · 42 %"
+      }
+    },
+    {
+      "name": "Inspection · tactile · paysage",
+      "passed": true,
+      "details": {
+        "id": "gatekeeper",
+        "active": true,
+        "angle": -0.18,
+        "tilt": -0.057,
+        "zoom": 1,
+        "played": 0,
+        "animated": false,
+        "name": "Gardien du Seuil",
+        "triangles": 54229,
+        "note": 118,
+        "width": 490,
+        "height": 260,
+        "error": 0,
+        "focus": "",
+        "splitWords": [],
+        "overflow": false
+      }
+    },
+    {
+      "name": "Inspection · tactile · retour au même dossier",
+      "passed": true
+    },
+    {
+      "name": "Inspection · tactile · arsenal et sauvegarde intacts",
+      "passed": true,
+      "details": []
+    },
+    {
+      "name": "Patine individuelle sous éclairage identique",
+      "passed": true,
+      "details": {
+        "changed": 24645,
+        "darker": 21512,
+        "max": 195
+      }
+    },
+    {
+      "name": "Impact ancré dans la pose, retrait sans trace et sans appel supplémentaire",
+      "passed": true,
+      "details": {
+        "worn": {
+          "changed": 24645,
+          "darker": 21512,
+          "max": 195
+        },
+        "anchor": [
+          0.16050356436437394,
+          0.05735240630650163,
+          0.4587153519437272
+        ],
+        "zone": "head",
+        "loss": {
+          "changed": 1341,
+          "darker": 1329,
+          "max": 517
+        },
+        "repeat": {
+          "changed": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "same": true,
+        "off": {
+          "changed": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "renew": {
+          "changed": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "clean": {
+          "changed": 0,
+          "darker": 0,
+          "max": 0
+        }
+      }
+    },
+    {
+      "name": "Optique · ombres de proximité et retour au tampon écran",
+      "passed": true,
+      "details": {
+        "full": 2,
+        "contact": true,
+        "valleys": {
+          "changed": 72406,
+          "darker": 72406,
+          "max": 108
+        },
+        "targets": {
+          "changed": 243,
+          "darker": 137,
+          "max": 273
+        },
+        "flat": false,
+        "touch": false,
+        "reset": {
+          "changed": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "restored": true,
+        "noFlash": 1,
+        "halo": {
+          "changed": 19087,
+          "darker": 19087,
+          "max": 42
+        },
+        "off": 0,
+        "edge": {
+          "changed": 142886,
+          "darker": 41863,
+          "max": 352
+        },
+        "reused": true,
+        "ready": true,
+        "high": false,
+        "contrast": 1,
+        "economy": false,
+        "performance": 0
+      }
+    },
+    {
+      "name": "Optique · lissage, halo et état WebGL",
+      "passed": true,
+      "details": {
+        "full": 2,
+        "contact": true,
+        "valleys": {
+          "changed": 72406,
+          "darker": 72406,
+          "max": 108
+        },
+        "targets": {
+          "changed": 243,
+          "darker": 137,
+          "max": 273
+        },
+        "flat": false,
+        "touch": false,
+        "reset": {
+          "changed": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "restored": true,
+        "noFlash": 1,
+        "halo": {
+          "changed": 19087,
+          "darker": 19087,
+          "max": 42
+        },
+        "off": 0,
+        "edge": {
+          "changed": 142886,
+          "darker": 41863,
+          "max": 352
+        },
+        "reused": true,
+        "ready": true,
+        "high": false,
+        "contrast": 1,
+        "economy": false,
+        "performance": 0
+      }
+    },
+    {
+      "name": "Reliefs · huit matériaux à l’image",
+      "passed": true,
+      "details": {
+        "iron": {
+          "changed": 120684,
+          "darker": 100683,
+          "max": 84
+        },
+        "receiver": {
+          "changed": 37137,
+          "darker": 25172,
+          "max": 72
+        },
+        "membrane": {
+          "changed": 6010,
+          "darker": 5335,
+          "max": 108
+        },
+        "ivory": {
+          "changed": 2709,
+          "darker": 2696,
+          "max": 29
+        },
+        "hide": {
+          "changed": 13722,
+          "darker": 13558,
+          "max": 115
+        },
+        "weave": {
+          "changed": 6856,
+          "darker": 6736,
+          "max": 43
+        },
+        "sutures": {
+          "changed": 142062,
+          "darker": 137549,
+          "max": 101
+        },
+        "grate": {
+          "changed": 126443,
+          "darker": 111149,
+          "max": 88
+        }
+      }
+    },
+    {
+      "name": "Reliefs · humidité des secteurs",
+      "passed": true,
+      "details": {
+        "sanctum": {
+          "changed": 48089,
+          "darker": 43117,
+          "max": 126
+        },
+        "nave": {
+          "changed": 61009,
+          "darker": 55309,
+          "max": 116
+        },
+        "ossuary": {
+          "changed": 53107,
+          "darker": 41492,
+          "max": 141
+        },
+        "chapel": {
+          "changed": 54797,
+          "darker": 43030,
+          "max": 81
+        },
+        "works": {
+          "changed": 50644,
+          "darker": 37287,
+          "max": 158
+        },
+        "gallery": {
+          "changed": 30960,
+          "darker": 19628,
+          "max": 118
+        },
+        "heart": {
+          "changed": 53096,
+          "darker": 51449,
+          "max": 97
+        }
+      }
+    },
+    {
+      "name": "Reliefs · ombres mobiles et contraste",
+      "passed": true,
+      "details": {
+        "optics": {
+          "full": 2,
+          "contact": true,
+          "valleys": {
+            "changed": 72406,
+            "darker": 72406,
+            "max": 108
+          },
+          "targets": {
+            "changed": 243,
+            "darker": 137,
+            "max": 273
+          },
+          "flat": false,
+          "touch": false,
+          "reset": {
+            "changed": 0,
+            "darker": 0,
+            "max": 0
+          },
+          "restored": true,
+          "noFlash": 1,
+          "halo": {
+            "changed": 19087,
+            "darker": 19087,
+            "max": 42
+          },
+          "off": 0,
+          "edge": {
+            "changed": 142886,
+            "darker": 41863,
+            "max": 352
+          },
+          "reused": true,
+          "ready": true,
+          "high": false,
+          "contrast": 1,
+          "economy": false,
+          "performance": 0
+        },
+        "casts": 13,
+        "faces": 55269,
+        "lamp": {
+          "changed": 9501,
+          "darker": 9430,
+          "max": 168
+        },
+        "contrast": {
+          "changed": 99245,
+          "darker": 86308,
+          "max": 631
+        },
+        "contrastDraws": 0,
+        "disabled": 0,
+        "empty": 0,
+        "low": {
+          "calls": 0,
+          "detail": 0,
+          "intermediate": 1,
+          "relief": false,
+          "shadow": 512
+        },
+        "full": {
+          "calls": 13,
+          "detail": 1,
+          "relief": true,
+          "shadow": 1024
+        },
+        "restored": {
+          "changed": 0,
+          "darker": 0,
+          "max": 0
+        }
+      }
+    },
+    {
+      "name": "Reliefs · budget réduit et récupération",
+      "passed": true,
+      "details": {
+        "optics": {
+          "full": 2,
+          "contact": true,
+          "valleys": {
+            "changed": 72406,
+            "darker": 72406,
+            "max": 108
+          },
+          "targets": {
+            "changed": 243,
+            "darker": 137,
+            "max": 273
+          },
+          "flat": false,
+          "touch": false,
+          "reset": {
+            "changed": 0,
+            "darker": 0,
+            "max": 0
+          },
+          "restored": true,
+          "noFlash": 1,
+          "halo": {
+            "changed": 19087,
+            "darker": 19087,
+            "max": 42
+          },
+          "off": 0,
+          "edge": {
+            "changed": 142886,
+            "darker": 41863,
+            "max": 352
+          },
+          "reused": true,
+          "ready": true,
+          "high": false,
+          "contrast": 1,
+          "economy": false,
+          "performance": 0
+        },
+        "casts": 13,
+        "faces": 55269,
+        "lamp": {
+          "changed": 9501,
+          "darker": 9430,
+          "max": 168
+        },
+        "contrast": {
+          "changed": 99245,
+          "darker": 86308,
+          "max": 631
+        },
+        "contrastDraws": 0,
+        "disabled": 0,
+        "empty": 0,
+        "low": {
+          "calls": 0,
+          "detail": 0,
+          "intermediate": 1,
+          "relief": false,
+          "shadow": 512
+        },
+        "full": {
+          "calls": 13,
+          "detail": 1,
+          "relief": true,
+          "shadow": 1024
+        },
+        "restored": {
+          "changed": 0,
+          "darker": 0,
+          "max": 0
+        }
+      }
+    },
+    {
       "name": "Multi-onglets : dossier initial réellement enregistré à 19 fragments",
       "passed": true
     },
@@ -2252,8 +2943,8 @@
       "name": "Multi-onglets : export téléchargé contient exactement le brouillon local",
       "passed": true,
       "details": {
-        "filename": "nexus-dossier-2026-12-27.json",
-        "bytes": 3198
+        "filename": "nexus-dossier-2026-12-28.json",
+        "bytes": 3253
       }
     },
     {
@@ -2294,7 +2985,7 @@
       "name": "Version future : téléchargement de la copie originale exact octet pour octet",
       "passed": true,
       "details": {
-        "filename": "nexus-original-2026-12-27.json",
+        "filename": "nexus-original-2026-12-28.json",
         "bytes": 120
       }
     },
@@ -2307,8 +2998,8 @@
       "passed": true,
       "details": {
         "status": 200,
-        "files": 39,
-        "revision": "nexus-of-torment-build-683db41cea3171b65ab6f303197211cd3f041aea721ad02edd53713fc29a142b"
+        "files": 56,
+        "revision": "nexus-of-torment-build-6f9d86871b32a6e30b64ade2dcc2495f81f8c38d2bec41d5b7ce2fc78ed69d6b"
       }
     },
     {
@@ -2317,7 +3008,7 @@
       "details": {
         "alteredRequests": 1,
         "status": 503,
-        "cachedFiles": 37
+        "cachedFiles": 54
       }
     },
     {
@@ -2325,7 +3016,7 @@
       "passed": true,
       "details": {
         "status": 200,
-        "count": 39
+        "count": 56
       }
     },
     {
@@ -2394,8 +3085,8 @@
       "name": "Histoire / conflit : téléchargement exact du brouillon avant décision",
       "passed": true,
       "details": {
-        "filename": "nexus-dossier-2026-12-27.json",
-        "bytes": 5178
+        "filename": "nexus-dossier-2026-12-28.json",
+        "bytes": 5289
       }
     },
     {
@@ -2537,7 +3228,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/endings.webp\")"
         ]
       }
     },
@@ -2649,7 +3340,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/endings.webp\")"
         ]
       }
     },
@@ -2761,7 +3452,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/endings.webp\")"
         ]
       }
     },
@@ -2873,7 +3564,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/endings.webp\")"
         ]
       }
     },
@@ -2889,7 +3580,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/chapters.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/chapters.webp\")"
         ]
       }
     },
@@ -2901,7 +3592,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/faces.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/faces.webp\")"
         ]
       }
     },
@@ -2913,7 +3604,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/evidence.webp\")"
         ]
       }
     },
@@ -2925,7 +3616,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/endings.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/endings.webp\")"
         ]
       }
     },
@@ -2937,7 +3628,7 @@
         "distinct": 11,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/bestiary.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/bestiary.webp\")"
         ]
       }
     },
@@ -2953,7 +3644,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/weapons.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/weapons.webp\")"
         ]
       }
     },
@@ -2965,7 +3656,7 @@
         "distinct": 3,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/variants.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/variants.webp\")"
         ]
       }
     },
@@ -2977,7 +3668,7 @@
         "distinct": 6,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/meta.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/meta.webp\")"
         ]
       }
     },
@@ -3051,7 +3742,7 @@
         "distinct": 1,
         "visible": true,
         "files": [
-          "url(\"http://127.0.0.1:50649/assets/evidence.webp\")"
+          "url(\"http://127.0.0.1:63796/assets/evidence.webp\")"
         ]
       }
     },
@@ -3165,8 +3856,8 @@
       "name": "Greffe / conflit : export téléchargé exact du brouillon conservé",
       "passed": true,
       "details": {
-        "filename": "nexus-dossier-2026-12-27.json",
-        "bytes": 5041
+        "filename": "nexus-dossier-2026-12-28.json",
+        "bytes": 5110
       }
     },
     {
@@ -3185,11 +3876,11 @@
       "name": "Cadence jouable à 1280x720 sur trois échantillons",
       "passed": true,
       "details": {
-        "median": 57.1,
+        "median": 54.8,
         "samples": [
-          60,
-          57.1,
-          46
+          54.8,
+          55.1,
+          53.5
         ],
         "thresholds": {
           "median": 30,
@@ -3229,26 +3920,375 @@
     "arsenal": "docs/screenshots/v1.4-arsenal.png",
     "mobile-archive": "docs/screenshots/v1.4-mobile-archive.png"
   },
-  "buildRevision": "nexus-of-torment-build-683db41cea3171b65ab6f303197211cd3f041aea721ad02edd53713fc29a142b",
+  "buildRevision": "nexus-of-torment-build-6f9d86871b32a6e30b64ade2dcc2495f81f8c38d2bec41d5b7ce2fc78ed69d6b",
   "performance": {
     "viewport": "1280x720",
-    "averageFps": 57.1,
-    "drawCalls": 58,
-    "triangles": 27662,
+    "averageFps": 54.8,
+    "drawCalls": 56,
+    "triangles": 203745,
     "samples": [
-      60,
-      57.1,
-      46
+      54.8,
+      55.1,
+      53.5
     ],
     "renderer": "ANGLE (AMD, AMD Radeon RX 6800 XT (0x000073BF) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "renderScale": 1,
     "buffer": "1280x720"
   },
+  "inspection": [
+    {
+      "label": "clavier",
+      "id": "archdeacon",
+      "active": true,
+      "angle": -0.18,
+      "tilt": -0.057,
+      "zoom": 1,
+      "played": 0,
+      "animated": false,
+      "name": "Archidiacre des Nerfs",
+      "triangles": 55988,
+      "note": 113,
+      "width": 847,
+      "height": 591,
+      "error": 0,
+      "focus": "study-back",
+      "splitWords": [],
+      "overflow": false
+    },
+    {
+      "label": "clavier",
+      "id": "saw",
+      "active": true,
+      "angle": -1.295,
+      "tilt": -0.167,
+      "zoom": 1,
+      "played": 0,
+      "animated": false,
+      "name": "SCIE DE DÉPOSE",
+      "triangles": 28932,
+      "note": 123,
+      "width": 847,
+      "height": 591,
+      "error": 0,
+      "focus": "study-back",
+      "splitWords": [],
+      "overflow": false
+    },
+    {
+      "label": "clavier",
+      "id": "capsule",
+      "active": true,
+      "angle": -1.295,
+      "tilt": -0.167,
+      "zoom": 1,
+      "played": 0,
+      "animated": false,
+      "name": "LANCE-GRENADES DE CONFINEMENT",
+      "triangles": 31834,
+      "note": 87,
+      "width": 847,
+      "height": 591,
+      "error": 0,
+      "focus": "study-back",
+      "splitWords": [],
+      "overflow": false
+    },
+    {
+      "label": "clavier",
+      "id": "echo",
+      "active": true,
+      "angle": -1.295,
+      "tilt": -0.167,
+      "zoom": 1,
+      "played": 0,
+      "animated": false,
+      "name": "LUNETTE D’ÉCHO",
+      "triangles": 31770,
+      "note": 126,
+      "width": 847,
+      "height": 591,
+      "error": 0,
+      "focus": "study-back",
+      "splitWords": [],
+      "overflow": false
+    },
+    {
+      "label": "tactile",
+      "id": "archdeacon",
+      "active": true,
+      "angle": -0.18,
+      "tilt": -0.057,
+      "zoom": 1,
+      "played": 0,
+      "animated": false,
+      "name": "Archidiacre des Nerfs",
+      "triangles": 55988,
+      "note": 113,
+      "width": 360,
+      "height": 477,
+      "error": 0,
+      "focus": "study-back",
+      "splitWords": [],
+      "overflow": false
+    },
+    {
+      "label": "tactile",
+      "id": "saw",
+      "active": true,
+      "angle": -1.295,
+      "tilt": -0.167,
+      "zoom": 1,
+      "played": 0,
+      "animated": false,
+      "name": "SCIE DE DÉPOSE",
+      "triangles": 28932,
+      "note": 123,
+      "width": 360,
+      "height": 477,
+      "error": 0,
+      "focus": "study-back",
+      "splitWords": [],
+      "overflow": false
+    },
+    {
+      "label": "tactile",
+      "id": "capsule",
+      "active": true,
+      "angle": -1.295,
+      "tilt": -0.167,
+      "zoom": 1,
+      "played": 0,
+      "animated": false,
+      "name": "LANCE-GRENADES DE CONFINEMENT",
+      "triangles": 31834,
+      "note": 87,
+      "width": 360,
+      "height": 470,
+      "error": 0,
+      "focus": "study-back",
+      "splitWords": [],
+      "overflow": false
+    },
+    {
+      "label": "tactile",
+      "id": "echo",
+      "active": true,
+      "angle": -1.295,
+      "tilt": -0.167,
+      "zoom": 1,
+      "played": 0,
+      "animated": false,
+      "name": "LUNETTE D’ÉCHO",
+      "triangles": 31770,
+      "note": 126,
+      "width": 360,
+      "height": 477,
+      "error": 0,
+      "focus": "study-back",
+      "splitWords": [],
+      "overflow": false
+    }
+  ],
+  "materials": {
+    "impact": {
+      "worn": {
+        "changed": 24645,
+        "darker": 21512,
+        "max": 195
+      },
+      "anchor": [
+        0.16050356436437394,
+        0.05735240630650163,
+        0.4587153519437272
+      ],
+      "zone": "head",
+      "loss": {
+        "changed": 1341,
+        "darker": 1329,
+        "max": 517
+      },
+      "repeat": {
+        "changed": 0,
+        "darker": 0,
+        "max": 0
+      },
+      "same": true,
+      "off": {
+        "changed": 0,
+        "darker": 0,
+        "max": 0
+      },
+      "renew": {
+        "changed": 0,
+        "darker": 0,
+        "max": 0
+      },
+      "clean": {
+        "changed": 0,
+        "darker": 0,
+        "max": 0
+      }
+    },
+    "actors": {
+      "optics": {
+        "full": 2,
+        "contact": true,
+        "valleys": {
+          "changed": 72406,
+          "darker": 72406,
+          "max": 108
+        },
+        "targets": {
+          "changed": 243,
+          "darker": 137,
+          "max": 273
+        },
+        "flat": false,
+        "touch": false,
+        "reset": {
+          "changed": 0,
+          "darker": 0,
+          "max": 0
+        },
+        "restored": true,
+        "noFlash": 1,
+        "halo": {
+          "changed": 19087,
+          "darker": 19087,
+          "max": 42
+        },
+        "off": 0,
+        "edge": {
+          "changed": 142886,
+          "darker": 41863,
+          "max": 352
+        },
+        "reused": true,
+        "ready": true,
+        "high": false,
+        "contrast": 1,
+        "economy": false,
+        "performance": 0
+      },
+      "casts": 13,
+      "faces": 55269,
+      "lamp": {
+        "changed": 9501,
+        "darker": 9430,
+        "max": 168
+      },
+      "contrast": {
+        "changed": 99245,
+        "darker": 86308,
+        "max": 631
+      },
+      "contrastDraws": 0,
+      "disabled": 0,
+      "empty": 0,
+      "low": {
+        "calls": 0,
+        "detail": 0,
+        "intermediate": 1,
+        "relief": false,
+        "shadow": 512
+      },
+      "full": {
+        "calls": 13,
+        "detail": 1,
+        "relief": true,
+        "shadow": 1024
+      },
+      "restored": {
+        "changed": 0,
+        "darker": 0,
+        "max": 0
+      }
+    },
+    "relief": {
+      "iron": {
+        "changed": 120684,
+        "darker": 100683,
+        "max": 84
+      },
+      "receiver": {
+        "changed": 37137,
+        "darker": 25172,
+        "max": 72
+      },
+      "membrane": {
+        "changed": 6010,
+        "darker": 5335,
+        "max": 108
+      },
+      "ivory": {
+        "changed": 2709,
+        "darker": 2696,
+        "max": 29
+      },
+      "hide": {
+        "changed": 13722,
+        "darker": 13558,
+        "max": 115
+      },
+      "weave": {
+        "changed": 6856,
+        "darker": 6736,
+        "max": 43
+      },
+      "sutures": {
+        "changed": 142062,
+        "darker": 137549,
+        "max": 101
+      },
+      "grate": {
+        "changed": 126443,
+        "darker": 111149,
+        "max": 88
+      }
+    },
+    "wet": {
+      "sanctum": {
+        "changed": 48089,
+        "darker": 43117,
+        "max": 126
+      },
+      "nave": {
+        "changed": 61009,
+        "darker": 55309,
+        "max": 116
+      },
+      "ossuary": {
+        "changed": 53107,
+        "darker": 41492,
+        "max": 141
+      },
+      "chapel": {
+        "changed": 54797,
+        "darker": 43030,
+        "max": 81
+      },
+      "works": {
+        "changed": 50644,
+        "darker": 37287,
+        "max": 158
+      },
+      "gallery": {
+        "changed": 30960,
+        "darker": 19628,
+        "max": 118
+      },
+      "heart": {
+        "changed": 53096,
+        "darker": 51449,
+        "max": 97
+      }
+    }
+  },
   "runtimeErrors": [],
   "expectedRecoverySignals": [
     {
       "type": "recovery-console",
-      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:50649/src/main.js:79:35)",
+      "message": "Error: Le contexte graphique a été perdu. Aucun ennemi ne peut agir pendant cette interruption.\n    at HTMLCanvasElement.<anonymous> (http://127.0.0.1:63796/src/main.js:80:35)",
       "expectedOffline": false,
       "expectedRecovery": true
     },
@@ -3268,7 +4308,7 @@
     }
   ],
   "summary": {
-    "passed": 282,
+    "passed": 308,
     "failed": 0
   }
 }

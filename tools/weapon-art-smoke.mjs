@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const context = vm.createContext({ window:{} });
-for (const file of ['core/math', 'core/engine', 'game/data', 'game/entities', 'game/weapons']) {
+for (const file of ['core/math', 'core/engine', 'game/data', 'game/entities', 'game/sculpt', 'game/armory', 'game/weapons']) {
   vm.runInContext(fs.readFileSync(new URL(`../src/${file}.js`, import.meta.url), 'utf8'), context);
 }
 const { Engine, Math:M, WeaponSystem, Data } = context.window.NT;
@@ -42,6 +42,11 @@ for (const id of Object.keys(Data.WEAPONS)) {
   const state = weapons.ensureWeapon(id);
   weapons.ads = 1;
   const rest = render();
+  const left=visual.parts.find(p=>p.tag==='handL'),right=visual.parts.find(p=>p.tag==='handR');
+  assert.ok(left.mesh.weightBuffer&&right.mesh.weightBuffer&&left.mesh.paintBuffer&&right.mesh.paintBuffer);
+  assert.ok(visual.parts.some(p=>p.tag==='engraving'&&p.mesh.paintBuffer));
+  assert.ok(visual.parts.some(p=>p.tag==='inlay'&&p.joint==='feed'&&p.mesh.paintBuffer));
+  assert.ok(triangles(draws)>10000&&triangles(draws)<45000,id+' budget '+triangles(draws));
   assert.ok(rest.length <= 16);
   assert.equal(triangles(draws), triangles(visual.parts));
   const sight = visual.parts.find(p => p.tag === 'frontSight');
@@ -62,7 +67,30 @@ for (const id of Object.keys(Data.WEAPONS)) {
     const tip = M.transformPointMat4(new M.Vec3(), visual.muzzle, weapons.rootMatrix);
     assert.deepEqual(weapons.getMuzzleWorldPosition(), tip);
   }
+  const group=name=>visual.groups.find(g=>g.name===name);
+  const local=(origin,target)=>M.mat4Multiply(M.mat4(),M.mat4Invert(M.mat4(),origin),target);
+  const grip=[];
+  for(const time of [.22,.32,.45,.58,.705,.737]){
+    weapons.reloadTimer=1-time;
+    render();
+    const relative=local(group('feed').world,left.world);
+    assert(relative.every(Number.isFinite));
+    grip.push(relative.slice(12,15));
+    if(id==='shotgun'){
+      const pump=local(weapons.rootMatrix,group('pump').world);
+      assert(Math.abs(pump[14])<1e-5,'La pompe ne doit pas suivre les cartouches');
+    }
+  }
+  for(const pos of grip.slice(1))assert(pos.every((x,j)=>Math.abs(grip[0][j]-x)<1e-5),id+' contact mécanisme');
   weapons.reloading = false;
+  if(id==='shotgun'){
+    weapons.cooldown=.64/weapons.current().fireRate;
+    render();
+    const shift=local(weapons.rootMatrix,group('pump').world);
+    const hand=local(group('pump').world,left.world);
+    assert(shift[14]>.11&&Math.abs(hand[14]-visual.support)<1e-5,'La pompe et la main ont la même course');
+    weapons.cooldown=0;
+  }
   game.camera.yaw = game.camera.pitch = 0;
   game.settings.reducedMotion = true;
   game.player.bobAmount = 1;
@@ -119,3 +147,15 @@ for (const id of ['saw','capsule','echo']) {
   assert.equal(allocations,startup);
   console.log(`OK ${id} · témoin, pose, mouvement réduit et retour au repos`);
 }
+
+for(const [id,visual] of Object.entries(weapons.visuals)){
+  const {Armory}=context.window.NT;
+  const before=visual.parts.map(p=>[...p.matrix]);
+  const first=Armory.hologram(renderer,visual);
+  const once=allocations;
+  assert.equal(Armory.hologram(renderer,visual),first);
+  assert.equal(once,allocations);
+  assert.equal(first.triangles,triangles(visual.parts.filter(p=>!['handL','handR'].includes(p.tag))),id+' silhouette seule');
+  assert.deepEqual(visual.parts.map(p=>[...p.matrix]),before,id+' aucune dérive de pose');
+}
+console.log('OK Neuf vitrines d’armurerie liées aux poses réelles, sans les mains et en cache.');

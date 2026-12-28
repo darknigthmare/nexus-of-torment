@@ -93,6 +93,7 @@
       this.victoryScreen.querySelector('.victory-actions').appendChild(journalButton);
       this._ensureSettingDefaults();
       this._populateSectors();
+      this.showcase = NT.Showcase ? new NT.Showcase(this) : null;
       this._bind();
       this.applySettingsToControls();
       this.refreshMetaCurrency();
@@ -592,7 +593,7 @@
         });
       }
       const toggles = [
-        ['adaptive-resolution', 'adaptiveResolution'], ['volumetric-light', 'volumetricLight'], ['gate-shadows', 'gateShadows'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'],
+        ['adaptive-resolution', 'adaptiveResolution'], ['volumetric-light', 'volumetricLight'], ['gate-shadows', 'gateShadows'], ['edge-smoothing', 'edgeSmoothing'], ['contact-shading', 'contactShading'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'],
         ['gore', 'gore'], ['invert-y', 'invertY'], ['ui-contrast', 'uiContrast'],
         ['enemy-contrast', 'enemyContrast'], ['subtitles-enabled', 'subtitles'],
         ['guided-hints', 'guidedHints'], ['timed-upgrades', 'timedUpgrades']
@@ -628,7 +629,7 @@
       this.$('hud-scale').value = String(s.hudScale);
       this.$('shake-intensity').value = s.shakeIntensity;
       this.$('shake-intensity-value').textContent = `${Math.round(s.shakeIntensity * 100)}%`;
-      for (const [id, key] of [['adaptive-resolution', 'adaptiveResolution'], ['volumetric-light', 'volumetricLight'], ['gate-shadows', 'gateShadows'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'], ['gore', 'gore'], ['invert-y', 'invertY'], ['ui-contrast', 'uiContrast'], ['enemy-contrast', 'enemyContrast'], ['subtitles-enabled', 'subtitles'], ['guided-hints', 'guidedHints'], ['timed-upgrades', 'timedUpgrades']]) {
+      for (const [id, key] of [['adaptive-resolution', 'adaptiveResolution'], ['volumetric-light', 'volumetricLight'], ['gate-shadows', 'gateShadows'], ['edge-smoothing', 'edgeSmoothing'], ['contact-shading', 'contactShading'], ['spatial-audio', 'spatialAudio'], ['head-bob', 'headBob'], ['reduced-flashes', 'reducedFlashes'], ['reduced-motion', 'reducedMotion'], ['gore', 'gore'], ['invert-y', 'invertY'], ['ui-contrast', 'uiContrast'], ['enemy-contrast', 'enemyContrast'], ['subtitles-enabled', 'subtitles'], ['guided-hints', 'guidedHints'], ['timed-upgrades', 'timedUpgrades']]) {
         this.$(id).checked = Boolean(s[key]);
       }
       this._applyAccessibilityPreferences();
@@ -653,6 +654,7 @@
     }
 
     showMainMenu() {
+      if (this.showcase?.active) this.showcase.close(false);
       this._cancelBinding();
       this.bindingsScreen.classList.add('hidden');
       this.mainMenu.classList.remove('hidden');
@@ -668,6 +670,7 @@
     }
 
     enterGame() {
+      if (this.showcase?.active) this.showcase.close(false);
       this._cancelBinding();
       this.bindingsScreen.classList.add('hidden');
       this.mainMenu.classList.add('hidden');
@@ -757,6 +760,7 @@
 
     closeModal(element) {
       if (!element) return;
+      if (this.showcase?.active && this.showcase.screen === element) return this.showcase.close();
       if (element === this.bindingsScreen) {
         this._cancelBinding();
         const destination = this.bindingReturn;
@@ -1177,7 +1181,7 @@
         const mechanic=w.mechanic||({shotgun:'À bout portant, concentrez la gerbe sur un point faible.',smg:'Balayez les petites cibles. Surveillez la réserve lors des longues rafales.',rifle:'Alternez rafales et tirs à la tête entre deux rechargements.'})[id];
         return '<article class="codex-card kit-card" data-kit="'+id+'">'+art('weapons',id)+
           '<h3>'+escapeHtml(w.name)+'</h3><div class="kit-stats">'+stats+'</div><p>'+escapeHtml(mechanic)+'</p>'+
-          '<footer>0'+w.slot+' · '+kit+'</footer></article>';
+          '<footer>0'+w.slot+' · '+kit+'</footer>'+(this.showcase?.button(id,escapeHtml(w.name))||'')+'</article>';
       };
       root.innerHTML='<div class="kit-intro"><strong>Arsenal · 6 emplacements</strong><span>'+intro+'</span></div>'+
         '<div class="kit-pairs">'+pairs.map(id=>{
@@ -1220,7 +1224,7 @@
       } else if (tab === 'bestiary') {
         root.innerHTML = '<div class="codex-grid">' + Object.values({...D.ENEMIES,...NT.QuarterBosses}).map(enemy => {
           const kills = save.codex?.enemyKills?.[enemy.id] || 0, locked = kills === 0 && !enemy.boss;
-          return `<article class="codex-card ${locked ? 'locked' : ''}">${locked ? '<div class="sealed-file" aria-hidden="true">?</div>' : art('bestiary', enemy.id)}<h3>${locked ? 'SIGNATURE NON IDENTIFIÉE' : escapeHtml(enemy.name)}</h3><p>${locked ? 'Éliminez cette caste pour ouvrir son dossier.' : escapeHtml(enemy.description)}</p><footer>${locked ? 'DONNÉES VERROUILLÉES' : `${kills} élimination${kills > 1 ? 's' : ''} · ${escapeHtml(enemy.role)}`}</footer></article>`;
+          return `<article class="codex-card ${locked ? 'locked' : ''}">${locked ? '<div class="sealed-file" aria-hidden="true">?</div>' : art('bestiary', enemy.id)}<h3>${locked ? 'SIGNATURE NON IDENTIFIÉE' : escapeHtml(enemy.name)}</h3><p>${locked ? 'Éliminez cette caste pour ouvrir son dossier.' : escapeHtml(enemy.description)}</p><footer>${locked ? 'DONNÉES VERROUILLÉES' : `${kills} élimination${kills > 1 ? 's' : ''} · ${escapeHtml(enemy.role)}`}</footer>${locked ? '' : this.showcase?.button(enemy.id,escapeHtml(enemy.name)) || ''}</article>`;
         }).join('') + '</div>';
       } else if (tab === 'arsenal') {
         this._renderArsenal(root);

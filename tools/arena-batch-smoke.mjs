@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const context = vm.createContext({ window:{} });
-for (const file of ['core/math','core/engine','game/data','game/arena']) {
+for (const file of ['core/math','core/engine','game/data','game/sculpt','game/ruins','game/arena']) {
   vm.runInContext(fs.readFileSync(new URL(`../src/${file}.js`, import.meta.url), 'utf8'), context);
 }
 const { Arena, Data, Engine, Math:M } = context.window.NT;
@@ -22,6 +22,10 @@ const gl = {
 const renderer = Object.assign(Object.create(Engine.Renderer.prototype), { gl, setSectorSurface:null, draw:mesh => draws.push(mesh) });
 renderer.meshes = renderer._createMeshes();
 const shared = live.size;
+for(const name of ['castPlate','vaultRib','staple','meatHook','swivel','shutter','clasp','graft']){
+  const mesh=renderer.meshes[name];
+  assert(mesh.triangles>35&&mesh.triangles<900&&mesh.vertices.every(Number.isFinite),name);
+}
 const arena = new Arena({ renderer });
 const reference = new Arena({ renderer:{ meshes:renderer.meshes } });
 const triangles = parts => parts.reduce((total,part) => total + part.mesh.triangles, 0);

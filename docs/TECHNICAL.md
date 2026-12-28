@@ -1,4 +1,4 @@
-# Documentation technique — build 1.6.0
+# Documentation technique — édition 2.0.0
 
 ### Extension 1.6
 
@@ -23,7 +23,7 @@ Le jeu fonctionne sans bundler et sans dépendance d’exécution. Les scripts c
 Ordre de chargement :
 
 ```text
-math → engine → audio → data → story → progression → arena → entities → weapons → ui → game → main
+math → engine → audio → data → story → quarter-arenas → quarter-art → quarter → progression → patina → sculpt → anatomy → ruins → arena → fall → entities → armory → weapons → showcase → ui → game → main → gamepad → playtest
 ```
 
 ## 2. Pipeline de rendu
@@ -39,7 +39,7 @@ La racine de sauvegarde est en version 3, le checkpoint en version 2. Les ancien
 - matrices modèle, vue et projection ;
 - caméra FPS ;
 - éclairage avec quatre sources ponctuelles ;
-- brouillard linéaire ;
+- brume avec diffusion atmosphérique approchée et faisceaux de lumière volumétrique,
 - matériaux avec couleur, émissif, métal, transparence et motif procédural ;
 - géométries générées : cube, plan, cylindres, cônes, sphères, tores et prisme ;
 - système de particules en buffer dynamique ;
@@ -47,17 +47,35 @@ La racine de sauvegarde est en version 3, le checkpoint en version 2. Les ancien
 - entrées clavier, souris, verrouillage du pointeur et commandes tactiles ;
 - sauvegarde locale validée selon les valeurs par défaut et les limites du schéma.
 
-Les shaders associent les motifs procéduraux à deux textures de matière. Le motif 5 projette la matière du secteur en coordonnées monde et le motif 6 utilise les UV des armes. L’unité 0 reçoit successivement `iron`, `sutures` ou `grate` et l’unité 1 garde `receiver`. Une valeur neutre assure le rendu avant décodage. Une réponse tardive d’un ancien secteur est ignorée. Les planches du Codex et du menu sont décrites dans [ASSET_PROVENANCE.md](ASSET_PROVENANCE.md).
+Le rendu principal réserve les seize unités de texture de WebGL 2. En mémoire, le secteur actif utilise un seul revêtement parmi `iron`, `sutures` et `grate`. Le passage d'un secteur à l'autre invalide les décodages tardifs. Le téléchargement de la PWA couvre les huit matières.
 
-L’unité 2 reçoit un champ RGBA de 288 × 288 pixels sur 72 mètres. Les trois couleurs approchent la lumière diffuse de 8, 10 ou 12 lampes. Le canal alpha contient les ombres statiques orientées depuis la porte. Les données sont calculées au premier passage de chaque secteur. L’unité 3 utilise un masque R8 de 144 × 144 pixels, actualisé en place, pour les contacts des ennemis avec le sol. La projection est plane et ne simule pas les occultations en hauteur. Le motif 7 dessine l’iris dans les coordonnées du disque. Le motif 8 patine les os et fenêtres.
+| Unités | Données |
+|---|---|
+| 0, 1 | Albédo du secteur et métal de la culasse |
+| 2, 3 | Éclairage indirect et contacts au sol |
+| 4 | Atlas de profondeur du portail et de la lampe |
+| 5, 6 | Membrane et ivoire |
+| 7 à 12 | Normales XY, rugosité et occlusion du secteur, du métal, de la membrane, de l’ivoire, du cuir et du lin |
+| 13, 14 | Cuir et lin |
+| 15 | Humidité des dalles |
 
-Le moteur regroupe les géométries opaques fixes par matériau à la construction du secteur. Les pièces transparentes gardent leur ordre et les collisions conservent leurs objets. Le changement de secteur libère les tampons du précédent. Le rendu se fait sans anticrénelage multisample. Le mélange alpha est réservé aux objets transparents et aux particules. Les textes HTML restent à la définition de l’écran.
+Les huit PNG de données proviennent de `npm run bake:relief`. Le décodeur conserve les quatre canaux sans prémultiplier les couleurs par l'occlusion. Les pentes sont corrigées au retour de chaque tuile miroir. Le shader reconstruit les tangentes à partir des dérivées de l’UV et de la position. La réflexion directe utilise une distribution GGX, la visibilité de Smith et une approximation de Fresnel par Schlick. Les ouvertures et les reflets du portail sont des approximations analytiques. La diffusion dans la chair dépend de la lumière incidente et de la densité estimée du tissu.
+
+Les champs au sol couvrent 72 mètres sur 288 × 288 pixels. L’unité 2 contient les contributions des lanternes et l’ombre au pied des solides. Les unités 3 et 15 portent chacune un masque R8 pour les contacts et les zones humides. Les chevilles et les dépouilles utilisent la pose de la trame. Les motifs 7 et 15 décrivent le centre du portail et sa mécanique. Le motif 9 habille les os. Les motifs 10 et 11 différencient cuir et textile. Le motif 12 est une flaque de sang. Les motifs 13 et 14 donnent leur relief aux yeux et lentilles. Le motif 16 mesure la durée de vie d’une réserve. Le motif 17 traite la sclérotique et le film humide autour de l’iris. Les gencives et les dents suivent les mâchoires animées.
+
+La carte d’ombre fixe et celle des silhouettes proches partagent une texture de profondeur. Le second rendu réemploie le tampon d’instances, y compris les poids des articulations. Le profil de qualité ajoute une occlusion en espace écran. Il conserve deux intervalles de profondeur distincts pour le monde et l’arme. Après la scène, le lissage et le halo utilisent temporairement des unités déjà disponibles, puis le moteur rétablit les liaisons WebGL avant l’image suivante. Le HUD reste en HTML et ne passe jamais dans ces filtres.
+
+Le moteur regroupe les géométries opaques fixes par matériau à la construction du secteur. Les pièces transparentes gardent leur ordre et les collisions conservent leurs objets. Le changement de secteur libère les tampons du précédent. Le premier appel WebGL crée un canevas opaque sans anticrénelage multisample. Le lissage lit une texture RGB8 compatible avec ce canevas. Le mélange alpha est réservé aux objets transparents et aux particules. Les textes HTML restent à la définition de l’écran.
+
+L’affiche du menu recouvre le canevas. Tant qu’elle est affichée, le jeu ne soumet aucune géométrie à l’écran et ne simule ni ennemis ni particules. Les entrées, l’audio et la préparation des moules restent actifs. L’inspection dispose de sa propre caméra et suspend le temps du monde. Le premier démarrage d’une partie prépare l’éclairage et la carte des ombres du secteur.
 
 La caméra teste le volume des ennemis ordinaires contre les plans du champ de vision avant de préparer les matrices de chaque membre. Le calcul inclut le recul, la secousse et une marge pour les membres en mouvement. Les boss et cibles marquées conservent leurs effets. L’IA, les collisions et les dégâts sont évalués indépendamment du rendu.
 
-Les pièces opaques visibles d’un même maillage partagent un appel `drawElementsInstanced`. Le tampon entrelacé de 26 flottants contient matrice, couleur, émission, motif, métal et pulsation. Un VAO distinct garantit que les diviseurs ne contaminent pas les appels des décors et des armes. Les pièces transparentes sont rejouées ensuite dans leur ordre d’origine. La suppression d’un maillage libère aussi son tampon d’instances.
+Les pièces opaques de même géométrie partagent un appel `drawElementsInstanced`. Les instances utilisent 27 flottants ou 43 avec une seconde matrice. Une ligne affine réservée transmet le point d’impact en coordonnées du moule et son rayon. La projection couleur et la passe d’ombre restituent explicitement la coordonnée homogène. Sur les instances opaques, une valeur alpha supérieure à un code une variation de patine et redevient un au rendu. Les pièces transparentes passent ensuite dans leur ordre d’origine. Un VAO distinct isole le rendu instancié du décor et de l’arme.
 
-Les six armes de vue utilisent des groupes rigides. Culasse, alimentation et témoins conservent leur animation. Le module `src/core/gamepad.js` échantillonne les contrôleurs standard au début de la trame et utilise les commandes virtuelles existantes. L’activation exige le retour au neutre. La perte du contrôleur actif suspend la tentative.
+Les surfaces de `sculpt.js` génèrent positions, normales, UV, peinture par sommet et poids. Les géométries partagées ont deux résolutions de proximité. À distance, le moteur réutilise les deux niveaux de silhouette. `npm run bake:patina` mesure la visibilité autour des pièces assemblées, y compris les gants. Après toute édition de la géométrie, lancer cette commande, `node tools/weapon-plates.mjs`, puis `npm run progress`. La CI valide l’empreinte des moules et le nombre d’octets des poids d’occlusion.
+
+Les neuf armes utilisent des groupes rigides et des mains à déformation pondérée. Culasse, alimentation et témoins conservent leur animation. Le module `src/core/gamepad.js` échantillonne les contrôleurs standard au début de la trame et utilise les commandes virtuelles existantes. L’activation exige le retour au neutre. La perte du contrôleur actif suspend la tentative.
 
 Les trois lumières décrites par `SECTORS.lighting` complètent celle du joueur. En combat de boss, le dernier accent suit le boss au lieu d’ajouter une source. Le contraste ennemi utilise des matériaux précalculés à la demande, avec des têtes distinctes ; les matériaux du décor ne sont pas remplacés. Le mode flashs réduits supprime le blanc plein corps des impacts et atténue le flash des armes.
 
@@ -77,7 +95,9 @@ Le joueur et les ennemis utilisent des collisions horizontales adaptées aux sec
 
 ### Hitboxes
 
-Les corps standards utilisent une sphère. Les têtes utilisent des ellipsoïdes alignés sur les positions, dimensions, rotations et échelles des pièces visibles ; les têtes orbitantes du Chœur suivent leur animation. L’Archidiacre teste les ellipsoïdes de son torse et de son cœur : l’ancienne grande sphère masquait les tirs dirigés vers sa tête. La priorité locale de tête reste limitée à ce boss.
+Les calculs de tir utilisent des ellipsoïdes orientés pour le tronc, les masques et les six voix du Chœur. Des capsules suivent les bras, les jambes et le reliquaire amovible. Les corps ordinaires gardent une sphère de tolérance en pleine apparition. La zone d’impact de la Jumelle suit sa taille à l’écran quand elle se matérialise. Le test du décor borne tous les rayons, y compris les vérins et les points faibles des boss. Un impact visuel sur un modèle proche est ensuite projeté sur la face visible. Son ancre barycentrique permet de conserver la trace sur la pièce qui bouge. Cette opération cosmétique ne participe jamais au choix de la cible ni au calcul des dégâts.
+
+La distance parcourue pilote le cycle de marche. Les pieds en appui sont orientés selon la pente. Après élimination, `fall.js` résout les distances entre les points du corps et les collisions avec le sol et les obstacles à 90 Hz. Les chutes se dissipent sans bloquer la progression. Le mouvement réduit les désactive. L’option de violence graphique retire les traces sur les corps et au sol.
 
 ## 4. Entités
 
@@ -178,19 +198,7 @@ NT.Data = {
 };
 ```
 
-La build 1.2.0 déclare :
-
-- 3 classes ;
-- 6 armes ;
-- 11 castes ;
-- 10 modificateurs ;
-- 20 greffes ;
-- 6 améliorations persistantes ;
-- 4 difficultés ;
-- 7 types/instances de stations par secteur ;
-- 3 secteurs ;
-- 3 objectifs de vague standards ;
-- une campagne de 10 vagues.
+Le socle et le Quart se comptent séparément dans `version.json`. Le [relevé de progression](PROGRESSION.md) additionne les contenus distincts. Il recense 3 doctrines, 9 armes, 13 castes dont 4 boss, 7 secteurs et 8 types d’objectifs. Les deux campagnes totalisent 22 offices. L’intervention sectorielle dure 10 vagues. Les 10 modificateurs, 20 greffes, 6 améliorations permanentes et 4 difficultés appartiennent aux systèmes partagés.
 
 ### Ajouter une caste
 
@@ -220,11 +228,15 @@ La build 1.2.0 déclare :
 
 `Arena` construit le décor, les colliders, les spawn points, les dangers et les stations depuis l’entrée `SECTORS` sélectionnée. `setSector()` nettoie puis reconstruit l’espace sans conserver les éléments du secteur précédent. Les éléments sont répartis entre pièces statiques et dynamiques.
 
-Les trois espaces livrés sont :
+Le socle et le Quart fournissent sept espaces.
 
 - `sanctum` — Sanctuaire de Fer ;
 - `nave` — Nef des Sutures ;
-- `ossuary` — Ossuaire des Crochets.
+- `ossuary` — Ossuaire des Crochets
+- `chapel` — Chapelle de Chair
+- `works` — Atelier du Supplice
+- `gallery` — Galerie des Crochets
+- `heart` — Cœur du Nexus
 
 Chaque définition contient limites, sol, géométrie, couvertures, piliers, sept stations, apparitions, position de départ, ancrages d’objectif et trois lumières. `setObjectiveZone()` matérialise les sceaux de maintien et d’extraction. `findSafePosition()` et `repositionSafely()` fournissent une solution contrôlée aux entités immobilisées. Les frappes de chaînes restent planifiées sous forme de hazards télégraphiés avant impact.
 
@@ -249,7 +261,7 @@ Chaque définition contient limites, sol, géométrie, couvertures, piliers, sep
 wave % 10 === 0 ? 'archdeacon' : 'gatekeeper'
 ```
 
-La condition n’est évaluée que sur les vagues multiples de 5. Le boss est placé au début de la file, puis les renforts restants sont mélangés.
+En intervention et en survie, cette condition s’applique aux vagues multiples de cinq. Le Quart sélectionne le Contremaître au sixième office et la Pointeuse au douzième. Le boss est placé au début de la file, puis les renforts restants sont mélangés.
 
 Pendant `slamWindup`, `_drawBossTelegraphs()` trace un cercle stable dont le rayon vient du même `bossSlamRadius()` que les dégâts. L’entrée de cet état appelle `telegraphBossSlam()` pour le son spatial et le sous-titre. Ce signal coûte un dessin pendant la préparation, sans timer ou collection à nettoyer après la mort du boss.
 
@@ -290,7 +302,9 @@ La version vise :
 - 24 à 46 ennemis actifs selon la vague ;
 - 2 100 particules au maximum ;
 - environ 300 à 500 appels de dessin dans une scène dense ;
-- géométries volontairement peu polygonales ;
+- 56 000 triangles au plus par caste en gros plan et 45 000 au plus pour une arme avec ses gants,
+- quatre modèles de proximité et onze modèles détaillés au total sur ordinateur à pleine définition, deux et six au tactile,
+- six dépouilles au maximum, deux au tactile ou à définition réduite,
 - résolution interne à 70 %, 100 % ou 135 % ;
 - aucun appel API ni ressource distante obligatoire pendant la partie.
 
@@ -324,7 +338,9 @@ npm run qa:release
 
 Les scénarios de progression injectent des états/éliminations pour couvrir les transitions. Ils ne constituent ni une campagne humaine sans assistance, ni un essai sur téléphone physique/Safari, ni une certification commerciale.
 
-La CI installe le lockfile avec `npm ci`, vérifie le manifeste du checkout et exécute les parcours fonctionnels desktop/mobile/PWA ; ses preuves sont conservées comme artefact depuis `.qa/ci/`. `NEXUS_QA_SOFTWARE_RENDERER=1` y sélectionne explicitement le driver CPU SwANGLE de Chrome, sans modifier le lancement GPU par défaut. Son seuil de cadence est explicitement relâché pour ce renderer logiciel ; elle ne remplace pas la porte matérielle locale. Une QA sur URL explicite écrit dans `.qa/production/`, sans écraser la preuve locale. Après la dernière QA, `npm run manifest` puis `npm run manifest:check` figent et vérifient l’intégrité des seuls fichiers suivis ou destinés au commit ; les fichiers ignorés et secrets `.env*` sont exclus. Les empreintes portent sur les contenus Git canoniques : textes déclarés dans `.gitattributes` en LF et binaires inchangés, indépendamment des fins de ligne du checkout Windows.
+La CI installe les dépendances verrouillées avec `npm ci`, vérifie le manifeste et exécute les parcours sur ordinateur, mobile émulé et PWA. Elle conserve ses preuves dans `.qa/ci/`. `NEXUS_QA_SOFTWARE_RENDERER=1` sélectionne le pilote logiciel SwANGLE de Chrome. Le profil Performance à 70 % s’applique au combat de référence, aux campagnes et à l’atelier. L’histoire vérifie que le profil reste actif au rechargement. Le contrôle d’image des huit matières conserve sa résolution dédiée à 100 %. Le seuil de CI de 1 image/s mesure la capacité à terminer le parcours sur processeur. La livraison exige séparément le contrôle sur carte graphique à 1 280 × 720, avec au moins 30 images/s en médiane et 24 sur la fenêtre la plus lente.
+
+Une URL explicite écrit les preuves dans `.qa/production/`. Après la dernière QA, `npm run manifest` puis `npm run manifest:check` figent et vérifient l’intégrité des fichiers suivis ou destinés au commit. Les fichiers ignorés et secrets `.env*` sont exclus. Les empreintes portent sur les contenus Git canoniques, avec les textes déclarés dans `.gitattributes` en LF et les binaires inchangés.
 
 ## 14. Hébergement statique
 

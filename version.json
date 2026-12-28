@@ -1,7 +1,7 @@
 {
   "name": "Nexus of Torment",
-  "version": "1.9.1",
-  "buildDate": "2026-12-27",
+  "version": "2.0.0",
+  "buildDate": "2026-12-28",
   "runtime": "WebGL2 + Web Audio",
   "dependencies": 0,
   "quarter": {"sectors":4,"missions":12,"bosses":2,"archives":8,"objectives":3,"endings":1},
