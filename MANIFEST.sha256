@@ -10,6 +10,7 @@ c6b3a980871b68e03b302b7eaf2a06f15dc46e1358b492fc0eb29e1c0bd3744c  ./.agents/skil
 ae533b0d8e8a671916354eaf3b743c1bbc3f9aacf499ad9c9239b23043150b7e  ./.agents/skills/game-ui-ux/SKILL.md
 59bc59bb4505117fe82c97c57f87bc971b8aacc270a58aeb1fb2a4ba2c18bc1e  ./.agents/skills/gamedev-router/SKILL.md
 c26a950ebd904af640a9395968f17701a94455dc33ae9b5f0017e9a9b424ad39  ./.agents/skills/input-systems/SKILL.md
+2d078b13da4202b8eeab18d4608ece62b7b9a25ecaab93a5bb6aa671213d5d09  ./.agents/skills/level-design-master/SKILL.md
 d14ad94e04136b65b921aca81e7cce28f60095691d46d96512508b272a578007  ./.agents/skills/level-design/SKILL.md
 50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a  ./.agents/skills/obscura/LICENSE
 2ab71d43ffa87c4d0fa0efcd895258a7319592f4949bf18a2294a9953ad9a065  ./.agents/skills/obscura/SKILL.md
@@ -51,6 +52,7 @@ c6b3a980871b68e03b302b7eaf2a06f15dc46e1358b492fc0eb29e1c0bd3744c  ./.claude/skil
 ae533b0d8e8a671916354eaf3b743c1bbc3f9aacf499ad9c9239b23043150b7e  ./.claude/skills/game-ui-ux/SKILL.md
 bb25f00ff2c38e9fe64a963598921cf0a504e833509741daf16a7b6afb9a42b3  ./.claude/skills/gamedev-router/SKILL.md
 c26a950ebd904af640a9395968f17701a94455dc33ae9b5f0017e9a9b424ad39  ./.claude/skills/input-systems/SKILL.md
+2d078b13da4202b8eeab18d4608ece62b7b9a25ecaab93a5bb6aa671213d5d09  ./.claude/skills/level-design-master/SKILL.md
 d14ad94e04136b65b921aca81e7cce28f60095691d46d96512508b272a578007  ./.claude/skills/level-design/SKILL.md
 50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a  ./.claude/skills/obscura/LICENSE
 2ab71d43ffa87c4d0fa0efcd895258a7319592f4949bf18a2294a9953ad9a065  ./.claude/skills/obscura/SKILL.md
