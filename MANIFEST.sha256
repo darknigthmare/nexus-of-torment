@@ -320,7 +320,7 @@ f79fb7dbfe73c9c342efb3572305c1acf2f137e7ae07bcae8284d41995a1cbb7  ./tools/ambien
 48c2f8cb30e7c441fc48ef1e2f46b361abeefb03a0f51299158b8ceb4e9e1979  ./tools/bake-relief.mjs
 f55f8dd572c842f6408a690afe56423d3b6de4670bc08fcdee3e61ee7e1bccf1  ./tools/balance-audit.mjs
 51c9d919e5703875ad7ffab1ed79782bf60ebf1815b1972144fdf3ffccb32d94  ./tools/bible-progress.mjs
-18d7ea721e929142a39fa614c9997e8ead2ed039ab39f2b0fdf884166f30f03d  ./tools/browser-bindings-audit.mjs
+68af7ef9ca1277415bf8991cdf779fc10b33da979d08dd7ea0462970e5b4d59a  ./tools/browser-bindings-audit.mjs
 d7b1540d773ddc9557b583c48ad8c6c9aa00f4505e6f695239a931919497dbd0  ./tools/browser-endurance.mjs
 5f9924448dcfd06485fddfe69f24859bbfd175d695a63e84f6dbf0171f80b3fd  ./tools/browser-gamepad.mjs
 e96adf3716c7fc8816cb257849eee12278ab035692868b93b6cc76aff8f42190  ./tools/browser-horde.mjs
