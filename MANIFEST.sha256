@@ -327,7 +327,7 @@ e96adf3716c7fc8816cb257849eee12278ab035692868b93b6cc76aff8f42190  ./tools/browse
 0311aa7d18ca1bf4bff0ef76a9e89a9c8f1520384c4d9bbb1c14fb17ea318d8b  ./tools/browser-inspection-pad.mjs
 3b1ccca3b95984fdce551fe8f6b7f3977fcbcd87a0bf543e17c07be1ea1e0621  ./tools/browser-materials.mjs
 708da027e4736b58443b713e61d256500215bc3e974103a7ef4b072b74272aba  ./tools/browser-migration.mjs
-828169b82d63d614baeaa632df77c6f9ef24937be0de7961385c4d6f0d9bd4cd  ./tools/browser-product-audit.mjs
+2d3e65b435b637534ea4d9d090ba8013a936bf2722764fddfa941841743b81f9  ./tools/browser-product-audit.mjs
 12c15187f5526a44ab0939b08a6349227bcc6f9d8461dafd6aa9e3f74fb34e70  ./tools/browser-qa.mjs
 f56c5c1dd97d90ef60705abf788448ff9fe77d643175c1c78924c1d149444d8c  ./tools/browser-quarter.mjs
 72c235419a35ba6aa8438617f236f973229bbc230d2f5aa2eeb40fe77a054c47  ./tools/browser-shell-audit.mjs
