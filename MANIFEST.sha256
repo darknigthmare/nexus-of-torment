@@ -18,7 +18,8 @@ cdb1cbdc85aac1be98b01d4b20bb2e9a4d373ff7fd0a393a016747d0c25b358b  ./.agents/skil
 c26a950ebd904af640a9395968f17701a94455dc33ae9b5f0017e9a9b424ad39  ./.agents/skills/input-systems/SKILL.md
 2d078b13da4202b8eeab18d4608ece62b7b9a25ecaab93a5bb6aa671213d5d09  ./.agents/skills/level-design-master/SKILL.md
 d14ad94e04136b65b921aca81e7cce28f60095691d46d96512508b272a578007  ./.agents/skills/level-design/SKILL.md
-c517122af6ff647fd0b136565192b6f758f74380d7272a0c94187d0a6cfc80af  ./.agents/skills/nextgen-contextual-tech/SKILL.md
+c517122af6ff647fd0b136565192b6f758f74380d7272a0c94187d0a6cfc80af  ./.agents/skills/nextgen-contextual-tech/FALLBACK.md
+50a7a2408578197bdee9ded9f16320eeecf34b9c1372bf7b09f39bd9d8359c07  ./.agents/skills/nextgen-contextual-tech/SKILL.md
 80837600f850b37e7f83d431d64b83a2c533b6a49158ebb575b4347611b534ba  ./.agents/skills/nextgen-contextual-tech/UPSTREAM.md
 4a07962903d729717017b4a9ebc4c041fcf560bc316e3404fe8f9fc44779223d  ./.agents/skills/nextgen-contextual-tech/assets/audit.schema.json
 60f4538de4299885ca7c8709d33934074b0f5e32103aea4fc1319ad0b2f58431  ./.agents/skills/nextgen-contextual-tech/assets/technology-registry.json
@@ -42,6 +43,7 @@ b0052cce550a3c66c12623701f78ae35004eba114ccdfa5006b5c828bf2c1c03  ./.agents/skil
 19b1dc0a825763e1f95dcb829578106c5d54051213569e559104b45b34900917  ./.agents/skills/nextgen-contextual-tech/references/runtime.md
 128b2add109940e8dd8b60744dfb177ac8bf1743f567cc119f31f8a35e0d5bad  ./.agents/skills/nextgen-contextual-tech/references/technology-watch.md
 e7400c4819e702851759a4ffd0cab49884cda922ce7e3dd7fcff663ccac993ab  ./.agents/skills/nextgen-contextual-tech/references/validation.md
+a4519101feb8c93cc803356dddacc97eca99a59dc62ca988c116d31f2adfb443  ./.agents/skills/nextgen-contextual-tech/resolve.py
 97120526e15ee1dcbb9403a34cd7f5220b584eaa8632d26aebea78c18721c511  ./.agents/skills/nextgen-contextual-tech/scripts/audit_technologies.py
 291afdf1c018a70db1b518b60a59768571a636bbc3073e308509c58e31664112  ./.agents/skills/nextgen-contextual-tech/scripts/compare_benchmarks.py
 7fef667c67774a1194424c64cce858414f326aec0bfcd8fda55d38cb8d0277e6  ./.agents/skills/nextgen-contextual-tech/scripts/detect_project.py
@@ -108,7 +110,8 @@ cdb1cbdc85aac1be98b01d4b20bb2e9a4d373ff7fd0a393a016747d0c25b358b  ./.claude/skil
 c26a950ebd904af640a9395968f17701a94455dc33ae9b5f0017e9a9b424ad39  ./.claude/skills/input-systems/SKILL.md
 2d078b13da4202b8eeab18d4608ece62b7b9a25ecaab93a5bb6aa671213d5d09  ./.claude/skills/level-design-master/SKILL.md
 d14ad94e04136b65b921aca81e7cce28f60095691d46d96512508b272a578007  ./.claude/skills/level-design/SKILL.md
-c517122af6ff647fd0b136565192b6f758f74380d7272a0c94187d0a6cfc80af  ./.claude/skills/nextgen-contextual-tech/SKILL.md
+c517122af6ff647fd0b136565192b6f758f74380d7272a0c94187d0a6cfc80af  ./.claude/skills/nextgen-contextual-tech/FALLBACK.md
+50a7a2408578197bdee9ded9f16320eeecf34b9c1372bf7b09f39bd9d8359c07  ./.claude/skills/nextgen-contextual-tech/SKILL.md
 80837600f850b37e7f83d431d64b83a2c533b6a49158ebb575b4347611b534ba  ./.claude/skills/nextgen-contextual-tech/UPSTREAM.md
 4a07962903d729717017b4a9ebc4c041fcf560bc316e3404fe8f9fc44779223d  ./.claude/skills/nextgen-contextual-tech/assets/audit.schema.json
 60f4538de4299885ca7c8709d33934074b0f5e32103aea4fc1319ad0b2f58431  ./.claude/skills/nextgen-contextual-tech/assets/technology-registry.json
@@ -132,6 +135,7 @@ b0052cce550a3c66c12623701f78ae35004eba114ccdfa5006b5c828bf2c1c03  ./.claude/skil
 19b1dc0a825763e1f95dcb829578106c5d54051213569e559104b45b34900917  ./.claude/skills/nextgen-contextual-tech/references/runtime.md
 128b2add109940e8dd8b60744dfb177ac8bf1743f567cc119f31f8a35e0d5bad  ./.claude/skills/nextgen-contextual-tech/references/technology-watch.md
 e7400c4819e702851759a4ffd0cab49884cda922ce7e3dd7fcff663ccac993ab  ./.claude/skills/nextgen-contextual-tech/references/validation.md
+a4519101feb8c93cc803356dddacc97eca99a59dc62ca988c116d31f2adfb443  ./.claude/skills/nextgen-contextual-tech/resolve.py
 97120526e15ee1dcbb9403a34cd7f5220b584eaa8632d26aebea78c18721c511  ./.claude/skills/nextgen-contextual-tech/scripts/audit_technologies.py
 291afdf1c018a70db1b518b60a59768571a636bbc3073e308509c58e31664112  ./.claude/skills/nextgen-contextual-tech/scripts/compare_benchmarks.py
 7fef667c67774a1194424c64cce858414f326aec0bfcd8fda55d38cb8d0277e6  ./.claude/skills/nextgen-contextual-tech/scripts/detect_project.py
