@@ -10,9 +10,11 @@ c6b3a980871b68e03b302b7eaf2a06f15dc46e1358b492fc0eb29e1c0bd3744c  ./.agents/skil
 471d60a01176f1b5b06f3a21d14530a0ab5b34d64e6e61b83db95a88922b28b8  ./.agents/skills/game-feel/SKILL.md
 ae533b0d8e8a671916354eaf3b743c1bbc3f9aacf499ad9c9239b23043150b7e  ./.agents/skills/game-ui-ux/SKILL.md
 59bc59bb4505117fe82c97c57f87bc971b8aacc270a58aeb1fb2a4ba2c18bc1e  ./.agents/skills/gamedev-router/SKILL.md
+d94ab98d42ce6124c99b4cec9fe1f592c0053a0d7ecea9c7d78ce5deb37aeea9  ./.agents/skills/gamefactory-3a/SKILL.md
 ee17a2a7b596f59bc32eb34f2a1c45d842e73f14d83995db011da17a900bdb26  ./.agents/skills/generate2dmap/SKILL.md
 cdb1cbdc85aac1be98b01d4b20bb2e9a4d373ff7fd0a393a016747d0c25b358b  ./.agents/skills/generate2dmedia/SKILL.md
 57fb890b874a6481e9ca8472ec5e3ec9ef63f40f626c67ad7d60b4f6faf28897  ./.agents/skills/generate2dsprite/SKILL.md
+67a30c6350ecd86ae794c1ae71b9a2aaac1b8180a5e7b683520b7e7f4255194d  ./.agents/skills/img2threejs/SKILL.md
 c26a950ebd904af640a9395968f17701a94455dc33ae9b5f0017e9a9b424ad39  ./.agents/skills/input-systems/SKILL.md
 2d078b13da4202b8eeab18d4608ece62b7b9a25ecaab93a5bb6aa671213d5d09  ./.agents/skills/level-design-master/SKILL.md
 d14ad94e04136b65b921aca81e7cce28f60095691d46d96512508b272a578007  ./.agents/skills/level-design/SKILL.md
@@ -78,6 +80,8 @@ cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  ./.ai-tools/as
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  ./.ai-tools/assistant-skills/claude-mem/LICENSE
 35003c303ee484c77872fd45eb5d590ce679d1ae7ac5bb672d33069cca66685b  ./.ai-tools/assistant-skills/claude-mem/NOTICE
 fb1bc6909ac3ef82d5c22106e32ef682b0cff66788fa915fb9b53b15c9d2f3ab  ./.ai-tools/assistant-skills/ponytail/LICENSE
+0fa2b5cb81507bb629a04e237afff567baf39e031c1b9ac8b5800cea8d4d1897  ./.ai-tools/gamefactory-3a/read.py
+ece4fa350e33111939f258d61ef46ece43c3b528b73f55e8a2285721245528ba  ./.ai-tools/gamefactory-3a/source.json
 c856d14393876f06b04d579a4ea7e34add28522f943ffcf8edca0c105314ed6d  ./.ai-tools/obscura/README.md
 272e03889f6bf42c5c77bb8718f49954d858d839266f7e4f6103d84d92e23368  ./.ai-tools/obscura/source.json
 968ba2b95144071ec237eb1cf1253ea14292bf47255f506ef28083cd737eb2ca  ./.ai-tools/setup.py
@@ -96,9 +100,11 @@ f52a5a192382abc67dd0b72a4af21ee8f09b20a940c73f204f0a52d7e30c19c7  ./.claude/skil
 471d60a01176f1b5b06f3a21d14530a0ab5b34d64e6e61b83db95a88922b28b8  ./.claude/skills/game-feel/SKILL.md
 ae533b0d8e8a671916354eaf3b743c1bbc3f9aacf499ad9c9239b23043150b7e  ./.claude/skills/game-ui-ux/SKILL.md
 bb25f00ff2c38e9fe64a963598921cf0a504e833509741daf16a7b6afb9a42b3  ./.claude/skills/gamedev-router/SKILL.md
+d94ab98d42ce6124c99b4cec9fe1f592c0053a0d7ecea9c7d78ce5deb37aeea9  ./.claude/skills/gamefactory-3a/SKILL.md
 ee17a2a7b596f59bc32eb34f2a1c45d842e73f14d83995db011da17a900bdb26  ./.claude/skills/generate2dmap/SKILL.md
 cdb1cbdc85aac1be98b01d4b20bb2e9a4d373ff7fd0a393a016747d0c25b358b  ./.claude/skills/generate2dmedia/SKILL.md
 57fb890b874a6481e9ca8472ec5e3ec9ef63f40f626c67ad7d60b4f6faf28897  ./.claude/skills/generate2dsprite/SKILL.md
+67a30c6350ecd86ae794c1ae71b9a2aaac1b8180a5e7b683520b7e7f4255194d  ./.claude/skills/img2threejs/SKILL.md
 c26a950ebd904af640a9395968f17701a94455dc33ae9b5f0017e9a9b424ad39  ./.claude/skills/input-systems/SKILL.md
 2d078b13da4202b8eeab18d4608ece62b7b9a25ecaab93a5bb6aa671213d5d09  ./.claude/skills/level-design-master/SKILL.md
 d14ad94e04136b65b921aca81e7cce28f60095691d46d96512508b272a578007  ./.claude/skills/level-design/SKILL.md
