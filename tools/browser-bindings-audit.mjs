@@ -105,10 +105,11 @@ export async function auditBindingsGameplay(page, verify) {
       focused:document.activeElement?.tagName
     }));
     verify('Commandes combat : vraie touche I maintient les aliases canoniques', held.physical && held.canonical && held.aliases.every(Boolean), held);
+    // SwiftShader may need several seconds for the first few simulation frames.
     await page.waitForFunction(origin => {
       const p = window.nexusGame.player.position;
-      return Math.hypot(p.x-origin.x,p.z-origin.z) > .5;
-    }, start, {timeout:3000}).catch(() => {});
+      return Math.hypot(p.x-origin.x,p.z-origin.z) > .5 && origin.z-p.z > .45;
+    }, start, {timeout:process.env.NEXUS_QA_SOFTWARE_RENDERER === '1' ? 20000 : 3000}).catch(() => {});
     const moved = await page.evaluate(origin => {
       const g = window.nexusGame, p = g.player.position;
       return {state:g.state, wave:g.wave, distance:Math.hypot(p.x-origin.x,p.z-origin.z), forward:origin.z-p.z};
@@ -158,7 +159,7 @@ export async function auditBindingsGameplay(page, verify) {
   verify('Commandes combat : defaults restaurés et persistés sans modifier le dossier', [reset.settings,reset.stored].every(bindings => Object.keys(bindings).length === 20 && Object.values(bindings).every(code => code === '')) && reset.wave === runBefore.wave && reset.shards === runBefore.shards && reset.kills === runBefore.kills, reset);
   await closeBindings(page);
   await page.locator('#resume-button').click();
-  await page.waitForFunction(() => !window.nexusGame.input.lockRequestPending, null, {timeout:3000});
+  await page.waitForFunction(() => !window.nexusGame.input.lockRequestPending, null, {timeout:process.env.NEXUS_QA_SOFTWARE_RENDERER === '1' ? 20000 : 3000});
   // The parent QA already exposes a pointer-lock fixture for unattended Chrome.
   // Preserve that explicit contract if native lock is unavailable after Resume.
   const resumed = await page.evaluate(() => {

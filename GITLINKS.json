@@ -6,6 +6,10 @@
       "commit": "d077e0e68915c25be8e71d74684d3144fd1c2aca"
     },
     {
+      "path": ".ai-tools/agent-sprite-forge/upstream",
+      "commit": "b04eff2879d7197150dc0cc62ced638d3f0ddeb8"
+    },
+    {
       "path": ".ai-tools/gamedev-skills/upstream",
       "commit": "c6ca6c41c839b68319ffc08430b99ab768debc32"
     },
