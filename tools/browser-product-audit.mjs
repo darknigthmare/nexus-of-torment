@@ -87,9 +87,12 @@ export async function auditMobileCombat(page, verify, shots) {
   verify('Trois greffes illustrées visibles ensemble en portrait', cards.length===3 && cards.every(Boolean), cards);
   await page.screenshot({ path:path.join(shots, 'v1.2-mobile-grafts.png') });
   await page.locator('.upgrade-card').first().tap();
-  await page.waitForTimeout(800);
   const nextBefore = await page.evaluate(() => window.nexusGame.wave);
-  await page.locator('#touch-next-wave').tap();
+  // Readiness follows simulation time. Slow software renderers can take many
+  // wall-clock frames to clear the same intermission delay.
+  await page.locator('#touch-next-wave').tap({
+    timeout:process.env.NEXUS_QA_SOFTWARE_RENDERER === '1' ? 120000 : 30000
+  });
   verify('Intermission lançable par bouton tactile', await page.evaluate(wave => window.nexusGame.wave === wave + 1 && !window.nexusGame.intermissionActive, nextBefore));
   const checkpointStatus = await page.evaluate(() => {
     const save = window.nexusGame.save;
